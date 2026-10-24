@@ -221,6 +221,8 @@ namespace BecquerelMonitor
             int targetSelectedIndex =
                 fwhmCalibration is SimpleSqrtFwhmCalibration
                     ? (int)FwhmCalibration.FwhmCalibrationCurve.SimpleSqrtFwhmCalibration
+                : fwhmCalibration is LsrmSqrtPolyFwhmCalibration
+                    ? (int)FwhmCalibration.FwhmCalibrationCurve.LsrmSqrtPolyFwhmCalibration
                 : fwhmCalibration is PowerFwhmCalibration
                     ? (int)FwhmCalibration.FwhmCalibrationCurve.PowerFwhmCalibration
                     : (int)FwhmCalibration.FwhmCalibrationCurve.SqrtFwhmCalibration;
@@ -240,7 +242,9 @@ namespace BecquerelMonitor
 
             curveFormulaLabel.Text = fwhmCalibration.GetFormula();
             minPeaksRequirement = fwhmCalibration.MinPeaksRequirement();
-            minPeaksRequirementLabel.Text = String.Format(CultureInfo.InvariantCulture, Resources.MinPeaksRequirement, minPeaksRequirement);
+            minPeaksRequirementLabel.Text = fwhmCalibration is LsrmSqrtPolyFwhmCalibration
+                ? ""
+                : String.Format(CultureInfo.InvariantCulture, Resources.MinPeaksRequirement, minPeaksRequirement);
             lastSelectedIndex = selectCurveComboBox.SelectedIndex;
             UpdatePeakShapeInfo();
         }
@@ -297,6 +301,15 @@ namespace BecquerelMonitor
             if (updatingCurveSelection || selectCurveComboBox.SelectedIndex == -1 || selectCurveComboBox.SelectedIndex == lastSelectedIndex || lastSelectedIndex == -1)
             {
                 lastSelectedIndex = selectCurveComboBox.SelectedIndex;
+                return;
+            }
+
+            if (selectCurveComboBox.SelectedIndex == (int)FwhmCalibration.FwhmCalibrationCurve.LsrmSqrtPolyFwhmCalibration)
+            {
+                // Кривая ЛСРМ приходит только из файла ЛСРМ; вручную её не выбирают — возвращаем прежний выбор.
+                updatingCurveSelection = true;
+                try { selectCurveComboBox.SelectedIndex = lastSelectedIndex; }
+                finally { updatingCurveSelection = false; }
                 return;
             }
 

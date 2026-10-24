@@ -4432,6 +4432,9 @@
   <data name="selectCurveComboBox.Items2" xml:space="preserve">
     <value>Степенная</value>
   </data>
+  <data name="selectCurveComboBox.Items3" xml:space="preserve">
+    <value>ЛСРМ: полином от √E</value>
+  </data>
   <data name="selectCurveComboBox.Items1" xml:space="preserve">
     <value>Квадратный корень полинома</value>
   </data>

@@ -97,6 +97,36 @@ namespace BecquerelMonitor.Properties {
         }
 
         
+        public static string LsrmSpeFwhmNotWritten {
+            get {
+                return ResourceManager.GetString("LsrmSpeFwhmNotWritten", resourceCulture);
+            }
+        }
+        
+        public static string LsrmSpeReasonDefault {
+            get {
+                return ResourceManager.GetString("LsrmSpeReasonDefault", resourceCulture);
+            }
+        }
+        
+        public static string LsrmSpeReasonFit {
+            get {
+                return ResourceManager.GetString("LsrmSpeReasonFit", resourceCulture);
+            }
+        }
+        
+        public static string LsrmSpeReasonNegative {
+            get {
+                return ResourceManager.GetString("LsrmSpeReasonNegative", resourceCulture);
+            }
+        }
+        
+        public static string LsrmSpeReasonDeviation {
+            get {
+                return ResourceManager.GetString("LsrmSpeReasonDeviation", resourceCulture);
+            }
+        }
+        
         private static global::System.Resources.ResourceManager resourceMan;
         
         private static global::System.Globalization.CultureInfo resourceCulture;

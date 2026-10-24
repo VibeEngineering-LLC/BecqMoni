@@ -42278,7 +42278,22 @@ Device channels: {0}, spectrum files channels: {1}</value>
     <value>ENERGY of the file has degree {0}; the application supports up to 4, so it was replaced by a fit of degree 4.</value>
   </data>
   <data name="LsrmSpeNoteFwhmSkipped" xml:space="preserve">
-    <value>FWHM of the file was not carried over: it does not fit the width model of the application.</value>
+    <value>FWHM of the file was not carried over: its width is not positive and nondecreasing over the channel scale of this spectrum.</value>
+  </data>
+  <data name="LsrmSpeFwhmNotWritten" xml:space="preserve">
+    <value>FWHM was not written to the file: {0}.</value>
+  </data>
+  <data name="LsrmSpeReasonDefault" xml:space="preserve">
+    <value>the width curve of the document is the application default, not measured data</value>
+  </data>
+  <data name="LsrmSpeReasonFit" xml:space="preserve">
+    <value>the width curve could not be fitted by a polynomial in sqrt(E)</value>
+  </data>
+  <data name="LsrmSpeReasonNegative" xml:space="preserve">
+    <value>the fitted polynomial is not positive at {0} keV</value>
+  </data>
+  <data name="LsrmSpeReasonDeviation" xml:space="preserve">
+    <value>the fitted polynomial deviates from the width curve of the document by {0} % at {1} keV (allowed {2} %)</value>
   </data>
   <data name="ClickToRefresh" xml:space="preserve">
     <value>Click to refresh status</value>

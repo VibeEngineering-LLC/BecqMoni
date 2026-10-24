@@ -936,7 +936,22 @@
     <value>ENERGY файла имеет степень {0}; приложение поддерживает до 4, поэтому она заменена подгонкой степени 4.</value>
   </data>
   <data name="LsrmSpeNoteFwhmSkipped" xml:space="preserve">
-    <value>FWHM из файла не перенесено: оно не ложится в модель ширины пиков приложения.</value>
+    <value>FWHM из файла не перенесено: ширина не положительна или убывает на шкале каналов этого спектра.</value>
+  </data>
+  <data name="LsrmSpeFwhmNotWritten" xml:space="preserve">
+    <value>FWHM не записан в файл: {0}.</value>
+  </data>
+  <data name="LsrmSpeReasonDefault" xml:space="preserve">
+    <value>кривая ширины документа — умолчание приложения, а не данные измерения</value>
+  </data>
+  <data name="LsrmSpeReasonFit" xml:space="preserve">
+    <value>кривую ширины не удалось приблизить полиномом от √E</value>
+  </data>
+  <data name="LsrmSpeReasonNegative" xml:space="preserve">
+    <value>приближающий полином не положителен при {0} кэВ</value>
+  </data>
+  <data name="LsrmSpeReasonDeviation" xml:space="preserve">
+    <value>приближающий полином отличается от кривой ширины документа на {0} % при {1} кэВ (допустимо {2} %)</value>
   </data>
   <data name="ClickToRefresh" xml:space="preserve">
     <value>Нажмите чтобы обновить статус</value>

@@ -517,6 +517,7 @@ namespace BecquerelMonitor
         [XmlElement(typeof(SimpleSqrtFwhmCalibration))]
         [XmlElement(typeof(SqrtFwhmCalibration))]
         [XmlElement(typeof(PowerFwhmCalibration))]
+        [XmlElement(typeof(LsrmSqrtPolyFwhmCalibration))]
         public FwhmCalibration FwhmCalibration { get => fwhmCalibration; set => fwhmCalibration = value; }
 
         /// <summary>
@@ -651,6 +652,7 @@ namespace BecquerelMonitor
                 DeviceConfigReference = this.DeviceConfigReference,
                 Efficiency = efficiencyCopy,
                 StartTime = this.StartTime,
+                LsrmMarks = this.LsrmMarks != null ? this.LsrmMarks.Clone() : null,
                 EndTime = this.EndTime,
                 PresetTime = this.PresetTime,
                 BackgroundEnergySpectrum = this.BackgroundEnergySpectrum != null ? this.BackgroundEnergySpectrum.Clone() : null,
