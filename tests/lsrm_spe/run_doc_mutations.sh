@@ -1,24 +1,43 @@
-#!/bin/bash
+﻿#!/bin/bash
 # Мутации слоя документа (DocumentManager.cs): каждая собирается отдельно,
 # затем проверки 1-3 драйвера; исходник после каждой мутации возвращается из git.
 # Запуск: run_doc_mutations.sh <корень репозитория> <MSBuild.exe> <рабочая папка>
 REPO="$1"; MSB="$2"; WORK="$3"
-F="$REPO/BecquerelMonitor/DocumentManager.cs"
-mutate() { # id, старый текст, новый текст
-  python "$REPO/tests/lsrm_spe/sub.py" "$F" "$2" "$3" || return 1
+mutate() { # id, файл (от BecquerelMonitor/), старый текст, новый текст
+  F="$REPO/BecquerelMonitor/$2"
+  python "$REPO/tests/lsrm_spe/sub.py" "$F" "$3" "$4" || return 1
   "$MSB" "$REPO/BecquerelMonitor/BecquerelMonitor.csproj" -restore -t:Build -p:Configuration=Release -p:Platform=AnyCPU \
     -p:SignManifests=false -p:GenerateManifests=false -p:OutputPath=bin/Release_dm_$1/ -p:IntermediateOutputPath=obj/Release_dm_$1/ \
     -v:q -nologo > "$WORK/build_$1.log" 2>&1
-  git -C "$REPO" checkout -- BecquerelMonitor/DocumentManager.cs
-  python "$REPO/tests/lsrm_spe/run_lsrm_spe.py" "$REPO/BecquerelMonitor/bin/Release_dm_$1" "$WORK/dm_$1" > "$WORK/dm_$1.log" 2>&1
+  git -C "$REPO" checkout -- "${F#$REPO/}"
+  python "$REPO/tests/lsrm_spe/run_lsrm_spe.py" "$REPO/BecquerelMonitor/bin/Release_dm_$1" "$WORK/dm_$1" --only checks > "$WORK/dm_$1.log" 2>&1
   echo "== $1: $(grep '^VERDICT' "$WORK/dm_$1.log")"
 }
 export PYTHONIOENCODING=utf-8
-mutate DM-R-SWAP 'energySpectrum.LiveTime = data.LiveTime;' 'energySpectrum.LiveTime = data.RealTime;'
-mutate DM-W-SWAP 'data.LiveTime = energySpectrum.LiveTime;' 'data.LiveTime = energySpectrum.MeasurementTime;'
-mutate DM-R-COEF 'energyCalibration.Coefficients = (double[])coefs.Clone();' 'energyCalibration.Coefficients = (double[])coefs.Clone(); energyCalibration.Coefficients[0] = 0.0;'
-mutate DM-W-COEF 'cal.PolynomialOrder + 1);' 'cal.PolynomialOrder);'
-mutate DM-W-FWHM-DEFAULT ' || (resultData.LsrmMarks.FwhmApplied == null && IsDefaultFwhmCurve(resultData, cal))' ''
-mutate DM-W-FWHM-REFIT 'if (isUnchanged)' 'if (false)'
-mutate DM-W-START 'DateTime startMoment = resultData.StartTime != ResultData.UnknownStartTime ? resultData.StartTime : info.Time;' 'DateTime startMoment = info.Time;'
-mutate DM-W-MASS-DEFAULT 'bool hadMass = resultData.LsrmMarks.HadMass;' 'bool hadMass = true;'
+D=DocumentManager.cs; M=Utils/LsrmImportMarks.cs; W=LsrmSqrtPolyFwhmCalibration.cs
+mutate DM-R-SWAP $D 'energySpectrum.LiveTime = data.LiveTime;' 'energySpectrum.LiveTime = data.RealTime;'
+mutate DM-W-SWAP $D 'data.LiveTime = energySpectrum.LiveTime;' 'data.LiveTime = energySpectrum.MeasurementTime;'
+mutate DM-R-COEF $D 'energyCalibration.Coefficients = (double[])coefs.Clone();' 'energyCalibration.Coefficients = (double[])coefs.Clone(); energyCalibration.Coefficients[0] = 0.0;'
+mutate DM-W-COEF $D 'cal.PolynomialOrder + 1);' 'cal.PolynomialOrder);'
+mutate DM-W-START $D 'DateTime startMoment = resultData.StartTime != ResultData.UnknownStartTime ? resultData.StartTime : info.Time;' 'DateTime startMoment = info.Time;'
+mutate DM-W-MASS-DEFAULT $D 'bool write = rd.SampleInfo.WeightEntered ||' 'bool write = true ||'
+mutate DM-W-FWHM-FIT $D 'return (double[])lsrmModel.Coefficients.Clone();' 'return LsrmFwhmFromCalibration(rd.FwhmCalibration, cal, channels);'
+mutate DM-I-FWHM-APPROX $D 'LsrmSqrtPolyFwhmCalibration.Create(c, energy, channels)' 'LsrmSqrtPolyFwhmCalibration.Create(new double[] { c[0], c[1], c[2] }, energy, channels)'
+mutate DM-I-STALE-MODEL $D '                // Кривая ЛСРМ прежнего импорта к новому файлу не относится.
+                if (doc.ActiveResultData.FwhmCalibration is LsrmSqrtPolyFwhmCalibration)' '                if (false)'
+mutate DM-X-NO-RESET $D '                // Спектр заменяется чужим: кривая ширины ЛСРМ и снимок её энергетической калибровки к нему не относятся.
+                if (doc.ActiveResultData.FwhmCalibration is LsrmSqrtPolyFwhmCalibration)' '                if (false)'
+mutate DM-W-NEG-WIDTH $D 'if (!(w > 0))' 'if (false)'
+mutate DM-W-TOLERANCE $D 'const double LsrmFwhmTolerance = 0.05;' 'const double LsrmFwhmTolerance = 5.0;'
+mutate DM-W-COMMENT $D 'data.Comment = rd.LsrmMarks.Comment ?? "";' 'data.Comment = "";'
+mutate DM-W-CARD-KEYS $D 'data.Nomer = rd.LsrmMarks.Nomer;' 'data.Nomer = null;'
+mutate MD-XML-UNREGISTERED ResultData.cs '        [XmlElement(typeof(LsrmSqrtPolyFwhmCalibration))]
+' ''
+mutate MD-DEDX $W 'return w / d;' 'return w / (d * 1.01);'
+mutate MD-RESCALE-NOOP $W '            energyCoefficients = result;' '            // energyCoefficients = result;'
+mutate MD-CLONE-SHALLOW $W 'energyCoefficients = (double[])energyCoefficients.Clone(),' 'energyCoefficients = energyCoefficients,'
+mutate DM-X-MARKS-KEEP $D '                doc.ActiveResultData.LsrmMarks = null;
+                // Спектр заменяется' '                // Спектр заменяется'
+mutate RD-CLONE-NOMARKS ResultData.cs 'LsrmMarks = this.LsrmMarks != null ? this.LsrmMarks.Clone() : null,' 'LsrmMarks = null,'
+mutate SI-CLONE-FLAGS SampleInfoData.cs 'sampleInfoData.VolumeEntered = this.VolumeEntered;' ''
+mutate SI-FLAGS-NOT-IN-XML SampleInfoData.cs 'public bool VolumeEntered { get; set; }' '[System.Xml.Serialization.XmlIgnore] public bool VolumeEntered { get; set; }'

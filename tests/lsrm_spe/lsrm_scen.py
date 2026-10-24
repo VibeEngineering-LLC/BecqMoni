@@ -1,4 +1,4 @@
-import sys; sys.stdout.reconfigure(encoding='utf-8')
+﻿import sys; sys.stdout.reconfigure(encoding='utf-8')
 import os
 import json
 import subprocess
@@ -9,25 +9,27 @@ import run_lsrm_spe as D
 TOL_FWHM_DOC = 0.05
 
 CASES = [
-    ("1", "смена калибровки энергии", "energy", "m0", "dash", [("not_exact_file", "a", 0), ("docfit_or_absent", None, 0)]),
-    ("1", "смена калибровки энергии", "energy", "hpge", "dash", [("not_exact_file", "a", 0), ("docfit_or_absent", None, 0)]),
-    ("2", "новая кривая ширины", "fwhmfit", "m0", "dash", [("not_exact_file", "a", 0), ("docfit_or_absent", None, 0)]),
+    ("1", "смена калибровки энергии", "energy", "m0", "dash", [("exact_file", "a", 0)]),
+    ("1", "смена калибровки энергии", "energy", "hpge", "dash", [("exact_file", "a", 0)]),
+    ("2", "кривая ширины заменена другой моделью", "fwhmother", "m0", "dash", [("not_exact_file", "a", 0), ("docfit_or_absent", None, 0)]),
+    ("2", "кривая ширины заменена другой моделью", "fwhmother", "hpge", "dash", [("not_exact_file", "a", 0), ("docfit_or_absent", None, 0)]),
+    ("2", "коэффициенты кривой ЛСРМ изменены", "fwhmfit", "m0", "dash", [("not_exact_file", "a", 0)]),
     ("3", "та же кривая записана заново", "fwhmsame", "m0", "dash", [("exact_file", "a", 0)]),
     ("3", "та же кривая записана заново", "fwhmsame", "hpge", "dash", [("exact_file", "a", 0)]),
     ("4", "второй импорт в тот же документ", "second", "cyl", "hpge", [("exact_file", "b", 0)]),
-    ("4", "второй импорт в тот же документ", "second", "m0", "hpge", [("exact_file", "b", 0)]),
+    ("4", "второй импорт в тот же документ", "second", "m0", "hpge", [("exact_file", "b", 0), ("card_like_source", "b", 0)]),
     ("4", "второй импорт в тот же документ", "second", "m0", "stripped", [("absent_fwhm", None, 0)]),
     ("5", "очистка спектра", "clear", "m0", "dash", [("exact_file", "a", 0)]),
     ("5", "очистка спектра", "clear", "hpge", "dash", [("exact_file", "a", 0)]),
     ("6", "замена спектра другим форматом", "replace", "m0", "wt20", [("not_exact_file", "a", 0), ("docfit_or_absent", None, 0)]),
-    ("6", "замена спектра другим форматом", "replace", "hpge", "wt20", [("not_exact_file", "a", 0), ("docfit_or_absent", None, 0)]),
-    ("7", "через .xml", "xml", "m0", "dash", [("docfit_or_absent", None, 0), ("refusal_if_absent", None, 0), ("mass_like_source", "a", 0), ("volume_like_source", "a", 0), ("exact_file", "a", 1)]),
-    ("7", "через .xml", "xml", "hpge", "dash", [("absent_fwhm", None, 0), ("refusal_if_absent", None, 0)]),
+    ("6", "замена спектра другим форматом", "replace", "hpge", "wt20", [("not_exact_file", "a", 0), ("docfit_or_absent", None, 0), ("card_absent", None, 0)]),
+    ("7", "через .xml", "xml", "m0", "dash", [("exact_file", "a", 0), ("mass_like_source", "a", 0), ("volume_like_source", "a", 0)]),
+    ("7", "через .xml", "xml", "hpge", "dash", [("exact_file", "a", 0)]),
     ("7", "через .xml", "xml", "ba", "dash", [("mass_absent", None, 0), ("volume_absent", None, 0)]),
     ("8", "документ не из LSRM", "foreign", "amber", "dash", [("docfit_or_absent", None, 0), ("mass_absent", None, 0), ("volume_absent", None, 0)]),
     ("8", "документ не из LSRM", "newn42", "dash", "wt20", [("docfit_or_absent", None, 0), ("mass_absent", None, 0), ("volume_absent", None, 0)]),
-    ("9", "копия результата", "clone", "m0", "dash", [("exact_file", "a", 0)]),
-    ("9", "копия результата", "clone", "hpge", "dash", [("exact_file", "a", 0)]),
+    ("9", "копия результата", "clone", "m0", "dash", [("exact_file", "a", 0), ("card_like_source", "a", 0), ("volume_like_source", "a", 0)]),
+    ("9", "копия результата", "clone", "hpge", "dash", [("exact_file", "a", 0), ("card_like_source", "a", 0)]),
     ("10", "в документе уже нестандартная кривая", "preset", "hpge", "dash", [("exact_file", "a", 0)]),
     ("11", "масса и объём введены пользователем", "entered", "ba", "dash", [("mass_equals", 1000, 0), ("volume_equals", 1000, 0)]),
     ("11", "масса и объём введены пользователем", "userset", "ba", "dash", [("mass_equals", 700, 0), ("volume_equals", 2000, 0)]),
@@ -225,6 +227,10 @@ def run_scen(exeDir, workDir, scenario, a, b, tag):
     return js, spe_path, err
 
 
+# ключи карточки пробы, которые экспорт берёт из пометок импорта
+CARD_KEYS = ("NOMER", "GEOMETRY", "DETECTOR", "OPERATOR", "TYPE", "CONFIGNAME")
+
+
 def check_expectation(kind, arg, out, src, js):
     """Выполняет проверку ожидания и возвращает (успех, деталь)."""
     if kind == "exact_file":
@@ -284,6 +290,12 @@ def check_expectation(kind, arg, out, src, js):
             return abs(vo - vs) <= 1e-9 * max(1, abs(vs)), ""
         except Exception:
             return False, "ошибка парсинга"
+    if kind == "card_like_source":
+        bad = [k for k in CARD_KEYS if src.get(k) and out.get(k) != src[k]]
+        return not bad, ",".join(bad)
+    if kind == "card_absent":
+        bad = [k for k in CARD_KEYS if k in out]
+        return not bad, ",".join(bad)
     return False, "неизвестный вид проверки"
 
 
@@ -373,7 +385,7 @@ def run_all(exeDir, workDir):
         ok = True
         details = []
         
-        if out.get("COMMENT") != src.get("COMMENT"):
+        if (out.get("COMMENT") or "") != (src.get("COMMENT") or ""):  # пустой COMMENT и отсутствующий ключ равнозначны
             ok = False
             details.append("COMMENT")
         

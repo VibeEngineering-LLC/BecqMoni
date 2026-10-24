@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -166,6 +166,28 @@ namespace LsrmScenHarness
                         }
                         break;
 
+                    case "peaks":
+                        PeaksScenario(dm, argA, outJson);
+                        return 0;
+
+                    case "sanity":
+                        SanityScenario(dm, argA, outJson);
+                        return 0;
+
+                    case "modelcheck":
+                        ModelCheckScenario(dm, argA, outJson);
+                        return 0;
+
+                    case "fwhmother":
+                        doc = dm.CreateDocument();
+                        dm.ImportDocumentLsrmSpe(doc, argA);
+                        {
+                            ResultData rd = doc.ActiveResultData;
+                            double mid = rd.FwhmCalibration.ChannelToFwhm(rd.EnergySpectrum.NumberOfChannels / 2);
+                            rd.FwhmCalibration = new SqrtFwhmCalibration { Coefficients = new double[] { mid * mid, 0.0, 0.0 }, PeakType = FwhmCalibration.GaussianPeakType };
+                        }
+                        break;
+
                     default:
                         Console.Error.WriteLine("Unknown scenario: " + scenario);
                         return 2;
@@ -184,6 +206,198 @@ namespace LsrmScenHarness
             }
         }
 
+        static void PeaksScenario(DocumentManager dm, string lsrmPath, string outJson)
+        {
+            DocEnergySpectrum doc = dm.CreateDocument();
+            dm.ImportDocumentLsrmSpe(doc, lsrmPath);
+            ResultData rd = doc.ActiveResultData;
+
+            LsrmSqrtPolyFwhmCalibration model = rd.FwhmCalibration as LsrmSqrtPolyFwhmCalibration;
+            if (model == null)
+            {
+                throw new InvalidOperationException("No LSRM FWHM model");
+            }
+
+            List<double> modelEnergies = new List<double>();
+            List<double> defaultEnergies = new List<double>();
+            int Count(FwhmCalibration f)
+            {
+                ResultData snap = new ResultData
+                {
+                    EnergySpectrum = rd.EnergySpectrum.Clone(),
+                    BackgroundEnergySpectrum = null,
+                    PeakDetectionMethodConfig = rd.PeakDetectionMethodConfig is FWHMPeakDetectionMethodConfig c ? (FWHMPeakDetectionMethodConfig)c.Clone() : new FWHMPeakDetectionMethodConfig(),
+                    FwhmCalibration = f.Clone()
+                };
+                List<Peak> peaks = new PeakDetector().DetectPeak(snap, BackgroundMode.Invisible, SmoothingMethod.None, null, new List<NuclideDefinition>());
+                if (f == model) foreach (Peak pk in peaks) modelEnergies.Add(pk.Energy);
+                else if (f is SimpleSqrtFwhmCalibration) foreach (Peak pk in peaks) defaultEnergies.Add(pk.Energy);
+                return peaks.Count;
+            }
+
+            int withModel = Count(model);
+
+            int channels = rd.EnergySpectrum.NumberOfChannels;
+            List<CalibrationPeak> pts = new List<CalibrationPeak>();
+            for (int k = 1; k <= 8; k++)
+            {
+                int ch = (int)Math.Round((channels - 1) * k / 8.0);
+                double e = rd.EnergySpectrum.EnergyCalibration.ChannelToEnergy(ch);
+                double fwhm = model.ChannelToFwhm(ch);
+                if (fwhm > 0 && (pts.Count == 0 || pts[pts.Count - 1].Channel != ch))
+                {
+                    pts.Add(new CalibrationPeak { Channel = ch, Energy = e, FWHM = fwhm });
+                }
+            }
+
+            SqrtFwhmCalibration fit = new SqrtFwhmCalibration
+            {
+                CalibrationPeaks = pts,
+                PeakType = FwhmCalibration.GaussianPeakType
+            };
+
+            bool fitOk = pts.Count >= 3 && fit.PerformCalibration(channels);
+            int withFit = fitOk ? Count(fit) : -1;
+
+            int withDefault = -1;
+            FWHMPeakDetectionMethodConfig cfgDef = rd.PeakDetectionMethodConfig as FWHMPeakDetectionMethodConfig;
+            FwhmCalibration defCurve = cfgDef != null ? FwhmCalibration.DefaultCalibration(cfgDef, rd.EnergySpectrum.EnergyCalibration) : null;
+            if (defCurve != null) withDefault = Count(defCurve);
+
+            double dev = -1;
+            if (fitOk)
+            {
+                dev = 0;
+                foreach (var pt in pts)
+                {
+                    dev = Math.Max(dev, Math.Abs(fit.ChannelToFwhm(pt.Channel) - pt.FWHM) / pt.FWHM);
+                }
+            }
+
+            double widthMid = model.ChannelToFwhm(channels / 2);
+            bool mono = model.IsMonotonic();
+
+            string json = string.Format(
+                System.Globalization.CultureInfo.InvariantCulture,
+                "{{\"ok\":true,\"peaksModel\":{0},\"peaksFit\":{1},\"fitOk\":{2},\"fitDev\":{3},\"monotonic\":{4},\"widthMid\":{5},\"energiesModel\":\"{6}\",\"peaksDefault\":{7},\"energiesDefault\":\"{8}\"}}",
+                withModel,
+                withFit,
+                fitOk ? "true" : "false",
+                dev.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                mono ? "true" : "false",
+                widthMid.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                string.Join(" ", modelEnergies.ConvertAll(x => x.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).ToArray()),
+                withDefault,
+                string.Join(" ", defaultEnergies.ConvertAll(x => x.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).ToArray())
+            );
+
+            File.WriteAllText(outJson, json, new UTF8Encoding(false));
+        }
+        static void ModelCheckScenario(DocumentManager dm, string lsrmPath, string outJson)
+        {
+            DocEnergySpectrum doc = dm.CreateDocument();
+            dm.ImportDocumentLsrmSpe(doc, lsrmPath);
+            ResultData rd = doc.ActiveResultData;
+
+            LsrmSqrtPolyFwhmCalibration m = rd.FwhmCalibration as LsrmSqrtPolyFwhmCalibration;
+            if (m == null)
+                throw new InvalidOperationException("No LSRM FWHM model");
+
+            PolynomialEnergyCalibration cal = (PolynomialEnergyCalibration)rd.EnergySpectrum.EnergyCalibration;
+            int n = rd.EnergySpectrum.NumberOfChannels;
+
+            double devW = 0;
+            for (int ch = n / 16; ch < n; ch += n / 16)
+            {
+                double e = cal.ChannelToEnergy(ch);
+                if (e <= 0) continue;
+
+                double z = Math.Sqrt(e);
+                double w = 0;
+                for (int i = m.Coefficients.Length - 1; i >= 0; i--)
+                    w = w * z + m.Coefficients[i];
+
+                if (w <= 0) continue;
+
+                double got = m.ChannelToFwhm(ch) * (cal.ChannelToEnergy(ch + 0.5) - cal.ChannelToEnergy(ch - 0.5));
+                devW = Math.Max(devW, Math.Abs(got - w) / w);
+            }
+
+            double devR = 0;
+            int n2 = n / 2;
+            double mul = (double)n / n2;
+            FwhmCalibration r = m.RecalcWithNewChannelNum(n, n2);
+            for (int j = n2 / 16; j < n2; j += n2 / 16)
+            {
+                double want = m.ChannelToFwhm(mul * j + (mul - 1.0) / 2.0) / mul;
+                if (want <= 0) continue;
+                devR = Math.Max(devR, Math.Abs(r.ChannelToFwhm(j) - want) / want);
+            }
+
+            FwhmCalibration c = m.Clone();
+            bool cloneSame = c is LsrmSqrtPolyFwhmCalibration cm && m.SameAs(cm) && Math.Abs(c.ChannelToFwhm(n / 2) - m.ChannelToFwhm(n / 2)) <= 1e-12;
+
+            bool monotonic = m.IsMonotonic();
+            string json = string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "{{\"ok\":true,\"devWidth\":{0:R},\"devRescale\":{1:R},\"cloneSame\":{2},\"monotonic\":{3}}}",
+                devW, devR, cloneSame ? "true" : "false", monotonic ? "true" : "false");
+
+            File.WriteAllText(outJson, json, new UTF8Encoding(false));
+        }
+        static void SanityScenario(DocumentManager dm, string lsrmPath, string outJson)
+        {
+            DocEnergySpectrum doc = dm.CreateDocument();
+            dm.ImportDocumentLsrmSpe(doc, lsrmPath);
+            ResultData rd = doc.ActiveResultData;
+            PolynomialEnergyCalibration cal = (PolynomialEnergyCalibration)rd.EnergySpectrum.EnergyCalibration;
+            int n = rd.EnergySpectrum.NumberOfChannels;
+
+            double mid = rd.FwhmCalibration.ChannelToFwhm(n / 2);
+            rd.FwhmCalibration = new SqrtFwhmCalibration
+            {
+                Coefficients = new double[] { mid * mid, 0.0, 0.0 },
+                PeakType = FwhmCalibration.GaussianPeakType
+            };
+
+            MethodInfo refit = typeof(DocumentManager).GetMethod("LsrmFwhmFromCalibration", BindingFlags.NonPublic | BindingFlags.Static);
+            double[] good = (double[])refit.Invoke(null, new object[] { rd.FwhmCalibration, cal, n });
+            if (good == null) throw new InvalidOperationException("Refit failed");
+
+            double[] negative = new double[] { -5.0, 0.0, 0.0, 0.0 };
+            double[] wide = (double[])good.Clone();
+            for (int i = 0; i < wide.Length; i++) wide[i] *= 2.0;
+
+            MethodInfo saneMethod = typeof(DocumentManager).GetMethod("LsrmFwhmSane", BindingFlags.NonPublic | BindingFlags.Static);
+
+            bool Sane(double[] c, out string why)
+            {
+                object[] args = { c, rd, cal, n, null };
+                bool result = (bool)saneMethod.Invoke(null, args);
+                why = args[4] as string;
+                return result;
+            }
+
+            bool goodSane = Sane(good, out string goodWhy);
+            bool negSane = Sane(negative, out string negWhy);
+            bool wideSane = Sane(wide, out string wideWhy);
+
+            string Esc(string s)
+            {
+                if (s == null) return "";
+                return s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", " ").Replace("\n", " ");
+            }
+
+            string json = string.Format(
+                "{{\"ok\":true,\"goodSane\":{0},\"negativeSane\":{1},\"wideSane\":{2},\"negativeWhy\":\"{3}\",\"wideWhy\":\"{4}\"}}",
+                goodSane ? "true" : "false",
+                negSane ? "true" : "false",
+                wideSane ? "true" : "false",
+                Esc(negWhy),
+                Esc(wideWhy)
+            );
+
+            File.WriteAllText(outJson, json, new UTF8Encoding(false));
+        }
         static string WriteSpe(DocumentManager dm, DocEnergySpectrum doc, string path)
         {
             dm.WriteLsrmSpeFile(doc, path);
