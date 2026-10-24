@@ -10,8 +10,14 @@ mutate() { # id, файл (от BecquerelMonitor/), старый текст, н�
     -p:SignManifests=false -p:GenerateManifests=false -p:OutputPath=bin/Release_dm_$1/ -p:IntermediateOutputPath=obj/Release_dm_$1/ \
     -v:q -nologo > "$WORK/build_$1.log" 2>&1
   git -C "$REPO" checkout -- "${F#$REPO/}"
-  python "$REPO/tests/lsrm_spe/run_lsrm_spe.py" "$REPO/BecquerelMonitor/bin/Release_dm_$1" "$WORK/dm_$1" --only checks > "$WORK/dm_$1.log" 2>&1
-  echo "== $1: $(grep '^VERDICT' "$WORK/dm_$1.log")"
+  case "$1" in
+    DM-R-*|DM-W-SWAP|DM-W-COEF|DM-W-START)  # поля кодека и времени видят проверки 1-3
+      python "$REPO/tests/lsrm_spe/run_lsrm_spe.py" "$REPO/BecquerelMonitor/bin/Release_dm_$1" "$WORK/dm_$1" --only checks > "$WORK/dm_$1.log" 2>&1
+      echo "== $1: $(grep '^VERDICT' "$WORK/dm_$1.log")" ;;
+    *)  # остальные — сценарии (проверка 6) и модель (проверка 7)
+      python "$REPO/tests/lsrm_spe/run_scen_only.py" "$REPO/BecquerelMonitor/bin/Release_dm_$1" "$WORK/dm_$1" > "$WORK/dm_$1.log" 2>&1
+      echo "== $1: rc=$? красных строк: $(grep -c '| FAIL' "$WORK/dm_$1.log")" ;;
+  esac
 }
 export PYTHONIOENCODING=utf-8
 D=DocumentManager.cs; M=Utils/LsrmImportMarks.cs; W=LsrmSqrtPolyFwhmCalibration.cs
