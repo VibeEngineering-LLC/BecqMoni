@@ -337,6 +337,13 @@ namespace LsrmScenHarness
             FwhmCalibration c = m.Clone();
             bool cloneSame = c is LsrmSqrtPolyFwhmCalibration cm && m.SameAs(cm) && Math.Abs(c.ChannelToFwhm(n / 2) - m.ChannelToFwhm(n / 2)) <= 1e-12;
 
+            // копия независима: правка её массивов не должна задевать оригинал
+            double e0 = m.EnergyCoefficients[0], c0 = m.Coefficients[0];
+            LsrmSqrtPolyFwhmCalibration cc = (LsrmSqrtPolyFwhmCalibration)c;
+            cc.EnergyCoefficients[0] += 1.0;
+            cc.Coefficients[0] += 1.0;
+            cloneSame = cloneSame && m.EnergyCoefficients[0] == e0 && m.Coefficients[0] == c0;
+
             bool monotonic = m.IsMonotonic();
             string json = string.Format(System.Globalization.CultureInfo.InvariantCulture,
                 "{{\"ok\":true,\"devWidth\":{0:R},\"devRescale\":{1:R},\"cloneSame\":{2},\"monotonic\":{3}}}",
@@ -363,7 +370,27 @@ namespace LsrmScenHarness
             double[] good = (double[])refit.Invoke(null, new object[] { rd.FwhmCalibration, cal, n });
             if (good == null) throw new InvalidOperationException("Refit failed");
 
-            double[] negative = new double[] { -5.0, 0.0, 0.0, 0.0 };
+            // отрицательная между опорными энергиями, но совпадает с годной ровно в четырёх точках допуска:
+            // good + A * Π(z - z_i), z = sqrt(E); так срабатывает именно проверка положительности, а не допуск
+            double[] zs = { Math.Sqrt(100.0), Math.Sqrt(661.7), Math.Sqrt(1460.0), Math.Sqrt(2614.0) };
+            double[] prod = { 1.0 };
+            foreach (double zr in zs)
+            {
+                double[] next = new double[prod.Length + 1];
+                for (int k = 0; k < prod.Length; k++) { next[k + 1] += prod[k]; next[k] -= prod[k] * zr; }
+                prod = next;
+            }
+            double bestAbs = 0.0, bestVal = 0.0;
+            for (double e = 30.0; e <= 3000.0; e += 10.0)
+            {
+                double z = Math.Sqrt(e), v = 0.0;
+                for (int k = prod.Length - 1; k >= 0; k--) v = v * z + prod[k];
+                if (Math.Abs(v) > bestAbs) { bestAbs = Math.Abs(v); bestVal = v; }
+            }
+            double amp = -10.0 * mid / bestVal;
+            double[] negative = new double[Math.Max(good.Length, prod.Length)];
+            for (int k = 0; k < negative.Length; k++)
+                negative[k] = (k < good.Length ? good[k] : 0.0) + amp * (k < prod.Length ? prod[k] : 0.0);
             double[] wide = (double[])good.Clone();
             for (int i = 0; i < wide.Length; i++) wide[i] *= 2.0;
 

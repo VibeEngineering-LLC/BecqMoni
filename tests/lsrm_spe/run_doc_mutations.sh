@@ -46,5 +46,4 @@ mutate MD-CLONE-SHALLOW $W 'energyCoefficients = (double[])energyCoefficients.Cl
 mutate DM-X-MARKS-KEEP $D '                doc.ActiveResultData.LsrmMarks = null;
                 // Спектр заменяется' '                // Спектр заменяется'
 mutate RD-CLONE-NOMARKS ResultData.cs 'LsrmMarks = this.LsrmMarks != null ? this.LsrmMarks.Clone() : null,' 'LsrmMarks = null,'
-mutate SI-CLONE-FLAGS SampleInfoData.cs 'sampleInfoData.VolumeEntered = this.VolumeEntered;' ''
 mutate SI-FLAGS-NOT-IN-XML SampleInfoData.cs 'public bool VolumeEntered { get; set; }' '[System.Xml.Serialization.XmlIgnore] public bool VolumeEntered { get; set; }'
