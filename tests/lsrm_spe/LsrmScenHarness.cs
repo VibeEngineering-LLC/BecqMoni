@@ -1,0 +1,342 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Reflection;
+using System.Text;
+using BecquerelMonitor;
+
+namespace LsrmScenHarness
+{
+    class Program
+    {
+        [STAThread]
+        static int Main(string[] args)
+        {
+            if (args.Length != 5)
+            {
+                Console.Error.WriteLine("Usage: LsrmScenHarness <scenario> <argA> <argB> <out.spe> <out.json>");
+                return 2;
+            }
+
+            string scenario = args[0];
+            string argA = args[1];
+            string argB = args[2];
+            string outSpe = args[3];
+            string outJson = args[4];
+
+            try
+            {
+                DocumentManager dm = DocumentManager.GetInstance();
+                DocEnergySpectrum doc = null;
+                string refusal = null;
+
+                switch (scenario)
+                {
+                    case "energy":
+                        doc = dm.CreateDocument();
+                        dm.ImportDocumentLsrmSpe(doc, argA);
+                        {
+                            ResultData rd = doc.ActiveResultData;
+                            EnergySpectrum es = rd.EnergySpectrum;
+                            PolynomialEnergyCalibration cal = es.EnergyCalibration as PolynomialEnergyCalibration;
+                            if (cal == null) throw new InvalidOperationException("Energy calibration is not polynomial");
+                            PolynomialEnergyCalibration n = new PolynomialEnergyCalibration();
+                            n.PolynomialOrder = cal.PolynomialOrder;
+                            n.Coefficients = (double[])cal.Coefficients.Clone();
+                            n.Coefficients[1] *= 1.10;
+                            n.CheckCalibration(es.NumberOfChannels);
+                            es.EnergyCalibration = n;
+                        }
+                        break;
+
+                    case "fwhmfit":
+                        doc = dm.CreateDocument();
+                        dm.ImportDocumentLsrmSpe(doc, argA);
+                        {
+                            ResultData rd = doc.ActiveResultData;
+                            if (rd.FwhmCalibration == null) throw new InvalidOperationException("No FWHM calibration");
+                            FwhmCalibration clone = rd.FwhmCalibration.Clone();
+                            double[] coeffs = clone.Coefficients;
+                            for (int i = 0; i < coeffs.Length; i++) coeffs[i] *= 1.69;
+                            rd.FwhmCalibration = clone;
+                        }
+                        break;
+
+                    case "fwhmsame":
+                        doc = dm.CreateDocument();
+                        dm.ImportDocumentLsrmSpe(doc, argA);
+                        {
+                            ResultData rd = doc.ActiveResultData;
+                            if (rd.FwhmCalibration == null) throw new InvalidOperationException("No FWHM calibration");
+                            rd.FwhmCalibration = rd.FwhmCalibration.Clone();
+                        }
+                        break;
+
+                    case "second":
+                        doc = dm.CreateDocument();
+                        dm.ImportDocumentLsrmSpe(doc, argA);
+                        dm.ImportDocumentLsrmSpe(doc, argB);
+                        break;
+
+                    case "clear":
+                        doc = dm.CreateDocument();
+                        dm.ImportDocumentLsrmSpe(doc, argA);
+                        doc.ActiveResultData.EnergySpectrum.Initialize();
+                        break;
+
+                    case "replace":
+                        {
+                            DocEnergySpectrum d2 = dm.OpenDocument(argB);
+                            if (d2 == null) throw new InvalidOperationException("Failed to open XML document");
+                            dm.WriteN42File(d2, outSpe + ".n42");
+                            doc = dm.CreateDocument();
+                            dm.ImportDocumentLsrmSpe(doc, argA);
+                            dm.ImportDocumentSpecUtils(doc, outSpe + ".n42", 0);
+                        }
+                        break;
+
+                    case "xml":
+                        doc = dm.CreateDocument();
+                        dm.ImportDocumentLsrmSpe(doc, argA);
+                        doc.Filename = outSpe + ".xml";
+                        dm.SaveDocument(doc);
+                        doc = dm.OpenDocument(outSpe + ".xml");
+                        if (doc == null) throw new InvalidOperationException("Failed to reopen XML document");
+                        break;
+
+                    case "foreign":
+                        doc = dm.OpenDocument(argA);
+                        if (doc == null) throw new InvalidOperationException("Failed to open foreign document");
+                        break;
+
+                    case "newn42":
+                        {
+                            DocEnergySpectrum d2 = dm.OpenDocument(argB);
+                            if (d2 == null) throw new InvalidOperationException("Failed to open XML document");
+                            dm.WriteN42File(d2, outSpe + ".n42");
+                            doc = dm.CreateDocument();
+                            dm.ImportDocumentSpecUtils(doc, outSpe + ".n42", 0);
+                        }
+                        break;
+
+                    case "clone":
+                        doc = dm.CreateDocument();
+                        dm.ImportDocumentLsrmSpe(doc, argA);
+                        {
+                            int i = doc.ActiveResultDataIndex;
+                            doc.ResultDataFile.ResultDataList[i] = doc.ActiveResultData.Clone();
+                        }
+                        break;
+
+                    case "preset":
+                        doc = dm.CreateDocument();
+                        {
+                            FwhmCalibration f = doc.ActiveResultData.FwhmCalibration;
+                            if (f != null)
+                            {
+                                FwhmCalibration clone = f.Clone();
+                                double[] coeffs = clone.Coefficients;
+                                for (int i = 0; i < coeffs.Length; i++) coeffs[i] *= 1.44;
+                                doc.ActiveResultData.FwhmCalibration = clone;
+                            }
+                        }
+                        dm.ImportDocumentLsrmSpe(doc, argA);
+                        break;
+
+                    case "entered":
+                        doc = dm.CreateDocument();
+                        dm.ImportDocumentLsrmSpe(doc, argA);
+                        {
+                            SampleInfoData info = doc.ActiveResultData.SampleInfo;
+                            info.Weight = 1.0;
+                            info.Volume = 1.0;
+                            SetIfExists(info, "WeightEntered", true);
+                            SetIfExists(info, "VolumeEntered", true);
+                        }
+                        break;
+
+                    case "userset":
+                        doc = dm.CreateDocument();
+                        dm.ImportDocumentLsrmSpe(doc, argA);
+                        {
+                            SampleInfoData info = doc.ActiveResultData.SampleInfo;
+                            info.Weight = 0.7;
+                            info.Volume = 2.0;
+                        }
+                        break;
+
+                    default:
+                        Console.Error.WriteLine("Unknown scenario: " + scenario);
+                        return 2;
+                }
+
+                refusal = WriteSpe(dm, doc, outSpe);
+                string json = BuildJson(doc, refusal);
+                File.WriteAllText(outJson, json, new UTF8Encoding(false));
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                string errJson = "{\"ok\":false,\"error\":\"" + EscapeJson(ex.GetType().Name + ": " + ex.Message) + "\"}";
+                try { File.WriteAllText(outJson, errJson, new UTF8Encoding(false)); } catch { }
+                return 1;
+            }
+        }
+
+        static string WriteSpe(DocumentManager dm, DocEnergySpectrum doc, string path)
+        {
+            dm.WriteLsrmSpeFile(doc, path);
+            PropertyInfo pi = typeof(DocumentManager).GetProperty("LastLsrmExportNote", BindingFlags.Public | BindingFlags.Instance);
+            if (pi == null) return null;
+            object val = pi.GetValue(dm, null);
+            return val as string;
+        }
+
+        static void SetIfExists(object target, string property, object value)
+        {
+            if (target == null) return;
+            PropertyInfo pi = target.GetType().GetProperty(property, BindingFlags.Public | BindingFlags.Instance);
+            if (pi != null && pi.CanWrite)
+            {
+                pi.SetValue(target, value, null);
+            }
+        }
+
+        static string BuildJson(DocEnergySpectrum doc, string refusal)
+        {
+            ResultData rd = doc.ActiveResultData;
+            EnergySpectrum es = rd.EnergySpectrum;
+            PolynomialEnergyCalibration cal = es.EnergyCalibration as PolynomialEnergyCalibration;
+
+            StringBuilder sb = new StringBuilder();
+            sb.Append("{\"ok\":true,");
+            sb.Append("\"channels\":" + es.NumberOfChannels.ToString(CultureInfo.InvariantCulture) + ",");
+
+            double weight = rd.SampleInfo != null ? rd.SampleInfo.Weight : 0.0;
+            double volume = rd.SampleInfo != null ? rd.SampleInfo.Volume : 0.0;
+            sb.Append("\"weightKg\":" + weight.ToString("R", CultureInfo.InvariantCulture) + ",");
+            sb.Append("\"volumeL\":" + volume.ToString("R", CultureInfo.InvariantCulture) + ",");
+
+            string note = rd.SampleInfo != null ? rd.SampleInfo.Note : null;
+            sb.Append("\"note\":" + (note == null ? "null" : "\"" + EscapeJson(note) + "\"") + ",");
+
+            bool hasFwhm = rd.FwhmCalibration != null;
+            sb.Append("\"hasFwhm\":" + (hasFwhm ? "true" : "false") + ",");
+
+            if (cal != null)
+            {
+                sb.Append("\"energy\":[");
+                for (int i = 0; i <= cal.PolynomialOrder; i++)
+                {
+                    if (i > 0) sb.Append(",");
+                    sb.Append(cal.Coefficients[i].ToString("R", CultureInfo.InvariantCulture));
+                }
+                sb.Append("],");
+            }
+            else
+            {
+                sb.Append("\"energy\":null,");
+            }
+
+            sb.Append("\"docFwhmKeV\":" + BuildFwhmArray(rd, cal) + ",");
+
+            bool hasMarks = false;
+            PropertyInfo marksProp = rd.GetType().GetProperty("LsrmMarks", BindingFlags.Public | BindingFlags.Instance);
+            if (marksProp != null && marksProp.GetValue(rd, null) != null)
+            {
+                hasMarks = true;
+            }
+            sb.Append("\"hasMarks\":" + (hasMarks ? "true" : "false") + ",");
+
+            sb.Append("\"refusal\":" + (refusal == null ? "null" : "\"" + EscapeJson(refusal) + "\"") + "}");
+
+            return sb.ToString();
+        }
+
+        static string BuildFwhmArray(ResultData rd, PolynomialEnergyCalibration cal)
+        {
+            if (rd.FwhmCalibration == null || cal == null)
+            {
+                return "null";
+            }
+
+            double[] targets = { 100.0, 661.7, 1460.0, 2614.0 };
+            int n = rd.EnergySpectrum.NumberOfChannels;
+            StringBuilder sb = new StringBuilder();
+            sb.Append("[");
+
+            for (int t = 0; t < targets.Length; t++)
+            {
+                if (t > 0) sb.Append(",");
+
+                double target = targets[t];
+                int ch = -1;
+                for (int i = 0; i < n; i++)
+                {
+                    double e = cal.ChannelToEnergy(i);
+                    if (e >= target)
+                    {
+                        ch = i;
+                        break;
+                    }
+                }
+
+                if (ch == -1 || ch == 0)
+                {
+                    sb.Append("null");
+                }
+                else
+                {
+                    double fwhmCh = rd.FwhmCalibration.ChannelToFwhm(ch);
+                    double eLow = cal.ChannelToEnergy(ch - 0.5);
+                    double eHigh = cal.ChannelToEnergy(ch + 0.5);
+                    double val = fwhmCh * (eHigh - eLow);
+
+                    if (double.IsNaN(val) || double.IsInfinity(val))
+                    {
+                        sb.Append("null");
+                    }
+                    else
+                    {
+                        sb.Append(val.ToString("R", CultureInfo.InvariantCulture));
+                    }
+                }
+            }
+
+            sb.Append("]");
+            return sb.ToString();
+        }
+
+        static string EscapeJson(string s)
+        {
+            if (s == null) return null;
+            StringBuilder sb = new StringBuilder();
+            foreach (char c in s)
+            {
+                if (c == '"') sb.Append("\\\"");
+                else if (c == '\\') sb.Append("\\\\");
+                else if (c == '\b') sb.Append("\\b");
+                else if (c == '\f') sb.Append("\\f");
+                else if (c == '\n') sb.Append("\\n");
+                else if (c == '\r') sb.Append("\\r");
+                else if (c == '\t') sb.Append("\\t");
+                else if (c < 0x20)
+                {
+                    sb.Append("\\u");
+                    sb.Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
+                }
+                else if (c > 0x7E)
+                {
+                    sb.Append("\\u");
+                    sb.Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
+                }
+                else
+                {
+                    sb.Append(c);
+                }
+            }
+            return sb.ToString();
+        }
+    }
+}

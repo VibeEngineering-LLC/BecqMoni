@@ -760,6 +760,9 @@ def main():
         import lsrm_extra
         verdicts['check4'] = 'ok' if lsrm_extra.check4(args.exeDir, args.workDir) else 'FAIL'
         verdicts['check5'] = 'ok' if lsrm_extra.check5(args.exeDir, args.workDir) else 'FAIL'
+        # сценарии устаревания пометок и смежные — в lsrm_scen.py
+        import lsrm_scen
+        verdicts['check6'] = 'ok' if lsrm_scen.run_all(args.exeDir, args.workDir) else 'FAIL'
     if args.mutations or args.only == 'mutations':
         m = run_mutations(args.workDir)
         verdicts['mutations'] = 'ok' if m else 'FAIL'
@@ -771,7 +774,7 @@ def main():
         json.dump(verdicts, f, indent=2)
         
     # Final verdict
-    v_str = f"VERDICT: check1={verdicts.get('check1', 'skipped')} check2={verdicts.get('check2', 'skipped')} check3={verdicts.get('check3', 'skipped')} check4={verdicts.get('check4', 'skipped')} check5={verdicts.get('check5', 'skipped')} mutations={verdicts.get('mutations', 'skipped')}"
+    v_str = f"VERDICT: check1={verdicts.get('check1', 'skipped')} check2={verdicts.get('check2', 'skipped')} check3={verdicts.get('check3', 'skipped')} check4={verdicts.get('check4', 'skipped')} check5={verdicts.get('check5', 'skipped')} check6={verdicts.get('check6', 'skipped')} mutations={verdicts.get('mutations', 'skipped')}"
     print(f"\n{v_str}")
     
     # Exit code

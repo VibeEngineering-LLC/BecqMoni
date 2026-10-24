@@ -1,0 +1,398 @@
+import sys; sys.stdout.reconfigure(encoding='utf-8')
+import os
+import json
+import subprocess
+import shutil
+
+import run_lsrm_spe as D
+
+TOL_FWHM_DOC = 0.05
+
+CASES = [
+    ("1", "смена калибровки энергии", "energy", "m0", "dash", [("not_exact_file", "a", 0), ("docfit_or_absent", None, 0)]),
+    ("1", "смена калибровки энергии", "energy", "hpge", "dash", [("not_exact_file", "a", 0), ("docfit_or_absent", None, 0)]),
+    ("2", "новая кривая ширины", "fwhmfit", "m0", "dash", [("not_exact_file", "a", 0), ("docfit_or_absent", None, 0)]),
+    ("3", "та же кривая записана заново", "fwhmsame", "m0", "dash", [("exact_file", "a", 0)]),
+    ("3", "та же кривая записана заново", "fwhmsame", "hpge", "dash", [("exact_file", "a", 0)]),
+    ("4", "второй импорт в тот же документ", "second", "cyl", "hpge", [("exact_file", "b", 0)]),
+    ("4", "второй импорт в тот же документ", "second", "m0", "hpge", [("exact_file", "b", 0)]),
+    ("4", "второй импорт в тот же документ", "second", "m0", "stripped", [("absent_fwhm", None, 0)]),
+    ("5", "очистка спектра", "clear", "m0", "dash", [("exact_file", "a", 0)]),
+    ("5", "очистка спектра", "clear", "hpge", "dash", [("exact_file", "a", 0)]),
+    ("6", "замена спектра другим форматом", "replace", "m0", "wt20", [("not_exact_file", "a", 0), ("docfit_or_absent", None, 0)]),
+    ("6", "замена спектра другим форматом", "replace", "hpge", "wt20", [("not_exact_file", "a", 0), ("docfit_or_absent", None, 0)]),
+    ("7", "через .xml", "xml", "m0", "dash", [("docfit_or_absent", None, 0), ("refusal_if_absent", None, 0), ("mass_like_source", "a", 0), ("volume_like_source", "a", 0), ("exact_file", "a", 1)]),
+    ("7", "через .xml", "xml", "hpge", "dash", [("absent_fwhm", None, 0), ("refusal_if_absent", None, 0)]),
+    ("7", "через .xml", "xml", "ba", "dash", [("mass_absent", None, 0), ("volume_absent", None, 0)]),
+    ("8", "документ не из LSRM", "foreign", "amber", "dash", [("docfit_or_absent", None, 0), ("mass_absent", None, 0), ("volume_absent", None, 0)]),
+    ("8", "документ не из LSRM", "newn42", "dash", "wt20", [("docfit_or_absent", None, 0), ("mass_absent", None, 0), ("volume_absent", None, 0)]),
+    ("9", "копия результата", "clone", "m0", "dash", [("exact_file", "a", 0)]),
+    ("9", "копия результата", "clone", "hpge", "dash", [("exact_file", "a", 0)]),
+    ("10", "в документе уже нестандартная кривая", "preset", "hpge", "dash", [("exact_file", "a", 0)]),
+    ("11", "масса и объём введены пользователем", "entered", "ba", "dash", [("mass_equals", 1000, 0), ("volume_equals", 1000, 0)]),
+    ("11", "масса и объём введены пользователем", "userset", "ba", "dash", [("mass_equals", 700, 0), ("volume_equals", 2000, 0)]),
+]
+
+
+def header(path):
+    """Читает текстовый заголовок LSRM-файла до маркера SPECTR= и возвращает словарь ключей."""
+    with open(path, 'rb') as f:
+        data = f.read()
+    idx = data.find(b'SPECTR=')
+    if idx == -1:
+        idx = len(data)
+    head = data[:idx].decode('cp1251', errors='replace')
+    res = {}
+    for line in head.split('\r\n'):
+        if '=' in line:
+            k, v = line.split('=', 1)
+            res[k.strip()] = v.strip()
+    return res
+
+
+def poly(text):
+    """Разбирает строку полинома в список коэффициентов, отбрасывая степень и хвостовые нули."""
+    if not text:
+        return None
+    parts = text.split(',')
+    if len(parts) < 2:
+        return None
+    try:
+        coeffs = [float(x) for x in parts[1:]]
+    except ValueError:
+        return None
+    while len(coeffs) > 1 and coeffs[-1] == 0.0:
+        coeffs.pop()
+    return coeffs
+
+
+def fwhm_at(c, e):
+    """Вычисляет значение полинома ширины в точке энергии e."""
+    if not c:
+        return 0.0
+    se = e ** 0.5
+    res = 0.0
+    for k in range(len(c)):
+        res += c[k] * (se ** k)
+    return res
+
+
+def same_poly(a, b, tol=1e-9):
+    """Сравнивает два полинома с относительной погрешностью."""
+    if a is None and b is None:
+        return True
+    if a is None or b is None:
+        return False
+    if len(a) != len(b):
+        return False
+    for x, y in zip(a, b):
+        if abs(x - y) > tol * max(1.0, abs(x)):
+            return False
+    return True
+
+
+def docfit_problem(c, js):
+    """Проверяет физическую корректность и соответствие кривой ширины документу."""
+    if c is None:
+        return None
+    energy_coeffs = js.get("energy")
+    channels = js.get("channels")
+    if not energy_coeffs or not channels:
+        return None
+
+    def energy(ch):
+        res = 0.0
+        for coef in reversed(energy_coeffs):
+            res = res * ch + coef
+        return res
+
+    emin = energy(0)
+    emax = energy(channels - 1)
+    start = max(30, emin)
+    end = min(3000, emax)
+    e = start
+    while e <= end:
+        if fwhm_at(c, e) <= 0:
+            return "отрицательная ширина при E={:.1f} кэВ".format(e)
+        e += 10
+
+    doc_fwhm = js.get("docFwhmKeV")
+    if doc_fwhm is not None:
+        targets = [100, 661.7, 1460, 2614]
+        for i, t in enumerate(targets):
+            if i < len(doc_fwhm) and doc_fwhm[i] is not None:
+                doc_val = doc_fwhm[i]
+                calc_val = fwhm_at(c, t)
+                if abs(calc_val - doc_val) > TOL_FWHM_DOC * doc_val:
+                    percent = abs(calc_val - doc_val) / doc_val * 100
+                    return "расхождение с кривой документа при E={:.1f}: {:.2f} %".format(t, percent)
+    return None
+
+
+def prepare_inputs(workDir):
+    """Готовит входные файлы для сценариев, включая генерацию из git и модификацию заголовков."""
+    m0 = D.FIXTURES[0]
+    hpge = next(p for p in D.LABSUMS if os.path.basename(p).startswith("2011_02_14_background"))
+    cyl = next(p for p in D.LABSUMS if os.path.basename(p).startswith("Cyllinder-1l-SiO2"))
+    ba = next(p for p in D.LABSUMS if os.path.basename(p).startswith("2012_09_07_Ba133"))
+    wt20 = D.XMLS[0]
+
+    scen_in = os.path.join(workDir, "scen_in")
+    os.makedirs(scen_in, exist_ok=True)
+
+    amber_path = os.path.join(scen_in, "Th-232_amber.xml")
+    r = subprocess.run(["git", "-C", D.REPO_ROOT, "show", "HEAD:handover/p34-fit-floor/amber/scene/Th-232_amber.xml"], capture_output=True)
+    with open(amber_path, 'wb') as f:
+        f.write(r.stdout)
+
+    stripped_path = os.path.join(scen_in, "stripped.spe")
+    with open(D.FIXTURES[2], 'rb') as f:
+        data = f.read()
+    idx = data.find(b'SPECTR=')
+    if idx == -1:
+        idx = len(data)
+    head = data[:idx]
+    rest = data[idx:]
+    lines = head.split(b'\r\n')
+    new_lines = [l for l in lines if not l.startswith(b'FWHM=')]
+    new_head = b'\r\n'.join(new_lines)
+    with open(stripped_path, 'wb') as f:
+        f.write(new_head + rest)
+
+    return {
+        "m0": m0,
+        "hpge": hpge,
+        "cyl": cyl,
+        "ba": ba,
+        "wt20": wt20,
+        "amber": amber_path,
+        "stripped": stripped_path,
+        "dash": "-"
+    }
+
+
+def compile_scen(exeDir):
+    """Компилирует C#-харнес и копирует конфигурацию."""
+    src_dir = os.path.dirname(os.path.abspath(__file__))
+    src = os.path.join(src_dir, "LsrmScenHarness.cs")
+    out_exe = os.path.join(exeDir, "LsrmScenHarness.exe")
+    args = [
+        D.CSC_PATH, '/nologo', '/target:exe', '/langversion:7.3',
+        '/out:' + out_exe,
+        '/r:' + os.path.join(exeDir, "BecquerelMonitor.exe"),
+        '/r:' + os.path.join(exeDir, "WeifenLuo.WinFormsUI.Docking.dll"),
+        '/r:System.dll', '/r:System.Core.dll', '/r:System.Xml.dll',
+        '/r:System.Drawing.dll', '/r:System.Windows.Forms.dll',
+        src
+    ]
+    r = subprocess.run(args, capture_output=True, text=True)
+    if r.returncode != 0:
+        print(r.stdout)
+        print(r.stderr)
+        sys.exit(1)
+    src_cfg = os.path.join(exeDir, "BecquerelMonitor.exe.config")
+    dst_cfg = os.path.join(exeDir, "LsrmScenHarness.exe.config")
+    if os.path.exists(src_cfg):
+        shutil.copy2(src_cfg, dst_cfg)
+
+
+def run_scen(exeDir, workDir, scenario, a, b, tag):
+    """Запускает харнес с заданным сценарием и возвращает результат."""
+    scen_dir = os.path.join(workDir, "scen")
+    os.makedirs(scen_dir, exist_ok=True)
+    spe_path = os.path.join(scen_dir, tag + ".spe")
+    json_path = os.path.join(scen_dir, tag + ".json")
+    exe = os.path.join(exeDir, "LsrmScenHarness.exe")
+    args = [exe, scenario, a, b, spe_path, json_path]
+    try:
+        r = subprocess.run(args, capture_output=True, timeout=180, cwd=exeDir)
+    except subprocess.TimeoutExpired:
+        return None, spe_path, "timeout"
+    
+    js = None
+    err = None
+    if r.returncode != 0:
+        err = "return code {}".format(r.returncode)
+    else:
+        try:
+            with open(json_path, 'r', encoding='utf-8') as f:
+                js = json.load(f)
+            if not js.get("ok"):
+                err = "harness reported failure"
+        except Exception as e:
+            err = "json error: {}".format(e)
+    
+    return js, spe_path, err
+
+
+def check_expectation(kind, arg, out, src, js):
+    """Выполняет проверку ожидания и возвращает (успех, деталь)."""
+    if kind == "exact_file":
+        return same_poly(poly(out.get("FWHM")), poly(src.get("FWHM"))), ""
+    if kind == "not_exact_file":
+        if "FWHM" not in out:
+            return True, ""
+        return not same_poly(poly(out["FWHM"]), poly(src.get("FWHM"))), ""
+    if kind == "absent_fwhm":
+        return "FWHM" not in out, ""
+    if kind == "docfit_or_absent":
+        if "FWHM" not in out:
+            return True, ""
+        p = poly(out["FWHM"])
+        prob = docfit_problem(p, js)
+        return prob is None, prob if prob else ""
+    if kind == "refusal_if_absent":
+        if "FWHM" in out:
+            return True, ""
+        ref = js.get("refusal")
+        return isinstance(ref, str) and len(ref) > 0, ""
+    if kind == "mass_absent":
+        return "SAMPLEMASS" not in out, ""
+    if kind == "volume_absent":
+        return "SAMPLEVOLUME" not in out, ""
+    if kind == "mass_equals":
+        if "SAMPLEMASS" not in out:
+            return False, "SAMPLEMASS отсутствует"
+        try:
+            val = float(out["SAMPLEMASS"].split(";")[0])
+            return abs(val - arg) <= 1e-9 * max(1, arg), ""
+        except Exception:
+            return False, "ошибка парсинга массы"
+    if kind == "volume_equals":
+        if "SAMPLEVOLUME" not in out:
+            return False, "SAMPLEVOLUME отсутствует"
+        try:
+            val = float(out["SAMPLEVOLUME"].split(";")[0])
+            return abs(val - arg) <= 1e-9 * max(1, arg), ""
+        except Exception:
+            return False, "ошибка парсинга объема"
+    if kind == "mass_like_source":
+        if "SAMPLEMASS" not in out or "SAMPLEMASS" not in src:
+            return False, "SAMPLEMASS отсутствует"
+        try:
+            vo = float(out["SAMPLEMASS"].split(";")[0])
+            vs = float(src["SAMPLEMASS"].split(";")[0])
+            return abs(vo - vs) <= 1e-9 * max(1, abs(vs)), ""
+        except Exception:
+            return False, "ошибка парсинга"
+    if kind == "volume_like_source":
+        if "SAMPLEVOLUME" not in out or "SAMPLEVOLUME" not in src:
+            return False, "SAMPLEVOLUME отсутствует"
+        try:
+            vo = float(out["SAMPLEVOLUME"].split(";")[0])
+            vs = float(src["SAMPLEVOLUME"].split(";")[0])
+            return abs(vo - vs) <= 1e-9 * max(1, abs(vs)), ""
+        except Exception:
+            return False, "ошибка парсинга"
+    return False, "неизвестный вид проверки"
+
+
+def run_all(exeDir, workDir):
+    """Запускает все сценарии и печатает итоговую таблицу."""
+    compile_scen(exeDir)
+    inputs = prepare_inputs(workDir)
+    rows = []
+    all_ok = True
+    counter = 0
+
+    for num, name, scenario, a_name, b_name, expectations in CASES:
+        counter += 1
+        tag = "c{}".format(counter)
+        a_path = inputs[a_name]
+        b_path = inputs[b_name]
+        
+        js, spe_path, err = run_scen(exeDir, workDir, scenario, a_path, b_path, tag)
+        
+        out = {}
+        if os.path.exists(spe_path):
+            try:
+                out = header(spe_path)
+            except Exception:
+                pass
+        
+        src_a = {}
+        if a_name != "dash" and os.path.exists(a_path):
+            try:
+                src_a = header(a_path)
+            except Exception:
+                pass
+        src_b = {}
+        if b_name != "dash" and os.path.exists(b_path):
+            try:
+                src_b = header(b_path)
+            except Exception:
+                pass
+
+        file_col = os.path.basename(a_path)
+        if b_name != "dash":
+            file_col += " / " + os.path.basename(b_path)
+
+        for kind, arg, xfail in expectations:
+            if err:
+                ok = False
+                detail = err
+            else:
+                src = src_a if arg == "a" else (src_b if arg == "b" else {})
+                ok, detail = check_expectation(kind, arg, out, src, js)
+            
+            if xfail == 1:
+                if ok:
+                    res = "FAIL (ожидалось красное)"
+                    all_ok = False
+                else:
+                    res = "ok (ожидаемо красный)"
+            else:
+                if ok:
+                    res = "ok"
+                else:
+                    res = "FAIL"
+                    all_ok = False
+            
+            rows.append([num, name, file_col, kind, res, detail])
+
+    # Сценарий 12: проверка ключей карточки и COMMENT
+    for i, path in enumerate(D.FIXTURES + D.LABSUMS):
+        tag = "k{}".format(i)
+        out_spe = os.path.join(workDir, "scen", tag + ".spe")
+        out_json = os.path.join(workDir, "scen", tag + ".json")
+        js, err = D.run_doc(exeDir, workDir, ["roundtrip", path, out_spe, out_json])
+        
+        src = {}
+        try:
+            src = header(path)
+        except Exception:
+            pass
+        
+        out = {}
+        if os.path.exists(out_spe):
+            try:
+                out = header(out_spe)
+            except Exception:
+                pass
+        
+        ok = True
+        details = []
+        
+        if out.get("COMMENT") != src.get("COMMENT"):
+            ok = False
+            details.append("COMMENT")
+        
+        keys = ["NOMER", "GEOMETRY", "DETECTOR", "OPERATOR", "TYPE", "CONFIGNAME"]
+        for k in keys:
+            if src.get(k):
+                if out.get(k) != src[k]:
+                    ok = False
+                    details.append(k)
+        
+        if not ok:
+            all_ok = False
+            res = "FAIL"
+            detail = ", ".join(details)
+        else:
+            res = "ok"
+            detail = ""
+        
+        rows.append(["12", "ключи карточки и COMMENT в круге", os.path.basename(path), "keys_comment", res, detail])
+
+    D.print_table("Проверка 6: сценарии устаревания пометок и смежные", ["№", "сценарий", "файл", "ожидание", "итог", "деталь"], rows)
+    return all_ok
