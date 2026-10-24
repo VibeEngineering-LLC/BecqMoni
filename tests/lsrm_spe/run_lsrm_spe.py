@@ -1,4 +1,4 @@
-import sys; sys.stdout.reconfigure(encoding='utf-8')
+﻿import sys; sys.stdout.reconfigure(encoding='utf-8')
 import os
 DOZ_ROOT = os.environ.get('LSRM_DOZ_ROOT', '')  # root of the dosimetry data folder
 CF_ROOT = os.environ.get('LSRM_CF_ROOT', '')  # root of the repos folder
@@ -16,6 +16,7 @@ FIXTURES = sorted(glob.glob(DOZ_ROOT + r'\ИИ\1 Скилы\0_Work\gamma-spectru
 LABSUMS = sorted(glob.glob(DOZ_ROOT + r'\Книги\Лекции лсрм\3_Lab_sums-2012.03.01\Lab_Sums\**\*.spe', recursive=True))
 XMLS = [
     CF_ROOT + r'\repos\geant4-detector-models\detectors\AtomSpectra-Nano-16-PRO\reference\spectra\wt20_pack_2024-06-01.xml',
+    CF_ROOT + r'\repos\geant4-detector-models\detectors\Gamma-1S\reference\lsrm\reference_spectra\reference_kits_becqmoni\Denta_120mL\Cs-137\sample_Cs137_420-7-14_Дента-120мл_0cm.xml',
     DOZ_ROOT + r'\Бета спектры\KCl бета.xml',
     DOZ_ROOT + r'\Бета спектры\Камчадал_2024-07-05 07-29-36.xml'
 ]
@@ -755,6 +756,10 @@ def main():
         c3 = check3(args.exeDir, args.workDir)
         verdicts['check3'] = 'ok' if c3 else 'FAIL'
         
+        # FWHM, масса, объём и чувствительность к их искажению — в lsrm_extra.py
+        import lsrm_extra
+        verdicts['check4'] = 'ok' if lsrm_extra.check4(args.exeDir, args.workDir) else 'FAIL'
+        verdicts['check5'] = 'ok' if lsrm_extra.check5(args.exeDir, args.workDir) else 'FAIL'
     if args.mutations or args.only == 'mutations':
         m = run_mutations(args.workDir)
         verdicts['mutations'] = 'ok' if m else 'FAIL'
@@ -766,7 +771,7 @@ def main():
         json.dump(verdicts, f, indent=2)
         
     # Final verdict
-    v_str = f"VERDICT: check1={verdicts.get('check1', 'skipped')} check2={verdicts.get('check2', 'skipped')} check3={verdicts.get('check3', 'skipped')} mutations={verdicts.get('mutations', 'skipped')}"
+    v_str = f"VERDICT: check1={verdicts.get('check1', 'skipped')} check2={verdicts.get('check2', 'skipped')} check3={verdicts.get('check3', 'skipped')} check4={verdicts.get('check4', 'skipped')} check5={verdicts.get('check5', 'skipped')} mutations={verdicts.get('mutations', 'skipped')}"
     print(f"\n{v_str}")
     
     # Exit code

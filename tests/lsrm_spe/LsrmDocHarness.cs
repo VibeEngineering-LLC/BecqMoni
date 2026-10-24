@@ -165,13 +165,14 @@ namespace LsrmDocHarness
                 }
 
                 // start time
-                if (info.Time == ResultData.UnknownStartTime)
+                // начало измерения — StartTime результата, а не время пробы
+                if (rd.StartTime == ResultData.UnknownStartTime)
                 {
                     sb.Append("\"start\":null,");
                 }
                 else
                 {
-                    sb.Append("\"start\":\"").Append(info.Time.ToString("yyyy-MM-ddTHH:mm:ss.fff", CultureInfo.InvariantCulture)).Append("\",");
+                    sb.Append("\"start\":\"").Append(rd.StartTime.ToString("yyyy-MM-ddTHH:mm:ss.fff", CultureInfo.InvariantCulture)).Append("\",");
                 }
 
                 // name and note
