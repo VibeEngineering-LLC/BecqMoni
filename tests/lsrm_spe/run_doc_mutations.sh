@@ -18,3 +18,7 @@ mutate DM-R-SWAP 'energySpectrum.LiveTime = data.LiveTime;' 'energySpectrum.Live
 mutate DM-W-SWAP 'data.LiveTime = energySpectrum.LiveTime;' 'data.LiveTime = energySpectrum.MeasurementTime;'
 mutate DM-R-COEF 'energyCalibration.Coefficients = (double[])coefs.Clone();' 'energyCalibration.Coefficients = (double[])coefs.Clone(); energyCalibration.Coefficients[0] = 0.0;'
 mutate DM-W-COEF 'cal.PolynomialOrder + 1);' 'cal.PolynomialOrder);'
+mutate DM-W-FWHM-DEFAULT ' || (resultData.LsrmMarks.FwhmApplied == null && IsDefaultFwhmCurve(resultData, cal))' ''
+mutate DM-W-FWHM-REFIT 'if (isUnchanged)' 'if (false)'
+mutate DM-W-START 'DateTime startMoment = resultData.StartTime != ResultData.UnknownStartTime ? resultData.StartTime : info.Time;' 'DateTime startMoment = info.Time;'
+mutate DM-W-MASS-DEFAULT 'bool hadMass = resultData.LsrmMarks.HadMass;' 'bool hadMass = true;'

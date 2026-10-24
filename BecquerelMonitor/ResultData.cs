@@ -359,6 +359,10 @@ namespace BecquerelMonitor
             }
         }
 
+        /// <summary>Пометки импорта из LSRM .spe (null — спектр пришёл не оттуда); в файл спектра не пишутся.</summary>
+        [XmlIgnore]
+        public LsrmImportMarks LsrmMarks { get; set; }
+
         public int PresetTime
         {
             get

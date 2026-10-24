@@ -4192,12 +4192,14 @@ namespace BecquerelMonitor
                     }
                 }
 
+                FwhmCalibration fwhmApplied = null;
                 if (data.FwhmCoefficients != null && energyCalibration != null)
                 {
                     FwhmCalibration fwhm = LsrmFwhmToCalibration(data.FwhmCoefficients, energyCalibration, numberOfChannels);
                     if (fwhm != null)
                     {
                         doc.ActiveResultData.FwhmCalibration = fwhm;
+                        fwhmApplied = fwhm;
                     }
                     else
                     {
@@ -4206,6 +4208,15 @@ namespace BecquerelMonitor
                 }
 
                 info.Note = note.ToString();
+                doc.ActiveResultData.LsrmMarks = new LsrmImportMarks
+                {
+                    FwhmCoefficients = data.FwhmCoefficients,
+                    FwhmApplied = fwhmApplied,
+                    HadMass = data.SampleMassGrams.HasValue,
+                    HadVolume = data.SampleVolumeMl.HasValue,
+                    WeightAtImport = info.Weight,
+                    VolumeAtImport = info.Volume
+                };
 
                 this.ReportMissingFwhmCalibration(doc, filePath);
                 if (!startKnown)
@@ -4305,13 +4316,15 @@ namespace BecquerelMonitor
             data.LiveTime = energySpectrum.LiveTime;
             data.RealTime = energySpectrum.MeasurementTime;
 
-            data.Start = info.Time == ResultData.UnknownStartTime ? (DateTime?)null : ToLocalInstant(info.Time);
+            // Начало измерения — StartTime результата; время пробы — только если его нет
+            DateTime startMoment = resultData.StartTime != ResultData.UnknownStartTime ? resultData.StartTime : info.Time;
+            data.Start = startMoment == ResultData.UnknownStartTime ? (DateTime?)null : ToLocalInstant(startMoment);
 
             data.Shifr = info.Name ?? "";
             data.Comment = info.Note ?? "";
 
-            if (info.Weight > 0) data.SampleMassGrams = info.Weight * 1000.0;
-            if (info.Volume > 0) data.SampleVolumeMl = info.Volume * 1000.0;
+            data.SampleMassGrams = LsrmMassForExport(resultData);
+            data.SampleVolumeMl = LsrmVolumeForExport(resultData);
 
             PolynomialEnergyCalibration cal = energySpectrum.EnergyCalibration as PolynomialEnergyCalibration;
             if (cal != null && cal.Coefficients != null)
@@ -4322,9 +4335,9 @@ namespace BecquerelMonitor
                 data.EnergyMaxKeV = cal.ChannelToEnergy(data.Counts.Length - 1);
             }
 
-            if (cal != null && resultData.FwhmCalibration != null)
+            if (cal != null)
             {
-                data.FwhmCoefficients = LsrmFwhmFromCalibration(resultData.FwhmCalibration, cal, data.Counts.Length);
+                data.FwhmCoefficients = LsrmFwhmForExport(resultData, cal, data.Counts.Length);
             }
 
             byte[] bytes = Utils.LsrmSpeFile.Build(data);
@@ -4421,6 +4434,97 @@ namespace BecquerelMonitor
             double[] yArr = ys.ToArray();
 
             return MathNet.Numerics.Fit.Polynomial(xArr, yArr, 3);
+        }
+        // Проверяем, является ли текущая кривая ширины пиков стандартной для приложения
+        static bool IsDefaultFwhmCurve(ResultData resultData, PolynomialEnergyCalibration cal)
+        {
+            if (resultData.FwhmCalibration == null || cal == null)
+                return false;
+
+            var cfg = resultData.PeakDetectionMethodConfig as FWHMPeakDetectionMethodConfig;
+            if (cfg == null)
+                return false;
+
+            var defaultCurve = FwhmCalibration.DefaultCalibration(cfg, cal);
+            if (defaultCurve == null)
+                return false;
+
+            if (resultData.FwhmCalibration.GetType() != defaultCurve.GetType())
+                return false;
+
+            var currentCoeffs = resultData.FwhmCalibration.Coefficients;
+            var defaultCoeffs = defaultCurve.Coefficients;
+
+            if (currentCoeffs.Length != defaultCoeffs.Length)
+                return false;
+
+            for (int i = 0; i < currentCoeffs.Length; i++)
+            {
+                double a = currentCoeffs[i];
+                double b = defaultCoeffs[i];
+                if (Math.Abs(a - b) > 1e-9 * Math.Max(1.0, Math.Abs(a)))
+                    return false;
+            }
+
+            return true;
+        }
+
+        // Определяет коэффициенты FWHM для экспорта в файл LSRM
+        static double[] LsrmFwhmForExport(ResultData resultData, PolynomialEnergyCalibration cal, int channels)
+        {
+            if (resultData == null)
+                return null;
+
+            if (resultData.LsrmMarks != null)
+            {
+                bool isUnchanged = resultData.FwhmCalibration == null
+                    || object.ReferenceEquals(resultData.FwhmCalibration, resultData.LsrmMarks.FwhmApplied)
+                    || (resultData.LsrmMarks.FwhmApplied == null && IsDefaultFwhmCurve(resultData, cal));
+
+                if (isUnchanged)
+                {
+                    return resultData.LsrmMarks.FwhmCoefficients != null
+                        ? (double[])resultData.LsrmMarks.FwhmCoefficients.Clone()
+                        : null;
+                }
+            }
+
+            if (cal == null || resultData.FwhmCalibration == null)
+                return null;
+
+            return LsrmFwhmFromCalibration(resultData.FwhmCalibration, cal, channels);
+        }
+
+        // Возвращает массу образца в граммах для экспорта, если она должна быть записана
+        static double? LsrmMassForExport(ResultData resultData)
+        {
+            double w = resultData.SampleInfo.Weight;
+            if (w <= 0)
+                return null;
+
+            if (resultData.LsrmMarks == null)
+                return w * 1000.0;
+
+            bool hadMass = resultData.LsrmMarks.HadMass;
+            bool wasModified = w != resultData.LsrmMarks.WeightAtImport;
+
+            return (hadMass || wasModified) ? w * 1000.0 : (double?)null;
+        }
+
+        // Возвращает объем образца в миллилитрах для экспорта, если он должен быть записан
+        static double? LsrmVolumeForExport(ResultData resultData)
+        {
+            double v = resultData.SampleInfo.Volume;
+            if (v <= 0)
+                return null;
+
+            if (resultData.LsrmMarks == null)
+                return v * 1000.0;
+
+            bool hadVolume = resultData.LsrmMarks.HadVolume;
+            bool wasModified = v != resultData.LsrmMarks.VolumeAtImport;
+
+            return (hadVolume || wasModified) ? v * 1000.0 : (double?)null;
         }
         string ReadUntilSection(StreamReader streamReader, string sectionHeader)
         {
