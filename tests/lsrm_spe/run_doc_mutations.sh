@@ -1,9 +1,10 @@
-﻿#!/bin/bash
+#!/bin/bash
 # Мутации слоя документа (DocumentManager.cs): каждая собирается отдельно,
 # затем проверки 1-3 драйвера; исходник после каждой мутации возвращается из git.
 # Запуск: run_doc_mutations.sh <корень репозитория> <MSBuild.exe> <рабочая папка>
 REPO="$1"; MSB="$2"; WORK="$3"
-mutate() { # id, файл (от BecquerelMonitor/), старый текст, новый текст
+mutate() { # id, файл (от BecquerelMonitor/), старый текст, новый текст; ONLY="id id ..." — прогнать только их
+  if [ -n "$ONLY" ] && [[ " $ONLY " != *" $1 "* ]]; then return 0; fi
   F="$REPO/BecquerelMonitor/$2"
   python "$REPO/tests/lsrm_spe/sub.py" "$F" "$3" "$4" || return 1
   "$MSB" "$REPO/BecquerelMonitor/BecquerelMonitor.csproj" -restore -t:Build -p:Configuration=Release -p:Platform=AnyCPU \
