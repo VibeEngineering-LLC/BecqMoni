@@ -4071,6 +4071,357 @@ namespace BecquerelMonitor
             data.CalibrationPoints = new List<CalibrationPoint>();
         }
 
+        public void ImportDocumentLsrmSpe(DocEnergySpectrum doc, string filePath)
+        {
+            try
+            {
+                Cursor.Current = Cursors.WaitCursor;
+                SampleInfoData info = doc.ActiveResultData.SampleInfo;
+
+                Utils.LsrmSpeData data = Utils.LsrmSpeFile.Parse(File.ReadAllBytes(filePath));
+
+                string fileName = Path.GetFileNameWithoutExtension(filePath);
+                doc.Filename = fileName + ".xml";
+                doc.Text = fileName;
+                info.Name = string.IsNullOrEmpty(data.Shifr) ? fileName : data.Shifr;
+
+                StringBuilder note = new StringBuilder();
+                if (!string.IsNullOrEmpty(data.Comment))
+                {
+                    note.AppendLine(data.Comment);
+                }
+                if (!string.IsNullOrEmpty(data.Nomer))
+                {
+                    note.AppendLine(string.Format(CultureInfo.InvariantCulture, Resources.LsrmSpeNoteNomer, data.Nomer));
+                }
+                if (!string.IsNullOrEmpty(data.Geometry))
+                {
+                    note.AppendLine(string.Format(CultureInfo.InvariantCulture, Resources.LsrmSpeNoteGeometry, data.Geometry));
+                }
+                if (!string.IsNullOrEmpty(data.Detector))
+                {
+                    note.AppendLine(string.Format(CultureInfo.InvariantCulture, Resources.LsrmSpeNoteDetector, data.Detector));
+                }
+                if (!string.IsNullOrEmpty(data.Operator))
+                {
+                    note.AppendLine(string.Format(CultureInfo.InvariantCulture, Resources.LsrmSpeNoteOperator, data.Operator));
+                }
+
+                if (data.SampleMassGrams.HasValue) info.Weight = data.SampleMassGrams.Value / 1000.0;
+                if (data.SampleVolumeMl.HasValue) info.Volume = data.SampleVolumeMl.Value / 1000.0;
+
+                int numberOfChannels = data.Counts.Length;
+                bool importWithEmtyConfig = GlobalConfigManager.GetInstance().GlobalConfig.ImportSpectrumWithEmptyConfig;
+                bool channelMismatch = doc.ActiveResultData.EnergySpectrum.NumberOfChannels != numberOfChannels;
+                if (channelMismatch || importWithEmtyConfig)
+                {
+                    this.ResetSpectrumConfig(doc.ActiveResultData, numberOfChannels);
+                }
+
+                EnergySpectrum energySpectrum = doc.ActiveResultData.EnergySpectrum;
+                energySpectrum.Initialize();
+                ResultDataStatus resultDataStatus = doc.ActiveResultData.ResultDataStatus;
+
+                long total = 0;
+                for (int i = 0; i < numberOfChannels; i++)
+                {
+                    uint count = data.Counts[i];
+                    total += count;
+                    energySpectrum.Spectrum[i] = count > int.MaxValue ? int.MaxValue : (int)count;
+                }
+                energySpectrum.TotalPulseCount = total;
+                energySpectrum.ValidPulseCount = total;
+                energySpectrum.LiveTime = data.LiveTime;
+                energySpectrum.MeasurementTime = data.RealTime;
+                resultDataStatus.TotalTime = TimeSpan.FromSeconds(data.RealTime);
+                resultDataStatus.ElapsedTime = TimeSpan.FromSeconds(data.RealTime);
+                resultDataStatus.PresetTime = (int)data.RealTime;
+
+                DateTime startTime = ResultData.UnknownStartTime;
+                bool startKnown = false;
+                if (data.Start.HasValue)
+                {
+                    DateTime t = DateTime.SpecifyKind(data.Start.Value, DateTimeKind.Local);
+                    if (IsStartTimeDisplayable(t))
+                    {
+                        startTime = t;
+                        startKnown = true;
+                    }
+                }
+                info.Time = startTime;
+                doc.ActiveResultData.StartTime = startTime;
+                doc.ActiveResultData.EndTime = startTime.AddSeconds(data.RealTime);
+
+                PolynomialEnergyCalibration energyCalibration = null;
+                if (data.EnergyCoefficients != null)
+                {
+                    double[] coefs = data.EnergyCoefficients;
+                    if (coefs.Length > 5)
+                    {
+                        List<CalibrationPoint> points = new List<CalibrationPoint>();
+                        for (int k = 0; k < 9; k++)
+                        {
+                            int ch = (int)Math.Round((numberOfChannels - 1) * k / 8.0);
+                            double energy = 0;
+                            for (int j = coefs.Length - 1; j >= 0; j--)
+                            {
+                                energy = energy * ch + coefs[j];
+                            }
+                            points.Add(new CalibrationPoint(ch, (decimal)energy, energySpectrum.Spectrum[ch]));
+                        }
+                        coefs = Utils.CalibrationSolver.Solve(points, 4);
+                        note.AppendLine(string.Format(CultureInfo.InvariantCulture, Resources.LsrmSpeNoteEnergyFit, data.EnergyCoefficients.Length - 1));
+                    }
+                    if (coefs.Length < 2)
+                    {
+                        coefs = new double[] { coefs[0], 0.0 };
+                    }
+
+                    energyCalibration = new PolynomialEnergyCalibration();
+                    energyCalibration.PolynomialOrder = coefs.Length - 1;
+                    energyCalibration.Coefficients = (double[])coefs.Clone();
+                    energySpectrum.EnergyCalibration = energyCalibration;
+
+                    if (!energyCalibration.CheckCalibration(channels: energySpectrum.NumberOfChannels))
+                    {
+                        if (!AppUi.HasWindows)
+                        {
+                            throw new InvalidOperationException("BecqMoni: " + Resources.CalibrationFunctionError + " (LSRM, " + AppUi.Where(filePath) + ", порядок " + energyCalibration.PolynomialOrder.ToString(CultureInfo.InvariantCulture) + "). Дальше по этому спектру считать нельзя: шкала энергий негодна.");
+                        }
+                        AppUi.Report(Resources.CalibrationFunctionError, Resources.ErrorDialogTitle, MessageBoxIcon.Error);
+                    }
+                }
+
+                if (data.FwhmCoefficients != null && energyCalibration != null)
+                {
+                    FwhmCalibration fwhm = LsrmFwhmToCalibration(data.FwhmCoefficients, energyCalibration, numberOfChannels);
+                    if (fwhm != null)
+                    {
+                        doc.ActiveResultData.FwhmCalibration = fwhm;
+                    }
+                    else
+                    {
+                        note.AppendLine(Resources.LsrmSpeNoteFwhmSkipped);
+                    }
+                }
+
+                info.Note = note.ToString();
+
+                this.ReportMissingFwhmCalibration(doc, filePath);
+                if (!startKnown)
+                {
+                    AppUi.Report(string.Format(CultureInfo.InvariantCulture, Resources.ERRMissingStartDateTime, 1), "", MessageBoxIcon.None);
+                }
+            }
+            catch (Utils.LsrmSpeFormatException ex)
+            {
+                string text;
+                switch (ex.Failure)
+                {
+                    case Utils.LsrmSpeFailure.TextVariant:
+                        text = string.Format(Resources.ERRLsrmSpeTextVariant, filePath);
+                        break;
+                    case Utils.LsrmSpeFailure.NoMarker:
+                        text = string.Format(Resources.ERRLsrmSpeNoMarker, filePath);
+                        break;
+                    case Utils.LsrmSpeFailure.NoData:
+                        text = string.Format(Resources.ERRLsrmSpeNoData, filePath);
+                        break;
+                    default:
+                        text = ex.Message;
+                        break;
+                }
+                if (!AppUi.HasWindows)
+                {
+                    throw new InvalidOperationException("BecqMoni: импорт LSRM .spe не выполнен (" + AppUi.Where(filePath) + "): " + ex.Message, ex);
+                }
+                AppUi.Report(text, Resources.ErrorDialogTitle, MessageBoxIcon.Error);
+            }
+            catch (Exception ex)
+            {
+                string text = string.Format(Resources.ERRFileOpenFailure, filePath, DetailWithStack(ex));
+                if (!AppUi.HasWindows)
+                {
+                    throw new InvalidOperationException("BecqMoni: импорт LSRM .spe оборвался (" + AppUi.Where(filePath) + "): " + Detail(ex) + ". Документ остался разобранным наполовину.", ex);
+                }
+                AppUi.Report(text, Resources.ErrorDialogTitle, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                Cursor.Current = Cursors.Default;
+            }
+        }
+
+        public void ExportDocumentLsrmSpe(DocEnergySpectrum doc)
+        {
+            SaveFileDialog saveFileDialog = new SaveFileDialog();
+            saveFileDialog.Title = Resources.LsrmSpeExportDialogTitle;
+            saveFileDialog.Filter = Resources.LsrmSpeFileFilter;
+            saveFileDialog.FilterIndex = 1;
+            saveFileDialog.RestoreDirectory = true;
+            saveFileDialog.FileName = doc.Text.Trim(new char[] { '*', ' ' }) + ".spe";
+
+            if (saveFileDialog.ShowDialog() != DialogResult.OK)
+            {
+                return;
+            }
+
+            string fileName = saveFileDialog.FileName;
+            Cursor.Current = Cursors.WaitCursor;
+            try
+            {
+                this.WriteLsrmSpeFile(doc, fileName);
+            }
+            catch (Exception ex)
+            {
+                if (!AppUi.HasWindows)
+                {
+                    throw new InvalidOperationException("BecqMoni: экспорт LSRM .spe не записан (" + AppUi.Where(fileName) + "): " + ex.Message, ex);
+                }
+                AppUi.Report(string.Format(Resources.ERRFileSaveFailure, fileName, ex.Message), Resources.ErrorDialogTitle, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                Cursor.Current = Cursors.Default;
+            }
+        }
+
+        public void WriteLsrmSpeFile(DocEnergySpectrum doc, string fileName)
+        {
+            ResultData resultData = doc.ActiveResultData;
+            EnergySpectrum energySpectrum = resultData.EnergySpectrum;
+            SampleInfoData info = resultData.SampleInfo;
+
+            Utils.LsrmSpeData data = new Utils.LsrmSpeData();
+
+            uint[] counts = new uint[energySpectrum.Spectrum.Length];
+            for (int i = 0; i < energySpectrum.Spectrum.Length; i++)
+            {
+                int val = energySpectrum.Spectrum[i];
+                counts[i] = val < 0 ? 0u : (uint)val;
+            }
+            data.Counts = counts;
+
+            data.LiveTime = energySpectrum.LiveTime;
+            data.RealTime = energySpectrum.MeasurementTime;
+
+            data.Start = info.Time == ResultData.UnknownStartTime ? (DateTime?)null : ToLocalInstant(info.Time);
+
+            data.Shifr = info.Name ?? "";
+            data.Comment = info.Note ?? "";
+
+            if (info.Weight > 0) data.SampleMassGrams = info.Weight * 1000.0;
+            if (info.Volume > 0) data.SampleVolumeMl = info.Volume * 1000.0;
+
+            PolynomialEnergyCalibration cal = energySpectrum.EnergyCalibration as PolynomialEnergyCalibration;
+            if (cal != null && cal.Coefficients != null)
+            {
+                int len = Math.Min(cal.Coefficients.Length, cal.PolynomialOrder + 1);
+                data.EnergyCoefficients = new double[len];
+                Array.Copy(cal.Coefficients, data.EnergyCoefficients, len);
+                data.EnergyMaxKeV = cal.ChannelToEnergy(data.Counts.Length - 1);
+            }
+
+            if (cal != null && resultData.FwhmCalibration != null)
+            {
+                data.FwhmCoefficients = LsrmFwhmFromCalibration(resultData.FwhmCalibration, cal, data.Counts.Length);
+            }
+
+            byte[] bytes = Utils.LsrmSpeFile.Build(data);
+            Utils.AtomicFileWriter.Write(fileName, stream =>
+            {
+                stream.Write(bytes, 0, bytes.Length);
+            });
+        }
+
+        static FwhmCalibration LsrmFwhmToCalibration(double[] c, PolynomialEnergyCalibration cal, int channels)
+        {
+            if (c == null || cal == null || channels <= 0) return null;
+
+            List<CalibrationPeak> peaks = new List<CalibrationPeak>();
+            HashSet<int> usedChannels = new HashSet<int>();
+
+            for (int k = 0; k < 8; k++)
+            {
+                int ch = (int)Math.Round((channels - 1) * (k + 1) / 8.0);
+                if (usedChannels.Contains(ch)) continue;
+                usedChannels.Add(ch);
+
+                double e = cal.ChannelToEnergy(ch);
+                if (e <= 0) continue;
+
+                double de = cal.ChannelToEnergy(ch + 0.5) - cal.ChannelToEnergy(ch - 0.5);
+                if (de <= 0) continue;
+
+                double z = Math.Sqrt(e);
+                double fwhmKeV = 0;
+                for (int j = c.Length - 1; j >= 0; j--)
+                {
+                    fwhmKeV = fwhmKeV * z + c[j];
+                }
+
+                if (fwhmKeV <= 0 || double.IsNaN(fwhmKeV) || double.IsInfinity(fwhmKeV)) continue;
+
+                peaks.Add(new CalibrationPeak
+                {
+                    Channel = ch,
+                    Energy = e,
+                    FWHM = fwhmKeV / de
+                });
+            }
+
+            if (peaks.Count < 3) return null;
+
+            SqrtFwhmCalibration f = new SqrtFwhmCalibration();
+            f.CalibrationPeaks = peaks;
+            f.PeakType = FwhmCalibration.GaussianPeakType;
+
+            if (!f.PerformCalibration(channels)) return null;
+
+            // Модель ширины приложения (корень квадратного трёхчлена по каналу) не
+            // всегда ложится на полином ЛСРМ по √E: расхождение больше 10 % в опорной
+            // точке — отказ, а не молча искажённая кривая.
+            foreach (CalibrationPeak p in peaks)
+            {
+                if (Math.Abs(f.ChannelToFwhm(p.Channel) - p.FWHM) > 0.1 * p.FWHM) return null;
+            }
+            return f;
+        }
+
+        static double[] LsrmFwhmFromCalibration(FwhmCalibration f, PolynomialEnergyCalibration cal, int channels)
+        {
+            if (f == null || cal == null || channels <= 0) return null;
+
+            List<double> xs = new List<double>();
+            List<double> ys = new List<double>();
+            HashSet<int> usedChannels = new HashSet<int>();
+
+            for (int k = 0; k < 12; k++)
+            {
+                int ch = (int)Math.Round((channels - 1) * (k + 1) / 12.0);
+                if (usedChannels.Contains(ch)) continue;
+                usedChannels.Add(ch);
+
+                double e = cal.ChannelToEnergy(ch);
+                if (e <= 0) continue;
+
+                double de = cal.ChannelToEnergy(ch + 0.5) - cal.ChannelToEnergy(ch - 0.5);
+                if (de <= 0) continue;
+
+                double w = f.ChannelToFwhm(ch) * de;
+                if (w <= 0 || double.IsNaN(w) || double.IsInfinity(w)) continue;
+
+                xs.Add(Math.Sqrt(e));
+                ys.Add(w);
+            }
+
+            if (xs.Count < 4) return null;
+
+            double[] xArr = xs.ToArray();
+            double[] yArr = ys.ToArray();
+
+            return MathNet.Numerics.Fit.Polynomial(xArr, yArr, 3);
+        }
         string ReadUntilSection(StreamReader streamReader, string sectionHeader)
         {
             string line;

@@ -736,6 +736,7 @@
     </Compile>
     <Compile Include="Utils\AtomicFileWriter.cs" />
     <Compile Include="Utils\CalibrationSolver.cs" />
+    <Compile Include="Utils\LsrmSpeFile.cs" />
     <Compile Include="Utils\FWHMCalibrationGraph.cs">
       <SubType>Form</SubType>
     </Compile>

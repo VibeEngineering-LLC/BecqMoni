@@ -42244,6 +42244,42 @@ Device channels: {0}, spectrum files channels: {1}</value>
   <data name="ERROpenGBSFormat" xml:space="preserve">
     <value>Error. Can not open this file. Expected $SPEC_ID file header, got: {0}</value>
   </data>
+  <data name="ImportLsrmSpeFileDialogTitle" xml:space="preserve">
+    <value>Import SpectraLine LSRM Spectrum File</value>
+  </data>
+  <data name="LsrmSpeExportDialogTitle" xml:space="preserve">
+    <value>Export SpectraLine LSRM Spectrum File</value>
+  </data>
+  <data name="LsrmSpeFileFilter" xml:space="preserve">
+    <value>SpectraLine LSRM Spectra Files (*.spe)|*.spe|All Files (*.*)|*.*</value>
+  </data>
+  <data name="ERRLsrmSpeTextVariant" xml:space="preserve">
+    <value>Error. Cannot import {0}: this is the text variant of the .spe format (the file begins with $). Only the binary LSRM variant is supported here; use the SpectraLine GBS item for GBS files.</value>
+  </data>
+  <data name="ERRLsrmSpeNoMarker" xml:space="preserve">
+    <value>Error. Cannot import {0}: the SPECTR= marker was not found, this is not a binary LSRM .spe file.</value>
+  </data>
+  <data name="ERRLsrmSpeNoData" xml:space="preserve">
+    <value>Error. Cannot import {0}: the file has no channel data after SPECTR=.</value>
+  </data>
+  <data name="LsrmSpeNoteNomer" xml:space="preserve">
+    <value>Sample No.: {0}</value>
+  </data>
+  <data name="LsrmSpeNoteGeometry" xml:space="preserve">
+    <value>Geometry: {0}</value>
+  </data>
+  <data name="LsrmSpeNoteDetector" xml:space="preserve">
+    <value>Detector: {0}</value>
+  </data>
+  <data name="LsrmSpeNoteOperator" xml:space="preserve">
+    <value>Operator: {0}</value>
+  </data>
+  <data name="LsrmSpeNoteEnergyFit" xml:space="preserve">
+    <value>ENERGY of the file has degree {0}; the application supports up to 4, so it was replaced by a fit of degree 4.</value>
+  </data>
+  <data name="LsrmSpeNoteFwhmSkipped" xml:space="preserve">
+    <value>FWHM of the file was not carried over: it does not fit the width model of the application.</value>
+  </data>
   <data name="ClickToRefresh" xml:space="preserve">
     <value>Click to refresh status</value>
   </data>

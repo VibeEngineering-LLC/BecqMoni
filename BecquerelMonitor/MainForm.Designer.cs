@@ -36,6 +36,8 @@ namespace BecquerelMonitor
             this.cSVFileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.cSVEnFileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.GBSFileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.LsrmSpeFileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.LsrmSpeExpStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.SpecUtilsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.legacyFormatV093bToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.exportEToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -198,6 +200,7 @@ namespace BecquerelMonitor
             this.cSVFileToolStripMenuItem,
             this.cSVEnFileToolStripMenuItem,
             this.GBSFileToolStripMenuItem,
+            this.LsrmSpeFileToolStripMenuItem,
             this.SpecUtilsToolStripMenuItem,
             this.legacyFormatV093bToolStripMenuItem});
             this.importIToolStripMenuItem.Name = "importIToolStripMenuItem";
@@ -235,6 +238,18 @@ namespace BecquerelMonitor
             resources.ApplyResources(this.GBSFileToolStripMenuItem, "GBSFileToolStripMenuItem");
             this.GBSFileToolStripMenuItem.Click += new System.EventHandler(this.GBSFileToolStripMenuItem_Click);
             // 
+            // LsrmSpeFileToolStripMenuItem
+            //
+            this.LsrmSpeFileToolStripMenuItem.Name = "LsrmSpeFileToolStripMenuItem";
+            resources.ApplyResources(this.LsrmSpeFileToolStripMenuItem, "LsrmSpeFileToolStripMenuItem");
+            this.LsrmSpeFileToolStripMenuItem.Click += new System.EventHandler(this.LsrmSpeFileToolStripMenuItem_Click);
+            //
+            // LsrmSpeExpStripMenuItem
+            //
+            this.LsrmSpeExpStripMenuItem.Name = "LsrmSpeExpStripMenuItem";
+            resources.ApplyResources(this.LsrmSpeExpStripMenuItem, "LsrmSpeExpStripMenuItem");
+            this.LsrmSpeExpStripMenuItem.Click += new System.EventHandler(this.LsrmSpeExpStripMenuItem_Click);
+            //
             // SpecUtilsToolStripMenuItem
             // 
             this.SpecUtilsToolStripMenuItem.Name = "SpecUtilsToolStripMenuItem";
@@ -252,6 +267,7 @@ namespace BecquerelMonitor
             this.exportEToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.N42ExpStripMenuItem,
             this.AtomSpectraExpStripMenuItem,
+            this.LsrmSpeExpStripMenuItem,
             this.cSVCToolStripMenuItem,
             this.ECSVToolStripMenuItem,
             this.forFwhmToolStripMenuItem});
@@ -872,6 +888,10 @@ namespace BecquerelMonitor
 
 
         global::System.Windows.Forms.ToolStripMenuItem GBSFileToolStripMenuItem;
+
+        global::System.Windows.Forms.ToolStripMenuItem LsrmSpeFileToolStripMenuItem;
+
+        global::System.Windows.Forms.ToolStripMenuItem LsrmSpeExpStripMenuItem;
 
         global::System.Windows.Forms.ToolStripMenuItem SpecUtilsToolStripMenuItem;
 
