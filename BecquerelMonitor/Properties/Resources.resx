@@ -42280,6 +42280,9 @@ Device channels: {0}, spectrum files channels: {1}</value>
   <data name="LsrmSpeNoteBadMassVolume" xml:space="preserve">
     <value>Field {0} of the file was not carried over: the value "{1}" is not a positive number.</value>
   </data>
+  <data name="LsrmSpeFwhmRejected" xml:space="preserve">
+    <value>The FWHM curve of the file cannot be used as a width model: the polynomial gives a positive non-decreasing width only on channels {0}-{1} of {2} (it must start within 10 % of the scale and reach at least half of it).</value>
+  </data>
   <data name="LsrmSpeNoteFwhmSkipped" xml:space="preserve">
     <value>FWHM of the file was not carried over: its width is not positive and nondecreasing over the channel scale of this spectrum.</value>
   </data>
@@ -43710,7 +43713,7 @@ Turn it on in Windows settings and search again.</value>
     <value>The FWHM curve gives zero width on channels 0…{0} (up to {1} keV): no peaks would be searched there. Choose the power-law curve (FWHM = a * ch^p): its width is positive at every channel above zero.</value>
   </data>
   <data name="ERRFwhmCalibrationUnset" xml:space="preserve">
-    <value>the spectrum carries no FWHM calibration and none was built for it.</value>
+    <value>the file carries no FWHM calibration that this import path can read, and no default one could be built. Add it in the FWHM Calibration panel; for LSRM .spe files that have a FWHM key use Import - LSRM .spe file.</value>
   </data>
   <data name="FsaEfficiencyPointAboveUnity" xml:space="preserve">
     <value>point {0} keV: efficiency {1} is above 1 — a fraction per emitted quantum cannot exceed unity</value>

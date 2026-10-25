@@ -96,6 +96,12 @@ namespace BecquerelMonitor.Properties {
             }
         }
 
+        public static string LsrmSpeFwhmRejected {
+            get {
+                return ResourceManager.GetString("LsrmSpeFwhmRejected", resourceCulture);
+            }
+        }
+
         public static string LsrmSpeNoteFwhmSkipped {
             get {
                 return ResourceManager.GetString("LsrmSpeNoteFwhmSkipped", resourceCulture);

@@ -938,6 +938,9 @@
   <data name="LsrmSpeNoteBadMassVolume" xml:space="preserve">
     <value>Поле {0} файла не перенесено: значение «{1}» не положительное число (0 означает «не задано»).</value>
   </data>
+  <data name="LsrmSpeFwhmRejected" xml:space="preserve">
+    <value>Кривую FWHM из файла нельзя использовать как модель ширины: полином даёт положительную неубывающую ширину только на каналах {0}–{1} из {2} (нужно: начало не позже 10 % шкалы, конец не раньше её половины).</value>
+  </data>
   <data name="LsrmSpeNoteFwhmSkipped" xml:space="preserve">
     <value>FWHM из файла не перенесено: ширина не положительна или убывает на шкале каналов этого спектра.</value>
   </data>
@@ -2475,7 +2478,7 @@ http://xptable.sourceforge.net/</value>
     <value>Кривая FWHM даёт нулевую ширину на каналах 0…{0} (до {1} кэВ): пики там не искались бы. Выберите степенную кривую (FWHM = a * ch^p): её ширина положительна на всех каналах выше нуля.</value>
   </data>
   <data name="ERRFwhmCalibrationUnset" xml:space="preserve">
-    <value>у спектра нет калибровки FWHM, и никто её ему не построил.</value>
+    <value>в файле нет калибровки FWHM, которую читает этот способ импорта, а кривую по умолчанию построить не удалось. Задайте её в панели «Калибровка по FWHM»; для файлов ЛСРМ .spe с ключом FWHM используйте «Импорт → ЛСРМ .spe».</value>
   </data>
   <data name="FsaEfficiencyPointAboveUnity" xml:space="preserve">
     <value>точка {0} кэВ: эффективность {1} выше единицы — доля на испущенный квант не может превышать единицу</value>

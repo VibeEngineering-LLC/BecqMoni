@@ -4229,6 +4229,7 @@ namespace BecquerelMonitor
                     }
                 }
 
+                string rejectedFwhmReason = null;
                 // Кривая ЛСРМ прежнего импорта к новому файлу не относится.
                 if (doc.ActiveResultData.FwhmCalibration is LsrmSqrtPolyFwhmCalibration)
                 {
@@ -4236,14 +4237,16 @@ namespace BecquerelMonitor
                 }
                 if (data.FwhmCoefficients != null && energyCalibration != null)
                 {
-                    FwhmCalibration fwhm = LsrmFwhmModel(data.FwhmCoefficients, energyCalibration, numberOfChannels);
+                    string fwhmWhy;
+                    FwhmCalibration fwhm = LsrmFwhmModel(data.FwhmCoefficients, energyCalibration, numberOfChannels, out fwhmWhy);
                     if (fwhm != null)
                     {
                         doc.ActiveResultData.FwhmCalibration = fwhm;
                     }
                     else
                     {
-                        note.AppendLine(Resources.LsrmSpeNoteFwhmSkipped);
+                        note.AppendLine(fwhmWhy ?? Resources.LsrmSpeNoteFwhmSkipped);
+                        rejectedFwhmReason = fwhmWhy;
                     }
                 }
 
@@ -4257,6 +4260,7 @@ namespace BecquerelMonitor
                 };
                 LsrmCompleteMarks(doc.ActiveResultData, data, (string)info.Note);
 
+                if (rejectedFwhmReason != null) RememberFwhmRefusal(doc.ActiveResultData, rejectedFwhmReason);
                 this.ReportMissingFwhmCalibration(doc, filePath);
                 if (!startKnown)
                 {
@@ -4399,14 +4403,17 @@ namespace BecquerelMonitor
         /// Кривая ширины LSRM переносится в модель документа как есть, без подгонки: коэффициенты файла (кэВ, полином от √E)
         /// и снимок энергетической калибровки на момент импорта. null — модель негодна (ширина не положительна или не монотонна).
         /// </summary>
-        static FwhmCalibration LsrmFwhmModel(double[] c, PolynomialEnergyCalibration cal, int channels)
+        static FwhmCalibration LsrmFwhmModel(double[] c, PolynomialEnergyCalibration cal, int channels, out string why)
         {
+            why = null;
             if (c == null || cal == null || cal.Coefficients == null || channels <= 0) return null;
             int len = Math.Min(cal.PolynomialOrder + 1, cal.Coefficients.Length);
             double[] energy = new double[len];
             Array.Copy(cal.Coefficients, energy, len);
             LsrmSqrtPolyFwhmCalibration model = LsrmSqrtPolyFwhmCalibration.Create(c, energy, channels);
-            return model.PerformCalibration(channels) ? model : null;
+            if (model.PerformCalibration(channels)) return model;
+            why = string.Format(CultureInfo.InvariantCulture, Resources.LsrmSpeFwhmRejected, model.FirstValidChannel, model.LastValidChannel, channels);
+            return null;
         }
 
         static double[] LsrmFwhmFromCalibration(FwhmCalibration f, PolynomialEnergyCalibration cal, int channels)

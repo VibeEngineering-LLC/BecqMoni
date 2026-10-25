@@ -186,7 +186,8 @@ namespace BecquerelMonitor
         void UpdateData()
         {
             UpdateTable();
-            if (fwhmCalibration.CalibrationPeaks.Count > 0)
+            // модель ЛСРМ задана коэффициентами файла, а не опорными пиками: панель с формулой и списком кривых нужна и без пиков
+            if (fwhmCalibration.CalibrationPeaks.Count > 0 || fwhmCalibration is LsrmSqrtPolyFwhmCalibration)
             {
                 calibrationProcessingPanel.Show();
                 UpdateSelectedCurveInfo();

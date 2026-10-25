@@ -191,65 +191,123 @@ namespace BecquerelMonitor
         }
 
         private double[] cacheKey;
-        private int cacheValidFrom;
+        private int cacheLo;
+        private int cacheHi;
 
-        private int ValidFrom()
+        private void EnsureRange()
         {
-            int len = coefficients.Length + energyCoefficients.Length + 1;
-            double[] key = new double[len];
+            int totalLen = coefficients.Length + energyCoefficients.Length + 1;
+            double[] newKey = new double[totalLen];
             int idx = 0;
-            for (int i = 0; i < coefficients.Length; i++) key[idx++] = coefficients[i];
-            for (int i = 0; i < energyCoefficients.Length; i++) key[idx++] = energyCoefficients[i];
-            key[idx] = (double)channels;
+            foreach (double c in coefficients) newKey[idx++] = c;
+            foreach (double c in energyCoefficients) newKey[idx++] = c;
+            newKey[idx] = (double)channels;
 
-            if (cacheKey != null && cacheKey.Length == len)
+            if (cacheKey != null && cacheKey.Length == newKey.Length)
             {
                 bool same = true;
-                for (int i = 0; i < len; i++)
+                for (int i = 0; i < newKey.Length; i++)
                 {
-                    if (cacheKey[i] != key[i]) { same = false; break; }
+                    if (cacheKey[i] != newKey[i])
+                    {
+                        same = false;
+                        break;
+                    }
                 }
-                if (same) return cacheValidFrom;
+                if (same) return;
             }
 
-            cacheKey = key;
-            cacheValidFrom = ComputeValidFrom();
-            return cacheValidFrom;
+            cacheKey = newKey;
+            ComputeRange();
         }
 
-        private int ComputeValidFrom()
+        private void ComputeRange()
         {
-            double? prev = null;
-            for (int ch = channels - 1; ch >= 0; ch--)
+            if (channels <= 0)
+            {
+                cacheLo = 0;
+                cacheHi = -1;
+                return;
+            }
+
+            int hi = -1;
+            double maxVal = 0.0;
+            for (int ch = 0; ch < channels; ch++)
             {
                 double v = RawWidthChannels(ch);
-                if (!(v > 0)) return ch + 1;
-                if (prev.HasValue && v > prev.Value + 1e-12 * Math.Max(1.0, prev.Value)) return ch + 1;
+                if (v > 0.0)
+                {
+                    if (hi == -1 || v > maxVal)
+                    {
+                        maxVal = v;
+                        hi = ch;
+                    }
+                }
+            }
+
+            if (hi == -1)
+            {
+                cacheLo = channels;
+                cacheHi = -1;
+                return;
+            }
+
+            int lo = 0;
+            double prev = RawWidthChannels(hi);
+            for (int ch = hi - 1; ch >= 0; ch--)
+            {
+                double v = RawWidthChannels(ch);
+                if (!(v > 0.0) || v > prev + 1e-12 * Math.Max(1.0, prev))
+                {
+                    lo = ch + 1;
+                    break;
+                }
                 prev = v;
             }
-            return 0;
+
+            cacheLo = lo;
+            cacheHi = hi;
         }
 
         [XmlIgnore]
-        public int FirstValidChannel => ValidFrom();
+        public int FirstValidChannel
+        {
+            get
+            {
+                EnsureRange();
+                return cacheLo;
+            }
+        }
 
-        public const double MaxInvalidFraction = 0.1; // полином может быть непригоден только на самых низких каналах, не более этой доли шкалы
+        [XmlIgnore]
+        public int LastValidChannel
+        {
+            get
+            {
+                EnsureRange();
+                return cacheHi;
+            }
+        }
+
+        public const double MaxInvalidFraction = 0.1; // полином может быть непригоден не более чем на этой доле самых нижних каналов
+        public const double MinValidTopShare = 0.5; // и должен быть пригоден как минимум до половины шкалы; выше — ширина продолжается постоянной (полином подогнан по линиям до ~2,6 МэВ)
 
         public override double ChannelToFwhm(double channel)
         {
-            int from = ValidFrom();
-            if (from >= channels) return 0.0;
-            double ch = channel < from ? from : channel;
+            EnsureRange();
+            if (cacheHi < cacheLo) return 0.0;
+            double ch = channel < cacheLo ? cacheLo : (channel > cacheHi ? cacheHi : channel);
             double v = RawWidthChannels(ch);
             return v > 0 ? v : 0.0;
         }
 
         public bool IsMonotonic()
         {
-            int from = ValidFrom();
-            return from < channels && from <= MaxInvalidFraction * channels;
+            EnsureRange();
+            return cacheHi >= cacheLo
+                && cacheLo <= MaxInvalidFraction * channels
+                && cacheHi >= MinValidTopShare * (channels - 1);
         }
-
         public override double FwhmToChannel(double fwhm)
         {
             double lo = 0.0;
