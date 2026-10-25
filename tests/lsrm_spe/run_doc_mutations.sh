@@ -47,3 +47,17 @@ mutate DM-X-MARKS-KEEP $D '                doc.ActiveResultData.LsrmMarks = null
                 // Спектр заменяется' '                // Спектр заменяется'
 mutate RD-CLONE-NOMARKS ResultData.cs 'LsrmMarks = this.LsrmMarks != null ? this.LsrmMarks.Clone() : null,' 'LsrmMarks = null,'
 mutate SI-FLAGS-NOT-IN-XML SampleInfoData.cs 'public bool VolumeEntered { get; set; }' '[System.Xml.Serialization.XmlIgnore] public bool VolumeEntered { get; set; }'
+mutate F10-CHANNELS-STALE LsrmSqrtPolyFwhmCalibration.cs 'channels = Math.Max(1, (int)Math.Round(channels / mul));' 'channels = channels;'
+mutate F10-CSV-NOCLEAR DocumentManager.cs 'ImportReplacing(doc, () => ImportCsvToDocumentCore(doc, presetTime, fileName));' 'ImportCsvToDocumentCore(doc, presetTime, fileName);'
+mutate F1-CLEAR-BEFORE DocumentManager.cs '            try
+            {
+                core();' '            ClearLsrmMarks(doc);
+            try
+            {
+                core();'
+mutate F2-LSRM-MASS-STALE DocumentManager.cs 'info.Weight = data.SampleMassGrams.HasValue ? data.SampleMassGrams.Value / 1000.0 : 1.0;' 'if (data.SampleMassGrams.HasValue) info.Weight = data.SampleMassGrams.Value / 1000.0;'
+mutate F2-CSV-MASS-STALE DocumentManager.cs 'info.Weight = 1.0; info.Volume = 1.0; info.WeightEntered = false; info.VolumeEntered = false;
+            }
+            try' '}
+            try'
+mutate F9-SANE-ASYM DocumentManager.cs 'if (dev > LsrmFwhmTolerance + 1e-9)' 'if (dev > LsrmFwhmTolerance)'

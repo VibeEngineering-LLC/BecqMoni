@@ -170,6 +170,18 @@ namespace LsrmScenHarness
                         PeaksScenario(dm, argA, outJson);
                         return 0;
 
+                    case "csvfail":
+                        doc = dm.CreateDocument();
+                        dm.ImportDocumentLsrmSpe(doc, argA);
+                        try { dm.ImportCsvToDocument(doc, 0, argB); } catch (Exception) { }
+                        break;
+
+                    case "csvok":
+                        doc = dm.CreateDocument();
+                        dm.ImportDocumentLsrmSpe(doc, argA);
+                        dm.ImportCsvToDocument(doc, 0, argB);
+                        break;
+
                     case "sanity":
                         SanityScenario(dm, argA, outJson);
                         return 0;
@@ -335,6 +347,8 @@ namespace LsrmScenHarness
             }
 
             FwhmCalibration c = m.Clone();
+            // число каналов после пересчёта должно обновиться (иначе область годности считается по старой шкале)
+            if (((LsrmSqrtPolyFwhmCalibration)r).Channels != n2) devR = Math.Max(devR, 1.0);
             bool cloneSame = c is LsrmSqrtPolyFwhmCalibration cm && m.SameAs(cm) && Math.Abs(c.ChannelToFwhm(n / 2) - m.ChannelToFwhm(n / 2)) <= 1e-12;
 
             // копия независима: правка её массивов не должна задевать оригинал

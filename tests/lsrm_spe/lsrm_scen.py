@@ -19,6 +19,9 @@ CASES = [
     ("4", "второй импорт в тот же документ", "second", "cyl", "hpge", [("exact_file", "b", 0)]),
     ("4", "второй импорт в тот же документ", "second", "m0", "hpge", [("exact_file", "b", 0), ("card_like_source", "b", 0)]),
     ("4", "второй импорт в тот же документ", "second", "m0", "stripped", [("absent_fwhm", None, 0)]),
+    ("4", "второй импорт без массы и объёма", "second", "m0", "hpge", [("mass_absent", None, 0), ("volume_absent", None, 0)]),
+    ("6", "отказавший импорт CSV не трогает документ", "csvfail", "m0", "csvbad", [("exact_file", "a", 0), ("card_like_source", "a", 0), ("mass_like_source", "a", 0), ("volume_like_source", "a", 0)]),
+    ("6", "успешная замена CSV сбрасывает всё прежнее", "csvok", "m0", "csvok", [("not_exact_file", "a", 0), ("card_absent", None, 0), ("mass_absent", None, 0), ("volume_absent", None, 0)]),
     ("5", "очистка спектра", "clear", "m0", "dash", [("exact_file", "a", 0)]),
     ("5", "очистка спектра", "clear", "hpge", "dash", [("exact_file", "a", 0)]),
     ("6", "замена спектра другим форматом", "replace", "m0", "wt20", [("not_exact_file", "a", 0), ("docfit_or_absent", None, 0)]),
@@ -161,7 +164,14 @@ def prepare_inputs(workDir):
     with open(stripped_path, 'wb') as f:
         f.write(new_head + rest)
 
+    with open(os.path.join(scen_in, "bad.csv"), "w", encoding="utf-8", newline="") as f:
+        f.write("not a spectrum\n1,2,3\n")
+    with open(os.path.join(scen_in, "ok.csv"), "w", encoding="utf-8", newline="") as f:
+        f.write("Channel,Counts (TotalTime=100.0s)\n" + "".join("%d,%d\n" % (i, 5 + i % 7) for i in range(256)))
+
     return {
+        "csvbad": os.path.join(scen_in, "bad.csv"),
+        "csvok": os.path.join(scen_in, "ok.csv"),
         "m0": m0,
         "hpge": hpge,
         "cyl": cyl,
