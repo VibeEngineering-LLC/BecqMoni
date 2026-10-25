@@ -19,7 +19,7 @@ CASES = [
     ("4", "второй импорт в тот же документ", "second", "cyl", "hpge", [("exact_file", "b", 0)]),
     ("4", "второй импорт в тот же документ", "second", "m0", "hpge", [("exact_file", "b", 0), ("card_like_source", "b", 0)]),
     ("4", "второй импорт в тот же документ", "second", "m0", "stripped", [("absent_fwhm", None, 0)]),
-    ("4", "второй импорт без массы и объёма", "second", "m0", "hpge", [("mass_absent", None, 0), ("volume_absent", None, 0)]),
+    ("4", "второй импорт без массы и объёма", "second", "m0", "co60", [("mass_absent", None, 0), ("volume_absent", None, 0)]),
     ("6", "отказавший импорт CSV не трогает документ", "csvfail", "m0", "csvbad", [("exact_file", "a", 0), ("card_like_source", "a", 0), ("mass_like_source", "a", 0), ("volume_like_source", "a", 0)]),
     ("6", "успешная замена CSV сбрасывает всё прежнее", "csvok", "m0", "csvok", [("not_exact_file", "a", 0), ("card_absent", None, 0), ("mass_absent", None, 0), ("volume_absent", None, 0)]),
     ("5", "очистка спектра", "clear", "m0", "dash", [("exact_file", "a", 0)]),
@@ -139,6 +139,7 @@ def prepare_inputs(workDir):
     m0 = D.FIXTURES[0]
     hpge = next(p for p in D.LABSUMS if os.path.basename(p).startswith("2011_02_14_background"))
     cyl = next(p for p in D.LABSUMS if os.path.basename(p).startswith("Cyllinder-1l-SiO2"))
+    co60 = next(p for p in D.LABSUMS if os.path.basename(p).startswith("Co-60_Point25"))
     ba = next(p for p in D.LABSUMS if os.path.basename(p).startswith("2012_09_07_Ba133"))
     wt20 = D.XMLS[0]
 
@@ -173,6 +174,7 @@ def prepare_inputs(workDir):
         "csvbad": os.path.join(scen_in, "bad.csv"),
         "csvok": os.path.join(scen_in, "ok.csv"),
         "m0": m0,
+        "co60": co60,
         "hpge": hpge,
         "cyl": cyl,
         "ba": ba,
