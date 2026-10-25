@@ -1,4 +1,4 @@
-﻿import sys; sys.stdout.reconfigure(encoding='utf-8')
+import sys; sys.stdout.reconfigure(encoding='utf-8')
 import os
 import json
 import subprocess
@@ -36,6 +36,12 @@ CASES = [
     ("10", "в документе уже нестандартная кривая", "preset", "hpge", "dash", [("exact_file", "a", 0)]),
     ("11", "масса и объём введены пользователем", "entered", "ba", "dash", [("mass_equals", 1000, 0), ("volume_equals", 1000, 0)]),
     ("11", "масса и объём введены пользователем", "userset", "ba", "dash", [("mass_equals", 700, 0), ("volume_equals", 2000, 0)]),
+    ("13", "малые масса и объём 0,5 г / 0,05 мл", "clone", "synth_small", "dash", [("mass_rel", 0.5, 0), ("volume_rel", 0.05, 0)]),
+    ("13", "малые масса и объём 0,5 г / 0,05 мл через .xml", "xml", "synth_small", "dash", [("mass_rel", 0.5, 0), ("volume_rel", 0.05, 0)]),
+    ("13", "около нуля 1e-6 г / 1e-6 мл через .xml", "xml", "synth_tiny", "dash", [("mass_rel", 1e-6, 0), ("volume_rel", 1e-6, 0)]),
+    ("13", "большие 250000 г / 300000 мл через .xml", "xml", "synth_big", "dash", [("mass_rel", 250000, 0), ("volume_rel", 300000, 0)]),
+    ("13", "ноль: не записывается, причина в примечании", "xml", "synth_zero", "dash", [("mass_absent", None, 0), ("volume_absent", None, 0), ("note_mentions", "SAMPLEMASS", 0), ("note_mentions", "SAMPLEVOLUME", 0)]),
+    ("13", "отрицательные: не записываются, причина в примечании", "clone", "synth_neg", "dash", [("mass_absent", None, 0), ("volume_absent", None, 0), ("note_mentions", "SAMPLEMASS", 0), ("note_mentions", "SAMPLEVOLUME", 0)]),
 ]
 
 
@@ -165,12 +171,26 @@ def prepare_inputs(workDir):
     with open(stripped_path, 'wb') as f:
         f.write(new_head + rest)
 
+    # синтетические массы/объёмы: M_cs с подменёнными SAMPLEMASS/SAMPLEVOLUME (граммы / миллилитры)
+    with open(D.FIXTURES[0], "rb") as f:
+        base = f.read()
+    cut = base.find(b"SPECTR=")
+    base_lines = [l for l in base[:cut].split(b"\r\n") if not l.startswith((b"SAMPLEMASS=", b"SAMPLEVOLUME="))]
+    synth = {}
+    for tag, m, v in (("small", "0.5", "0.05"), ("tiny", "0.000001", "0.000001"), ("zero", "0.0", "0.0"), ("neg", "-3.0", "-2.0"), ("big", "250000", "300000")):
+        path = os.path.join(scen_in, "synth_%s.spe" % tag)
+        head = b"\r\n".join(base_lines[:-1] + [("SAMPLEMASS=%s;0.0" % m).encode(), ("SAMPLEVOLUME=%s;0.0" % v).encode(), base_lines[-1]])
+        with open(path, "wb") as f:
+            f.write(head + base[cut:])
+        synth["synth_" + tag] = path
+
     with open(os.path.join(scen_in, "bad.csv"), "w", encoding="utf-8", newline="") as f:
         f.write("not a spectrum\n1,2,3\n")
     with open(os.path.join(scen_in, "ok.csv"), "w", encoding="utf-8", newline="") as f:
         f.write("Channel,Counts (TotalTime=100.0s)\n" + "".join("%d,%d\n" % (i, 5 + i % 7) for i in range(256)))
 
     return {
+        **synth,
         "csvbad": os.path.join(scen_in, "bad.csv"),
         "csvok": os.path.join(scen_in, "ok.csv"),
         "m0": m0,
@@ -302,6 +322,14 @@ def check_expectation(kind, arg, out, src, js):
             return abs(vo - vs) <= 1e-9 * max(1, abs(vs)), ""
         except Exception:
             return False, "ошибка парсинга"
+    if kind in ("mass_rel", "volume_rel"):
+        key = "SAMPLEMASS" if kind == "mass_rel" else "SAMPLEVOLUME"
+        if key not in out:
+            return False, key + " отсутствует"
+        val = float(out[key].split(";")[0])
+        return abs(val - arg) <= 1e-9 * abs(arg), "%s != %s" % (val, arg)
+    if kind == "note_mentions":
+        return arg in str(js.get("note", "")), "примечание без «%s»" % arg
     if kind == "card_like_source":
         bad = [k for k in CARD_KEYS if src.get(k) and out.get(k) != src[k]]
         return not bad, ",".join(bad)

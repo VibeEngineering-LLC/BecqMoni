@@ -10,6 +10,8 @@ TOL_WIDTH = 1e-6
 TOL_RESCALE = 1e-9
 # относительная допустимая погрешность коэффициентов FWHM при цикле через .xml
 TOL_XML = 1e-9
+# относительная допустимая погрешность массы и объёма в круге через .xml (печать G10: 5e-10)
+TOL_MV = 1e-9
 
 
 def _fmt_num(v):
@@ -27,6 +29,29 @@ def _fmt_num(v):
 def _fmt_bool(v):
     # булево значение в строку
     return "да" if v else "нет"
+
+
+def _pair_first(text):
+    # первое число из "значение;погрешность" либо None
+    try:
+        return float(str(text).split(";")[0])
+    except (TypeError, ValueError):
+        return None
+
+
+def _mass_volume_ok(src_hdr, out_hdr):
+    # положительное значение должно дойти до записи с точностью TOL_MV (относительно), неположительное и отсутствующее — не записываться
+    parts, ok = [], True
+    for key in ("SAMPLEMASS", "SAMPLEVOLUME"):
+        s = _pair_first(src_hdr.get(key))
+        o = _pair_first(out_hdr.get(key))
+        if s is not None and s > 0:
+            good = o is not None and abs(o - s) <= TOL_MV * abs(s)
+        else:
+            good = o is None
+        ok = ok and good
+        parts.append("%s -> %s" % (s, o))
+    return ok, "; ".join(parts)
 
 
 def run_model(exeDir, workDir):
@@ -79,18 +104,18 @@ def run_model(exeDir, workDir):
         tag = "m%d" % tag_counter
         res, spe, err = S.run_scen(exeDir, workDir, "xml", p, "-", tag)
         if err is not None:
-            rows2.append([os.path.basename(p), err, "", "FAIL"])
+            rows2.append([os.path.basename(p), err, "", "", "FAIL"])
             all_ok = False
             continue
         if res is None:
-            rows2.append([os.path.basename(p), "нет JSON", "", "FAIL"])
+            rows2.append([os.path.basename(p), "нет JSON", "", "", "FAIL"])
             all_ok = False
             continue
         try:
             out_hdr = S.header(spe)
             src_hdr = S.header(p)
         except Exception as e:
-            rows2.append([os.path.basename(p), str(e), "", "FAIL"])
+            rows2.append([os.path.basename(p), str(e), "", "", "FAIL"])
             all_ok = False
             continue
         fwhm_out = out_hdr.get("FWHM")
@@ -98,16 +123,19 @@ def run_model(exeDir, workDir):
         poly_out = S.poly(fwhm_out) if fwhm_out is not None else None
         poly_src = S.poly(fwhm_src) if fwhm_src is not None else None
         ok = S.same_poly(poly_out, poly_src, TOL_XML)
+        mv_ok, mv_text = _mass_volume_ok(src_hdr, out_hdr)
+        ok = ok and mv_ok
         rows2.append([
-            p,
+            os.path.basename(p),
             str(fwhm_src) if fwhm_src is not None else "нет",
             str(fwhm_out) if fwhm_out is not None else "нет",
+            mv_text,
             "ok" if ok else "FAIL"
         ])
         if not ok:
             all_ok = False
     D.print_table("Проверка 7б: FWHM через .xml (импорт, сохранить .xml, открыть, экспорт)",
-                  ["файл", "ключ FWHM в источнике", "ключ FWHM в записи", "итог"],
+                  ["файл", "ключ FWHM в источнике", "ключ FWHM в записи", "масса/объём источник -> запись", "итог"],
                   rows2)
 
     # Таблица 3: поиск пиков с моделью и с подгонкой
@@ -161,5 +189,14 @@ def run_model(exeDir, workDir):
     D.print_table("Проверка 7г: разумность подгонки FWHM (допуск 5 %, ширина > 0 на 30-3000 кэВ)",
                   ["файл", "годная принята (ждём да)", "отрицательная принята (ждём нет)", "вдвое шире принята (ждём нет)", "итог"],
                   rows4)
+
+    # Таблица 5: поле окна хранит значение меньше шага без округления (создано без показа)
+    tag_counter += 1
+    res, spe, err = S.run_scen(exeDir, workDir, "uibox", "-", "-", "m%d" % tag_counter)
+    ok5 = err is None and res is not None and abs(res.get("kgValue", 0) - 0.0005) < 1e-15 and abs(res.get("gValue", 0) - 0.5) < 1e-12 and abs(res.get("kgBack", 0) - 0.0005) < 1e-15
+    D.print_table("Проверка 7д: поле массы окна не округляет значение меньше шага (кг: 0,0005; г: 0,5)",
+                  ["поле, кг", "поле, г", "обратно в double", "итог"],
+                  [[str(res.get("kgValue")) if res else str(err), str(res.get("gValue")) if res else "", str(res.get("kgBack")) if res else "", "ok" if ok5 else "FAIL"]])
+    all_ok = all_ok and ok5
 
     return all_ok

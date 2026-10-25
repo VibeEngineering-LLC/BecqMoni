@@ -182,6 +182,10 @@ namespace LsrmScenHarness
                         dm.ImportCsvToDocument(doc, 0, argB);
                         break;
 
+                    case "uibox":
+                        UiBoxScenario(outJson);
+                        return 0;
+
                     case "sanity":
                         SanityScenario(dm, argA, outJson);
                         return 0;
@@ -439,6 +443,17 @@ namespace LsrmScenHarness
 
             File.WriteAllText(outJson, json, new UTF8Encoding(false));
         }
+        // Поле массы/объёма окна, созданное без показа: хранит ли оно значение меньше шага (3 знака) без округления.
+        static void UiBoxScenario(string outJson)
+        {
+            InvariantNumericUpDown kg = new InvariantNumericUpDown { DecimalPlaces = 3, Minimum = 0m, Maximum = 100m, Increment = 0.1m };
+            kg.Value = (decimal)0.0005;
+            InvariantNumericUpDown g = new InvariantNumericUpDown { DecimalPlaces = 3, Minimum = 0m, Maximum = 100000m, Increment = 100m };
+            g.Value = (decimal)0.0005 * 1000m;
+            string json = string.Format(CultureInfo.InvariantCulture, "{{\"ok\":true,\"kgValue\":{0},\"gValue\":{1},\"kgBack\":{2}}}", kg.Value, g.Value, ((double)kg.Value).ToString("R", CultureInfo.InvariantCulture));
+            File.WriteAllText(outJson, json, new UTF8Encoding(false));
+        }
+
         static string WriteSpe(DocumentManager dm, DocEnergySpectrum doc, string path)
         {
             dm.WriteLsrmSpeFile(doc, path);
