@@ -489,6 +489,10 @@ namespace LsrmScenHarness
 
                 v.ClientSize = new Size(380, 560);
                 IntPtr h = v.Handle;
+                // дочерние окна у не показанной формы не создаются сами: создаём рекурсивно, чтобы DrawToBitmap их нарисовал
+                void ForceHandles(Control c) { IntPtr hc = c.Handle; foreach (Control ch in c.Controls) ForceHandles(ch); }
+                v.PerformLayout();
+                ForceHandles(v);
 
                 using (Bitmap bmp = new Bitmap(v.Width, v.Height))
                 {
@@ -530,6 +534,8 @@ namespace LsrmScenHarness
                 Esc(drawError));
 
             File.WriteAllText(outJson, json, new UTF8Encoding(false));
+            v.Dispose();
+            mf.Dispose();
         }
         // Какая кривая ширины оказалась в документе после импорта файла: mode "specutils" — пункт «Импорт через SpecUtils», иначе — «LSRM .spe».
         static void AttachScenario(DocumentManager dm, string path, string mode, string outJson)
