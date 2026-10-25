@@ -1413,8 +1413,7 @@ namespace BecquerelMonitor
 
         public void ImportDocumentSpecUtils(DocEnergySpectrum doc, string filepath, int presettime)
         {
-            ClearLsrmMarks(doc);
-            ImportDocumentSpecUtilsCore(doc, filepath, presettime);
+            ImportReplacing(doc, () => ImportDocumentSpecUtilsCore(doc, filepath, presettime));
         }
 
         void ImportDocumentSpecUtilsCore(DocEnergySpectrum doc, string filepath, int presettime)
@@ -2228,8 +2227,7 @@ namespace BecquerelMonitor
 
         public void ImportDocumentGBS(DocEnergySpectrum doc, string filePath)
         {
-            ClearLsrmMarks(doc);
-            ImportDocumentGBSCore(doc, filePath);
+            ImportReplacing(doc, () => ImportDocumentGBSCore(doc, filePath));
         }
 
         void ImportDocumentGBSCore(DocEnergySpectrum doc, string filePath)
@@ -2399,8 +2397,7 @@ namespace BecquerelMonitor
 
         public void ImportDocumentAtomSpectra(DocEnergySpectrum doc, string filePath)
         {
-            ClearLsrmMarks(doc);
-            ImportDocumentAtomSpectraCore(doc, filePath);
+            ImportReplacing(doc, () => ImportDocumentAtomSpectraCore(doc, filePath));
         }
 
         void ImportDocumentAtomSpectraCore(DocEnergySpectrum doc, string filePath)
@@ -2745,8 +2742,7 @@ namespace BecquerelMonitor
 
         public void ImportDocumentN42(DocEnergySpectrum doc, string filename)
         {
-            ClearLsrmMarks(doc);
-            ImportDocumentN42Core(doc, filename);
+            ImportReplacing(doc, () => ImportDocumentN42Core(doc, filename));
         }
 
         void ImportDocumentN42Core(DocEnergySpectrum doc, string filename)
@@ -3615,8 +3611,7 @@ namespace BecquerelMonitor
         // Token: 0x06000279 RID: 633 RVA: 0x0000A5F0 File Offset: 0x000087F0
         public void ImportCsvToDocument(DocEnergySpectrum doc, int presetTime, string fileName)
         {
-            ClearLsrmMarks(doc);
-            ImportCsvToDocumentCore(doc, presetTime, fileName);
+            ImportReplacing(doc, () => ImportCsvToDocumentCore(doc, presetTime, fileName));
         }
 
         void ImportCsvToDocumentCore(DocEnergySpectrum doc, int presetTime, string fileName)
@@ -3786,8 +3781,7 @@ namespace BecquerelMonitor
         // csv format energy, channel
         public void ImportCsvEnergyToDocument(DocEnergySpectrum doc, int presetTime, string fileName)
         {
-            ClearLsrmMarks(doc);
-            ImportCsvEnergyToDocumentCore(doc, presetTime, fileName);
+            ImportReplacing(doc, () => ImportCsvEnergyToDocumentCore(doc, presetTime, fileName));
         }
 
         void ImportCsvEnergyToDocumentCore(DocEnergySpectrum doc, int presetTime, string fileName)
@@ -4143,10 +4137,11 @@ namespace BecquerelMonitor
                     note.AppendLine(string.Format(CultureInfo.InvariantCulture, Resources.LsrmSpeNoteOperator, data.Operator));
                 }
 
+                // масса и объём прежнего документа к новому файлу не относятся: нет в файле — значения по умолчанию
                 info.WeightEntered = data.SampleMassGrams.HasValue;
                 info.VolumeEntered = data.SampleVolumeMl.HasValue;
-                if (data.SampleMassGrams.HasValue) info.Weight = data.SampleMassGrams.Value / 1000.0;
-                if (data.SampleVolumeMl.HasValue) info.Volume = data.SampleVolumeMl.Value / 1000.0;
+                info.Weight = data.SampleMassGrams.HasValue ? data.SampleMassGrams.Value / 1000.0 : 1.0;
+                info.Volume = data.SampleVolumeMl.HasValue ? data.SampleVolumeMl.Value / 1000.0 : 1.0;
 
                 int numberOfChannels = data.Counts.Length;
                 bool importWithEmtyConfig = GlobalConfigManager.GetInstance().GlobalConfig.ImportSpectrumWithEmptyConfig;
@@ -4450,6 +4445,33 @@ namespace BecquerelMonitor
         // допуск расхождения пересчитанной кривой с кривой документа 5 %: порядок погрешности подгонки ширины пика по спектру, шире — уже другая кривая.
         const double LsrmFwhmTolerance = 0.05;
 
+        /// <summary>
+        /// Импорт чужого формата поверх документа: масса и объём прежнего файла сбрасываются до разбора (новый файл может
+        /// принести свои), а пометки и кривая ЛСРМ — только после УСПЕШНОЙ замены. Отказ (исключение) возвращает прежние
+        /// масса и объём: спектр остался прежним, и кривая ЛСРМ с пометками остаются при нём.
+        /// </summary>
+        void ImportReplacing(DocEnergySpectrum doc, Action core)
+        {
+            SampleInfoData info = doc != null && doc.ActiveResultData != null ? doc.ActiveResultData.SampleInfo : null;
+            double w = 1.0, v = 1.0;
+            bool we = false, ve = false;
+            if (info != null)
+            {
+                w = info.Weight; v = info.Volume; we = info.WeightEntered; ve = info.VolumeEntered;
+                info.Weight = 1.0; info.Volume = 1.0; info.WeightEntered = false; info.VolumeEntered = false;
+            }
+            try
+            {
+                core();
+            }
+            catch
+            {
+                if (info != null) { info.Weight = w; info.Volume = v; info.WeightEntered = we; info.VolumeEntered = ve; }
+                throw;
+            }
+            ClearLsrmMarks(doc);
+        }
+
         static void ClearLsrmMarks(DocEnergySpectrum doc)
         {
             if (doc != null && doc.ActiveResultData != null)
@@ -4553,7 +4575,11 @@ namespace BecquerelMonitor
                     }
                     if (ch == -1) continue;
 
-                    double docW = rd.FwhmCalibration.ChannelToFwhm(ch) * (cal.ChannelToEnergy(ch + 0.5) - cal.ChannelToEnergy(ch - 0.5));
+                    // ширина кривой документа — при самой энергии e (линейная доля канала), а не на первом канале с E >= e:
+                    // иначе граница допуска зависит от шага шкалы и ±5 % ведут себя несимметрично
+                    double e0 = cal.ChannelToEnergy(ch - 1), e1 = cal.ChannelToEnergy(ch);
+                    double chf = e1 > e0 ? (ch - 1) + (e - e0) / (e1 - e0) : ch;
+                    double docW = rd.FwhmCalibration.ChannelToFwhm(chf) * (cal.ChannelToEnergy(chf + 0.5) - cal.ChannelToEnergy(chf - 0.5));
                     if (!(docW > 0)) continue;
 
                     double w = 0;
@@ -4563,7 +4589,7 @@ namespace BecquerelMonitor
                     }
 
                     double dev = Math.Abs(w - docW) / docW;
-                    if (dev > LsrmFwhmTolerance)
+                    if (dev > LsrmFwhmTolerance + 1e-9) // граница включена с обеих сторон; 1e-9 — шум округления
                     {
                         why = string.Format(CultureInfo.InvariantCulture, Resources.LsrmSpeReasonDeviation,
                             (dev * 100.0).ToString("0.#", CultureInfo.InvariantCulture),
