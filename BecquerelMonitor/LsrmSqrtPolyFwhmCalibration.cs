@@ -190,69 +190,82 @@ namespace BecquerelMonitor
             return w / d;
         }
 
-        private double[] cacheKey;
-        private int cacheLo;
-        private int cacheHi;
-
-        private void EnsureRange()
+        private sealed class RangeState
         {
-            int totalLen = coefficients.Length + energyCoefficients.Length + 1;
-            double[] newKey = new double[totalLen];
-            int idx = 0;
-            foreach (double c in coefficients) newKey[idx++] = c;
-            foreach (double c in energyCoefficients) newKey[idx++] = c;
-            newKey[idx] = (double)channels;
-
-            if (cacheKey != null && cacheKey.Length == newKey.Length)
-            {
-                bool same = true;
-                for (int i = 0; i < newKey.Length; i++)
-                {
-                    if (cacheKey[i] != newKey[i])
-                    {
-                        same = false;
-                        break;
-                    }
-                }
-                if (same) return;
-            }
-
-            cacheKey = newKey;
-            ComputeRange();
+            public double[] Key;
+            public int Lo;
+            public int Hi;
         }
 
-        private void ComputeRange()
+        private volatile RangeState rangeState;
+
+        private RangeState GetRange()
+        {
+            int keyLen = coefficients.Length + energyCoefficients.Length + 1;
+            double[] key = new double[keyLen];
+            int idx = 0;
+            for (int i = 0; i < coefficients.Length; i++) key[idx++] = coefficients[i];
+            for (int i = 0; i < energyCoefficients.Length; i++) key[idx++] = energyCoefficients[i];
+            key[idx] = (double)channels;
+
+            RangeState s = rangeState;
+            if (s != null)
+            {
+                if (s.Key.Length == keyLen)
+                {
+                    bool match = true;
+                    for (int i = 0; i < keyLen; i++)
+                    {
+                        if (s.Key[i] != key[i])
+                        {
+                            match = false;
+                            break;
+                        }
+                    }
+                    if (match) return s;
+                }
+            }
+
+            int lo, hi;
+            ComputeRange(out lo, out hi);
+            RangeState newState = new RangeState { Key = key, Lo = lo, Hi = hi };
+            rangeState = newState;
+            return newState;
+        }
+
+        private void ComputeRange(out int lo, out int hi)
         {
             if (channels <= 0)
             {
-                cacheLo = 0;
-                cacheHi = -1;
+                lo = 0;
+                hi = -1;
                 return;
             }
 
-            int hi = -1;
-            double maxVal = 0.0;
+            int bestIdx = -1;
+            double bestVal = 0.0;
             for (int ch = 0; ch < channels; ch++)
             {
                 double v = RawWidthChannels(ch);
                 if (v > 0.0)
                 {
-                    if (hi == -1 || v > maxVal)
+                    if (bestIdx == -1 || v > bestVal)
                     {
-                        maxVal = v;
-                        hi = ch;
+                        bestVal = v;
+                        bestIdx = ch;
                     }
                 }
             }
 
-            if (hi == -1)
+            if (bestIdx == -1)
             {
-                cacheLo = channels;
-                cacheHi = -1;
+                lo = channels;
+                hi = -1;
                 return;
             }
 
-            int lo = 0;
+            hi = bestIdx;
+            lo = 0;
             double prev = RawWidthChannels(hi);
             for (int ch = hi - 1; ch >= 0; ch--)
             {
@@ -264,50 +277,38 @@ namespace BecquerelMonitor
                 }
                 prev = v;
             }
-
-            cacheLo = lo;
-            cacheHi = hi;
         }
 
         [XmlIgnore]
         public int FirstValidChannel
         {
-            get
-            {
-                EnsureRange();
-                return cacheLo;
-            }
+            get { return GetRange().Lo; }
         }
 
         [XmlIgnore]
         public int LastValidChannel
         {
-            get
-            {
-                EnsureRange();
-                return cacheHi;
-            }
+            get { return GetRange().Hi; }
         }
 
-        public const double MaxInvalidFraction = 0.1; // полином может быть непригоден не более чем на этой доле самых нижних каналов
-        public const double MinValidTopShare = 0.5; // и должен быть пригоден как минимум до половины шкалы; выше — ширина продолжается постоянной (полином подогнан по линиям до ~2,6 МэВ)
+        public const double MaxInvalidFraction = 0.1; // полином может быть непригоден не более чем на этой доле каналов снизу
+        public const double MinValidTopShare = 0.5; // полином должен быть пригоден как минимум до половины шкалы
 
         public override double ChannelToFwhm(double channel)
         {
-            EnsureRange();
-            if (cacheHi < cacheLo) return 0.0;
-            double ch = channel < cacheLo ? cacheLo : (channel > cacheHi ? cacheHi : channel);
+            RangeState r = GetRange();
+            if (r.Hi < r.Lo) return 0.0;
+            double ch = channel < r.Lo ? r.Lo : (channel > r.Hi ? r.Hi : channel);
             double v = RawWidthChannels(ch);
             return v > 0 ? v : 0.0;
         }
 
         public bool IsMonotonic()
         {
-            EnsureRange();
-            return cacheHi >= cacheLo
-                && cacheLo <= MaxInvalidFraction * channels
-                && cacheHi >= MinValidTopShare * (channels - 1);
+            RangeState r = GetRange();
+            return r.Hi >= r.Lo && r.Lo <= MaxInvalidFraction * channels && r.Hi >= MinValidTopShare * (channels - 1);
         }
+
         public override double FwhmToChannel(double fwhm)
         {
             double lo = 0.0;
