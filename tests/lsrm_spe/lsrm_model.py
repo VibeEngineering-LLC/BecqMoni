@@ -208,6 +208,15 @@ def run_model(exeDir, workDir):
     D.print_table("Проверка 7е: панель FWHM показывает модель ЛСРМ (панель, список кривых, формула)",
                   ["файл", "модель есть", "панель видна", "кривая в списке", "формула", "итог"], rows6)
 
+    # Таблица 7ж: ширина убывает на начале шкалы дольше допустимого - модель не строится
+    tag_counter += 1
+    res, spe, err = S.run_scen(exeDir, workDir, "attach", inputs["synth_head"], "lsrm", "m%d" % tag_counter)
+    ok8 = err is None and res is not None and res.get("type") != "LsrmSqrtPolyFwhmCalibration"
+    D.print_table("Проверка 7ж: убывающая ширина на начале шкалы (>10 %) - модель не строится",
+                  ["файл", "тип кривой", "итог"],
+                  [["synth_head", str(res.get("type") if res else err), "ok" if ok8 else "FAIL"]])
+    all_ok = all_ok and ok8
+
     # Таблица 5: поле окна хранит значение меньше шага без округления (создано без показа)
     tag_counter += 1
     res, spe, err = S.run_scen(exeDir, workDir, "uibox", "-", "-", "m%d" % tag_counter)

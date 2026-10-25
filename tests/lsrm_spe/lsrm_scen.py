@@ -195,6 +195,16 @@ def prepare_inputs(workDir):
         f.write(tail_head + b"".join((7 + i % 11).to_bytes(4, "little") for i in range(1024)))
     synth["synth_tail"] = synth_tail
 
+    # начало шкалы: ширина убывает до канала ~133 из 1024 (больше 10 % шкалы) - модель обязана отказаться
+    head_head = ("SHIFR=synth_head\r\nTLIVE=100.00\r\nTREAL=100.00\r\n"
+                 "ENERGY=1,0,3,0,0,0,0,0,0\r\n"
+                 "FWHM=2,45,-4,0.1,0,0,0,0\r\n"
+                 "SPECTRSIZE=1024\r\nSPECTR=").encode()
+    synth_head = os.path.join(scen_in, "synth_head.spe")
+    with open(synth_head, "wb") as f:
+        f.write(head_head + b"".join((7 + i % 11).to_bytes(4, "little") for i in range(1024)))
+    synth["synth_head"] = synth_head
+
     with open(os.path.join(scen_in, "bad.csv"), "w", encoding="utf-8", newline="") as f:
         f.write("not a spectrum\n1,2,3\n")
     with open(os.path.join(scen_in, "ok.csv"), "w", encoding="utf-8", newline="") as f:
