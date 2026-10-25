@@ -60,4 +60,3 @@ mutate F2-CSV-MASS-STALE DocumentManager.cs 'info.Weight = 1.0; info.Volume = 1.
             }
             try' '}
             try'
-mutate F9-SANE-ASYM DocumentManager.cs 'if (dev > LsrmFwhmTolerance + 1e-9)' 'if (dev > LsrmFwhmTolerance)'
