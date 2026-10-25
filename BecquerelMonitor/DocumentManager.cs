@@ -4137,6 +4137,10 @@ namespace BecquerelMonitor
                     note.AppendLine(string.Format(CultureInfo.InvariantCulture, Resources.LsrmSpeNoteOperator, data.Operator));
                 }
 
+                foreach (KeyValuePair<string, string> bad in data.RejectedFields)
+                {
+                    note.AppendLine(string.Format(CultureInfo.InvariantCulture, Resources.LsrmSpeNoteBadMassVolume, bad.Key, bad.Value));
+                }
                 // масса и объём прежнего документа к новому файлу не относятся: нет в файле — значения по умолчанию
                 info.WeightEntered = data.SampleMassGrams.HasValue;
                 info.VolumeEntered = data.SampleVolumeMl.HasValue;

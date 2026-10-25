@@ -935,6 +935,9 @@
   <data name="LsrmSpeNoteEnergyFit" xml:space="preserve">
     <value>ENERGY файла имеет степень {0}; приложение поддерживает до 4, поэтому она заменена подгонкой степени 4.</value>
   </data>
+  <data name="LsrmSpeNoteBadMassVolume" xml:space="preserve">
+    <value>Поле {0} файла не перенесено: значение «{1}» не положительное число (0 означает «не задано»).</value>
+  </data>
   <data name="LsrmSpeNoteFwhmSkipped" xml:space="preserve">
     <value>FWHM из файла не перенесено: ширина не положительна или убывает на шкале каналов этого спектра.</value>
   </data>

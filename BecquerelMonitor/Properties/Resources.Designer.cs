@@ -90,6 +90,12 @@ namespace BecquerelMonitor.Properties {
             }
         }
         
+        public static string LsrmSpeNoteBadMassVolume {
+            get {
+                return ResourceManager.GetString("LsrmSpeNoteBadMassVolume", resourceCulture);
+            }
+        }
+
         public static string LsrmSpeNoteFwhmSkipped {
             get {
                 return ResourceManager.GetString("LsrmSpeNoteFwhmSkipped", resourceCulture);

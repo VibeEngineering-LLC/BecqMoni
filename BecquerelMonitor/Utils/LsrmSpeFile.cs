@@ -55,6 +55,9 @@ namespace BecquerelMonitor.Utils
         public double? SampleMassGrams;
         // Объём пробы, мл
         public double? SampleVolumeMl;
+
+        /// <summary>Поля (ключ, исходный текст), которые в файле есть, но не положительное число: не перенесены, об этом сообщается пользователю.</summary>
+        public List<KeyValuePair<string, string>> RejectedFields = new List<KeyValuePair<string, string>>();
         // Заголовок
         public List<KeyValuePair<string, string>> Header = new List<KeyValuePair<string, string>>();
     }
@@ -145,10 +148,11 @@ namespace BecquerelMonitor.Utils
             result.EnergyCoefficients = ParsePolynomial(fields.ContainsKey("ENERGY") ? fields["ENERGY"] : null);
             result.FwhmCoefficients = ParsePolynomial(fields.ContainsKey("FWHM") ? fields["FWHM"] : null);
 
-            double? mass = ParseFirstOfPair(fields.ContainsKey("SAMPLEMASS") ? fields["SAMPLEMASS"] : null);
-            if (mass.HasValue && mass.Value >= 1.0 && mass.Value <= 100000.0) result.SampleMassGrams = mass;
-            double? vol = ParseFirstOfPair(fields.ContainsKey("SAMPLEVOLUME") ? fields["SAMPLEVOLUME"] : null);
-            if (vol.HasValue && vol.Value >= 0.1 && vol.Value <= 100000.0) result.SampleVolumeMl = vol;
+            // Масса (г) и объём (мл): принимается любое положительное число, диапазона формат и донор не задают.
+            // Есть в файле, но не положительное число (0 — «не задано», отрицательное, не число) — не переносится
+            // и попадает в RejectedFields, чтобы пользователь увидел причину.
+            result.SampleMassGrams = ParsePositiveField(fields, "SAMPLEMASS", result.RejectedFields);
+            result.SampleVolumeMl = ParsePositiveField(fields, "SAMPLEVOLUME", result.RejectedFields);
 
             return result;
         }
@@ -288,6 +292,16 @@ namespace BecquerelMonitor.Utils
         }
 
         // Первая часть пары
+        static double? ParsePositiveField(Dictionary<string, string> fields, string key, List<KeyValuePair<string, string>> rejected)
+        {
+            string raw;
+            if (!fields.TryGetValue(key, out raw) || string.IsNullOrWhiteSpace(raw)) return null;
+            double? v = ParseFirstOfPair(raw);
+            if (v.HasValue && v.Value > 0.0) return v;
+            rejected.Add(new KeyValuePair<string, string>(key, raw.Trim()));
+            return null;
+        }
+
         public static double? ParseFirstOfPair(string raw)
         {
             if (string.IsNullOrWhiteSpace(raw)) return null;
