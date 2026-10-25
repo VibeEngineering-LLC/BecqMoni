@@ -1,4 +1,4 @@
-import sys; sys.stdout.reconfigure(encoding='utf-8')
+﻿import sys; sys.stdout.reconfigure(encoding='utf-8')
 import os
 import json
 import subprocess
@@ -36,6 +36,7 @@ CASES = [
     ("10", "в документе уже нестандартная кривая", "preset", "hpge", "dash", [("exact_file", "a", 0)]),
     ("11", "масса и объём введены пользователем", "entered", "ba", "dash", [("mass_equals", 1000, 0), ("volume_equals", 1000, 0)]),
     ("11", "масса и объём введены пользователем", "userset", "ba", "dash", [("mass_equals", 700, 0), ("volume_equals", 2000, 0)]),
+    ("14", "хвост шкалы: ширина чуть убывает за пределами подгонки", "xml", "synth_tail", "dash", [("exact_file", "a", 0)]),
     ("13", "малые масса и объём 0,5 г / 0,05 мл", "clone", "synth_small", "dash", [("mass_rel", 0.5, 0), ("volume_rel", 0.05, 0)]),
     ("13", "малые масса и объём 0,5 г / 0,05 мл через .xml", "xml", "synth_small", "dash", [("mass_rel", 0.5, 0), ("volume_rel", 0.05, 0)]),
     ("13", "около нуля 1e-6 г / 1e-6 мл через .xml", "xml", "synth_tiny", "dash", [("mass_rel", 1e-6, 0), ("volume_rel", 1e-6, 0)]),
@@ -183,6 +184,16 @@ def prepare_inputs(workDir):
         with open(path, "wb") as f:
             f.write(head + base[cut:])
         synth["synth_" + tag] = path
+
+    # хвост шкалы за пределами подгонки: ширина в каналах чуть убывает на двух верхних каналах (как у реальных файлов Gamma-1S)
+    tail_head = ("SHIFR=synth_tail\r\nTLIVE=100.00\r\nTREAL=100.00\r\n"
+                 "ENERGY=4,1.27159055459132,2.64779625031742,0.00179213186305103,-3.3148E-6,1.9768E-9,0,0,0\r\n"
+                 "FWHM=3,-0.4464256905125,1.0611014913725,0.0366457534171,-0.0003184872005,0,0,0\r\n"
+                 "SPECTRSIZE=1024\r\nSPECTR=").encode()
+    synth_tail = os.path.join(scen_in, "synth_tail.spe")
+    with open(synth_tail, "wb") as f:
+        f.write(tail_head + b"".join((7 + i % 11).to_bytes(4, "little") for i in range(1024)))
+    synth["synth_tail"] = synth_tail
 
     with open(os.path.join(scen_in, "bad.csv"), "w", encoding="utf-8", newline="") as f:
         f.write("not a spectrum\n1,2,3\n")

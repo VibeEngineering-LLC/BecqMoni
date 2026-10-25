@@ -1,9 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System.Drawing;
 using System.Text;
+using System.Windows.Forms;
 using BecquerelMonitor;
 
 namespace LsrmScenHarness
@@ -181,6 +183,14 @@ namespace LsrmScenHarness
                         dm.ImportDocumentLsrmSpe(doc, argA);
                         dm.ImportCsvToDocument(doc, 0, argB);
                         break;
+
+                    case "panel":
+                        PanelScenario(dm, argA, argB, outJson);
+                        return 0;
+
+                    case "attach":
+                        AttachScenario(dm, argA, argB, outJson);
+                        return 0;
 
                     case "uibox":
                         UiBoxScenario(outJson);
@@ -443,6 +453,102 @@ namespace LsrmScenHarness
 
             File.WriteAllText(outJson, json, new UTF8Encoding(false));
         }
+        static void PanelScenario(DocumentManager dm, string lsrmPath, string pngPath, string outJson)
+        {
+            DocEnergySpectrum doc = dm.CreateDocument();
+            dm.ImportDocumentLsrmSpe(doc, lsrmPath);
+
+            MainForm mf = new MainForm();
+            typeof(MainForm).GetField("activeDocument", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(mf, doc);
+
+            DCFwhmCalibrationView v = new DCFwhmCalibrationView(mf);
+            v.UpdateFwhmCalibration();
+
+            T Field<T>(string name)
+            {
+                var f = typeof(DCFwhmCalibrationView).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance);
+                return (T)f.GetValue(v);
+            }
+
+            Panel panel = Field<Panel>("calibrationProcessingPanel");
+            Label label = Field<Label>("curveFormulaLabel");
+            ComboBox combo = Field<ComboBox>("selectCurveComboBox");
+            Control table = Field<Control>("CollectedPeaksTable");
+
+            bool OwnVisible(Control c)
+            {
+                var m = typeof(Control).GetMethod("GetState", BindingFlags.NonPublic | BindingFlags.Instance, null, new Type[] { typeof(int) }, null);
+                return (bool)m.Invoke(c, new object[] { 2 });
+            }
+
+            string drawError = "";
+            try
+            {
+                string dir = Path.GetDirectoryName(pngPath);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+
+                v.ClientSize = new Size(380, 560);
+                IntPtr h = v.Handle;
+
+                using (Bitmap bmp = new Bitmap(v.Width, v.Height))
+                {
+                    v.DrawToBitmap(bmp, new Rectangle(0, 0, v.Width, v.Height));
+                    bmp.Save(pngPath, System.Drawing.Imaging.ImageFormat.Png);
+                }
+            }
+            catch (Exception ex)
+            {
+                drawError = ex.Message;
+            }
+
+            string noPeaksText = "";
+            var noItemsProp = table.GetType().GetProperty("NoItemsText");
+            if (noItemsProp != null)
+            {
+                object val = noItemsProp.GetValue(table);
+                if (val != null) noPeaksText = val.ToString();
+            }
+
+            string Esc(string s)
+            {
+                if (s == null) return "";
+                return s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", " ").Replace("\n", " ");
+            }
+
+            bool hasModel = doc.ActiveResultData.FwhmCalibration is LsrmSqrtPolyFwhmCalibration;
+            string json = string.Format(CultureInfo.InvariantCulture,
+                "{{\"ok\":true,\"hasModel\":{0},\"panelVisible\":{1},\"formulaVisible\":{2},\"formula\":\"{3}\",\"comboVisible\":{4},\"comboIndex\":{5},\"comboText\":\"{6}\",\"noPeaksText\":\"{7}\",\"png\":\"{8}\",\"drawError\":\"{9}\"}}",
+                hasModel ? "true" : "false",
+                OwnVisible(panel) ? "true" : "false",
+                OwnVisible(label) ? "true" : "false",
+                Esc(label.Text),
+                OwnVisible(combo) ? "true" : "false",
+                combo.SelectedIndex,
+                Esc(combo.Text),
+                Esc(noPeaksText),
+                Esc(pngPath),
+                Esc(drawError));
+
+            File.WriteAllText(outJson, json, new UTF8Encoding(false));
+        }
+        // Какая кривая ширины оказалась в документе после импорта файла: mode "specutils" — пункт «Импорт через SpecUtils», иначе — «LSRM .spe».
+        static void AttachScenario(DocumentManager dm, string path, string mode, string outJson)
+        {
+            DocEnergySpectrum doc = dm.CreateDocument();
+            string error = "";
+            try
+            {
+                if (mode == "specutils") dm.ImportDocumentSpecUtils(doc, path, 0);
+                else dm.ImportDocumentLsrmSpe(doc, path);
+            }
+            catch (Exception ex) { error = ex.GetType().Name + ": " + ex.Message; }
+            FwhmCalibration f = doc.ActiveResultData.FwhmCalibration;
+            string note = Convert.ToString(doc.ActiveResultData.SampleInfo.Note) ?? "";
+            string json = string.Format(CultureInfo.InvariantCulture, "{{\"ok\":true,\"type\":\"{0}\",\"error\":\"{1}\",\"note\":\"{2}\"}}",
+                f == null ? "none" : f.GetType().Name, EscapeJson(error), EscapeJson(note));
+            File.WriteAllText(outJson, json, new UTF8Encoding(false));
+        }
+
         // Поле массы/объёма окна, созданное без показа: хранит ли оно значение меньше шага (3 знака) без округления.
         static void UiBoxScenario(string outJson)
         {

@@ -190,6 +190,24 @@ def run_model(exeDir, workDir):
                   ["файл", "годная принята (ждём да)", "отрицательная принята (ждём нет)", "вдвое шире принята (ждём нет)", "итог"],
                   rows4)
 
+    # Таблица 6: панель калибровки по FWHM показывает модель ЛСРМ (создана без показа на экране, снимок — DrawToBitmap)
+    rows6 = []
+    for key in ("m0", "hpge", "synth_tail"):
+        tag_counter += 1
+        png = os.path.join(workDir, "shots", "panel_%s.png" % key)
+        res, spe, err = S.run_scen(exeDir, workDir, "panel", inputs[key], png, "m%d" % tag_counter)
+        if err is not None or res is None:
+            rows6.append([key, str(err), "", "", "", "FAIL"])
+            all_ok = False
+            continue
+        ok6 = (res.get("hasModel") is True and res.get("panelVisible") is True and res.get("formulaVisible") is True
+               and res.get("comboVisible") is True and res.get("comboIndex") == 3 and "ЛСРМ" in str(res.get("formula")))
+        rows6.append([key, _fmt_bool(res.get("hasModel")), _fmt_bool(res.get("panelVisible")),
+                      "%s / %s" % (res.get("comboIndex"), res.get("comboText")), str(res.get("formula"))[:60], "ok" if ok6 else "FAIL"])
+        all_ok = all_ok and ok6
+    D.print_table("Проверка 7е: панель FWHM показывает модель ЛСРМ (панель, список кривых, формула)",
+                  ["файл", "модель есть", "панель видна", "кривая в списке", "формула", "итог"], rows6)
+
     # Таблица 5: поле окна хранит значение меньше шага без округления (создано без показа)
     tag_counter += 1
     res, spe, err = S.run_scen(exeDir, workDir, "uibox", "-", "-", "m%d" % tag_counter)
