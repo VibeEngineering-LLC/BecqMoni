@@ -55,6 +55,12 @@ mutate F1-CLEAR-BEFORE DocumentManager.cs '            try
             try
             {
                 core();'
+mutate MR-READ-GE1 Utils/LsrmSpeFile.cs 'if (v.HasValue && v.Value > 0.0) return v;' 'if (v.HasValue && v.Value >= 1.0) return v;'
+mutate MR-READ-GE0 Utils/LsrmSpeFile.cs 'if (v.HasValue && v.Value > 0.0) return v;' 'if (v.HasValue && v.Value >= 0.0) return v;'
+mutate MR-READ-UPPER Utils/LsrmSpeFile.cs 'if (v.HasValue && v.Value > 0.0) return v;' 'if (v.HasValue && v.Value > 0.0 && v.Value <= 100000.0) return v;'
+mutate MR-ROUND-IMPORT DocumentManager.cs 'info.Weight = data.SampleMassGrams.HasValue ? data.SampleMassGrams.Value / 1000.0 : 1.0;' 'info.Weight = data.SampleMassGrams.HasValue ? Math.Round(data.SampleMassGrams.Value / 1000.0, 3) : 1.0;'
+mutate MR-ROUND-EXPORT DocumentManager.cs 'return write ? (double?)(w * 1000.0) : null;' 'return write ? (double?)Math.Round(w * 1000.0) : null;'
+mutate MR-SILENT-REJECT DocumentManager.cs 'note.AppendLine(string.Format(CultureInfo.InvariantCulture, Resources.LsrmSpeNoteBadMassVolume, bad.Key, bad.Value));' ''
 mutate F2-LSRM-MASS-STALE DocumentManager.cs 'info.Weight = data.SampleMassGrams.HasValue ? data.SampleMassGrams.Value / 1000.0 : 1.0;' 'if (data.SampleMassGrams.HasValue) info.Weight = data.SampleMassGrams.Value / 1000.0;'
 mutate F2-CSV-MASS-STALE DocumentManager.cs 'info.Weight = 1.0; info.Volume = 1.0; info.WeightEntered = false; info.VolumeEntered = false;
             }
