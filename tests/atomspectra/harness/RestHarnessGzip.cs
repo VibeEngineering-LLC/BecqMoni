@@ -200,7 +200,7 @@ namespace RestHarness
             });
             sta.SetApartmentState(ApartmentState.STA);
             sta.Start();
-            sta.Join();
+            if (!sta.Join(60000)) { Check(false, "the helper thread of the test finished within 60 s"); Environment.Exit(1); }
 
             return true;
         }

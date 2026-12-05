@@ -720,32 +720,35 @@ REAL_MUTATIONS = [
 ]
 
 
-def free_port():
-    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    s.bind(("127.0.0.1", 0))
-    port = s.getsockname()[1]
-    s.close()
-    return port
-
-
-def free_port_bm10():   # the mDNS mock needs one number free for UDP 127.0.0.1 and for TCP 127.0.0.2-4
-    # the OS picks the number (bind to 0 on the UDP socket, whose excluded ranges differ from TCP's); the same number is then tried on the three
-    # TCP addresses. The UDP socket is held meanwhile, so no parallel scenario is given the same number.
-    for _ in range(500):
-        socks = [socket.socket(socket.AF_INET, socket.SOCK_DGRAM)]
-        try:
-            socks[0].bind(("127.0.0.1", 0))
-            p = socks[0].getsockname()[1]
-            for ip in ("127.0.0.2", "127.0.0.3", "127.0.0.4"):
-                socks.append(socket.socket(socket.AF_INET, socket.SOCK_STREAM))
-                socks[-1].bind((ip, p))
-            return p
-        except OSError:
-            time.sleep(0.01)
-        finally:
-            for s in socks:
-                s.close()
-    raise RuntimeError("no free port for the mDNS mock")
+def start_cmd_mock(build_dir, name, extra):
+    """The second mock of a scenario (the TCP bridge). Returns (process or None, port, held socket or None)."""
+    if extra is None:
+        # nobody listens: the number stays bound and not listening, so a connect is refused and no other mock gets it
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.bind(("127.0.0.1", 0))
+        return (None, s.getsockname()[1], s)
+    else:
+        out_path = os.path.join(build_dir, name + "_cmdmock.txt")
+        with open(out_path, "w", encoding="utf-8") as out:
+            proc = subprocess.Popen(
+                [sys.executable, "-u", os.path.join(D, "mocks", "mock_cmd.py"), "--port", "0"] + extra,
+                stdout=out,
+                stderr=subprocess.STDOUT,
+                creationflags=PRIO,
+            )
+        deadline = time.time() + 10
+        while time.time() < deadline:
+            with open(out_path, "r", encoding="utf-8") as f:
+                text = f.read()
+            port = review_fixes.started_port(text, 0, True)
+            if port is not None:
+                return (proc, port, None)
+            if proc.poll() is not None:
+                break
+            time.sleep(0.05)
+        proc.kill()
+        proc.wait(timeout=10)
+        raise RuntimeError("the TCP bridge mock did not start: " + name)
 
 
 # Determinism: the machine is shared with long CPU-bound jobs at normal priority; mock and harness run above
@@ -858,11 +861,9 @@ def run_hidden_harness(args, timeout):
 
 def run_one(build_dir, name, mock_args):
     harness = os.path.join(build_dir, "RestHarness.exe")
-    port = free_port_bm10() if name.startswith("bm10-") else free_port()
+    port = 0   # every mock takes its own number and names it
     log = os.path.join(build_dir, name + "_req.jsonl")
-    proc = None
-    out = None
-    cmd_proc = None
+    proc = out = cmd_proc = held = None
     try:
         if mock_args is not None:
             out_path = os.path.join(build_dir, name + "_mock.txt")
@@ -881,7 +882,7 @@ def run_one(build_dir, name, mock_args):
                     break
                 try:
                     with open(out_path, "r", encoding="utf-8") as fh:
-                        got = review_fixes.started_port(fh.read(), port, not name.startswith(("bm10-", "console-tcp")))   # the REST mock names its port
+                        got = review_fixes.started_port(fh.read(), port, True)
                         if got is not None:
                             port, started = got, True
                             break
@@ -894,10 +895,7 @@ def run_one(build_dir, name, mock_args):
                 return (False, "mock did not start")
         cmd_port = 0
         if name in BM21_CMD:
-            cmd_port = free_port()
-            if BM21_CMD[name] is not None:
-                cmd_proc = subprocess.Popen([sys.executable, "-u", os.path.join(D, "mocks", "mock_cmd.py"), "--port", str(cmd_port)] + BM21_CMD[name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=PRIO)
-                time.sleep(1.0)
+            cmd_proc, cmd_port, held = start_cmd_mock(build_dir, name, BM21_CMD[name])
         args = [harness, name, str(port) if proc else "0", log if proc else "-"] + ([str(cmd_port)] if cmd_port else [])
         p = run_hidden_harness(args, 120)   # the harness may open forms: on a hidden desktop, never on the desktop of the person
         if p is None:
@@ -907,6 +905,8 @@ def run_one(build_dir, name, mock_args):
             fh.write(text)
         return (p.returncode == 0, text)
     finally:
+        if held:
+            held.close()
         if cmd_proc:
             cmd_proc.kill()
             cmd_proc.wait(timeout=10)

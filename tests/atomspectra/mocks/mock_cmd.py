@@ -97,6 +97,7 @@ def main():
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         s.bind((args.host, args.port))
+        args.port = s.getsockname()[1]   # --port 0: the number is taken here and kept over a relisten
         s.listen(5)
         s.settimeout(20)
         return s

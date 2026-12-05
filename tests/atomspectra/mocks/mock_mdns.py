@@ -266,9 +266,10 @@ class QuickHTTPServer(http.server.ThreadingHTTPServer):
         self.server_name, self.server_port = "mock", self.server_address[1]
 
 
-def start_http_server(ip, port, serial, log_handler):
+def start_http_server(ip, port, serial, log_handler, server=None):
     try:
-        server = QuickHTTPServer((ip, port), HTTPHandler)
+        if server is None:
+            server = QuickHTTPServer((ip, port), HTTPHandler)
         server.serial = serial
         server.log_handler = log_handler
         t = threading.Thread(target=server.serve_forever, daemon=True)
@@ -277,6 +278,29 @@ def start_http_server(ip, port, serial, log_handler):
         print(f"HTTP BIND FAIL {ip} {e}")
 
 
+def open_sockets(port):
+    if port != 0:
+        udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        udp.bind(("127.0.0.1", port))
+        return (udp, {})
+    # --port 0: one number free for UDP 127.0.0.1 and for TCP on the three addresses; it is taken and never released
+    ips = ["127.0.0.2", "127.0.0.3", "127.0.0.4"]
+    for _ in range(500):
+        udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        udp.bind(("127.0.0.1", 0))
+        p = udp.getsockname()[1]
+        servers = {}
+        try:
+            for ip in ips:
+                servers[ip] = QuickHTTPServer((ip, p), HTTPHandler)
+        except OSError:
+            udp.close()
+            for s in servers.values():
+                s.server_close()
+            time.sleep(0.01)
+            continue
+        return (udp, servers)
+    raise RuntimeError("no free port for the mDNS mock")
 ONLY_FROM = ''
 DELAYS = {}
 GOODBYE = {}   # owner -> ms: after its answer the board sends the same records again with TTL 0 (a goodbye)
@@ -405,21 +429,17 @@ def main():
             else:
                 REPLY_FROM[owner] = [s for s in REPLY_FROM.values() if s.getsockname()[0] == ip][0]
 
-    P = args.port
+    sock, servers = open_sockets(args.port)
+    P = sock.getsockname()[1]
     log_handler = LogHandler(args.log)
     records = build_records(args.set, P)
-
-    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    sock.bind(('127.0.0.1', P))
-
-    start_http_server('127.0.0.2', P, "00000051", log_handler)
-    start_http_server('127.0.0.3', P, "00000119", log_handler)
-    start_http_server('127.0.0.4', P, "PRINTER", log_handler)
+    for ip, serial in (("127.0.0.2", "00000051"), ("127.0.0.3", "00000119"), ("127.0.0.4", "PRINTER")):
+        start_http_server(ip, P, serial, log_handler, servers.get(ip))
 
     t = threading.Thread(target=udp_loop, args=(sock, records, args.set, log_handler), daemon=True)
     t.start()
 
-    print("LISTENING", flush=True)
+    print(f"LISTENING {P}", flush=True)
     time.sleep(args.duration)
     sys.exit(0)
 

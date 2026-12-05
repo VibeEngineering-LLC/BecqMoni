@@ -224,7 +224,7 @@ namespace RestHarness
             });
             th.SetApartmentState(ApartmentState.STA);
             th.Start();
-            th.Join();
+            if (!th.Join(60000)) { Check(false, "the helper thread of the test finished within 60 s"); Environment.Exit(1); }
         }
 
         static void F5dFormCalibRun(Type t, FieldInfo hook, FieldInfo target)

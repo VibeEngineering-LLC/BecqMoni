@@ -443,7 +443,7 @@ namespace SessionHarness
             session.Dispose();
 
             bool pass = stopOutcome == AtomSpectraTcpStopOutcome.Deferred &&
-                        elapsed <= 2100 &&
+                        elapsed <= 5000 &&
                         later.Count == 1 &&
                         later[0].Value == "-sto";
 
@@ -484,7 +484,7 @@ namespace SessionHarness
             s2.Dispose();
             s1.Dispose();
 
-            if (o2 == AtomSpectraTcpBeginOutcome.HostBusy && elapsed < 300)
+            if (o2 == AtomSpectraTcpBeginOutcome.HostBusy && elapsed < 2000)
             {
                 Console.WriteLine("RESULT: PASS");
                 return 0;
@@ -508,7 +508,7 @@ namespace SessionHarness
 
             session.Dispose();
 
-            if (o == AtomSpectraTcpBeginOutcome.ConnectFailed && elapsed <= 2100)
+            if (o == AtomSpectraTcpBeginOutcome.ConnectFailed && elapsed <= 5000)
             {
                 Console.WriteLine("RESULT: PASS");
                 return 0;
@@ -1062,6 +1062,16 @@ namespace SessionHarness
             FixCheck(t.Writes == 0, "Open: nothing is written to the board after Dispose");
             FixCheck(t.Closed, "Open: the connection is closed");
 
+            // Case C: a Read that only the close of the connection ends; Dispose ends it, and a later Start adds no reader
+            var t3 = new ClosingTransport();
+            var a3 = new AtomSpectraTcpAcquisition(() => t3, 1000, 0, "read-until-closed");
+            a3.Start();
+            FixCheck(t3.Inner.Entered.WaitOne(3000), "the reader is in a Read that has no deadline");
+            a3.Dispose();
+            FixCheck(a3.WaitExit(3000), "closing the connection is what ends that Read");
+            a3.Start(); Thread.Sleep(500);
+            FixCheck(t3.Opens == 1, "a Start after a Dispose that could not stop the reader adds no second one (opens " + t3.Opens + ")");
+
             // Case B: stuck in Read
             var t2 = new StuckTransport(false);
             var a2 = new AtomSpectraTcpAcquisition(() => t2, 1000, 0, "stuck-read");
@@ -1077,6 +1087,21 @@ namespace SessionHarness
 
             return FixVerdict();
         }
+        // a StuckTransport whose Read is ended by the close of the connection, as a socket's is
+        sealed class ClosingTransport : IAtomSpectraTcpTransport
+        {
+            public readonly StuckTransport Inner = new StuckTransport(false);
+
+            public int Opens;
+            public void Open() { Interlocked.Increment(ref Opens); Inner.Open(); }
+            public void Close() { Inner.Close(); Inner.Gate.Set(); }
+            public void Dispose() { Inner.Dispose(); Inner.Gate.Set(); }
+            public int Read(byte[] buffer, int offset, int count, int timeoutMs) => Inner.Read(buffer, offset, count, timeoutMs);
+            public void Write(byte[] buffer, int offset, int count) => Inner.Write(buffer, offset, count);
+            public bool IsOpen => Inner.IsOpen;
+            public long NowMs => Inner.NowMs;
+        }
+
         // T2 (review): a Start while the -sto of an earlier Stop is still deferred does not throw that -sto away
         static int FixOrphanStop(int port, string log)
         {

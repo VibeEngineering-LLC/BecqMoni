@@ -65,8 +65,24 @@ def reference_bins():
         return json.load(f)["bins"]
 
 
+def contradicts(doc):
+    return isinstance(doc, dict) and "bins" in doc and "total" in doc and sum(doc["bins"]) != doc["total"]
+
+
+def check_recorded(name, body):
+    # a recorded file that contradicts itself is a broken fixture: loud, never refitted
+    try:
+        doc = json.loads(body.decode("utf-8-sig"))
+    except ValueError:
+        # the negative cases, a body that is no JSON
+        return
+    if contradicts(doc):
+        raise ValueError("recorded case " + name + ": sum(bins) is not \"total\"")
+
+
 def fit_bins(doc):
-    if "bins" in doc and "total" in doc and sum(doc["bins"]) != doc["total"]:
+    # only for a case line that overrides "total": the bins follow the new number
+    if contradicts(doc):
         ref = reference_bins()
         if len(doc["bins"]) != len(ref):
             raise ValueError("case with " + str(len(doc["bins"])) + " bins cannot be refitted")
@@ -112,6 +128,8 @@ def load_cases():
         path = os.path.join(base, name)
         with open(path, "rb") as f:
             body = f.read()
+        if path.endswith(".json"):
+            check_recorded(name, body)
         hang = 0
         status_over = 0   # the "@status" override, e.g. 401/403/503 with the body of the recorded case
         cut = 0
@@ -130,7 +148,9 @@ def load_cases():
                     status_over = int(v)
                 else:
                     doc[k] = int(v)
-            body = json.dumps(fit_bins(doc), separators=(",", ":")).encode("utf-8")   # an overridden "total" keeps sum(bins) == total
+            if any(kv.startswith("total=") for kv in overrides):
+                fit_bins(doc)   # an overridden "total" keeps sum(bins) == total
+            body = json.dumps(doc, separators=(",", ":")).encode("utf-8")
         status, ctype = 200, "application/json"
         if status_over: status = status_over   # (a .txt case below may still take its own status line)
         hdr = os.path.splitext(path)[0] + ".hdr"

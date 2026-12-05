@@ -356,6 +356,8 @@ def main():
         ("orphan-sto-dropped", "T2: a Start throws the deferred -sto of an earlier Stop away", ("AtomSpectraTcpSession.cs", "if (!DeliverDeferredStop())", "if (false)"), ["fix-orphan-sto"]),
         ("cal-cut-verdict", "T3: a link broken in the middle of the -cal answer is a wrong answer", ("AtomSpectraTcpCalibrationReader.cs", "if (last != null && IsWholeAnswer(text.ToString()))", "if (last != null)"), ["cal-cut", "cal-cutcrc"]),
         ("cal-cut-always-link", "T3: a whole wrong answer followed by a broken link is reported as a broken link", ("AtomSpectraTcpCalibrationReader.cs", "if (last != null && IsWholeAnswer(text.ToString()))", "if (false)"), ["cal-badcrccut"]),
+        ("dispose-leaves-open", "T4: Dispose gives up without closing the connection of a reader that did not end", ("AtomSpectraTcpAcquisition.cs", 'if (!thread.Join(5000)) Trace.WriteLine("AtomSpectraTcp thread did not stop within 5000 ms");', 'if (!thread.Join(5000)) return;'), ["fix-dispose-stuck"]),
+        ("dispose-second-reader", "T4: a Start after such a Dispose adds a second reader", ("AtomSpectraTcpAcquisition.cs", "if (thread != null) return;", ""), ["fix-dispose-stuck"]),
         ("dispose-forgets-thread", "T4: Dispose drops the reference to a reader that did not end", ("AtomSpectraTcpAcquisition.cs", "else thread = null;", "thread = null;"), ["fix-dispose-stuck"]),
         ("dispose-late-connect", "T4: a connect that returns after Dispose still sends the queued commands", ("AtomSpectraTcpAcquisition.cs", "if (!alive) { created.Dispose(); break; }", ""), ["fix-dispose-stuck"]),
         # PR37 fix, TCP

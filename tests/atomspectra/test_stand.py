@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import run_review_tests
 import rest_suite
 import run_window_checks
+from test_review2 import ContradictoryFixtureTests, NoBareJoinTests, MockOwnPortTests, NoProbedPortTests   # noqa: F401
 
 
 class StandVerdictTests(unittest.TestCase):

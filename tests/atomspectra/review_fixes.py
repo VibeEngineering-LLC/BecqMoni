@@ -6,9 +6,10 @@ SCENARIOS = [
     ("rv-rest-channels", None),
     ("rv-wait-close", None),
     ("rv-unhook", None),
+    ("rv-auth-kind", None),
 ]
 
-REAL_ONLY_MIN_CHECKS = {"rv-wait-close": 6, "rv-unhook": 7}
+REAL_ONLY_MIN_CHECKS = {"rv-wait-close": 8, "rv-unhook": 7, "rv-auth-kind": 12}
 
 HARNESS = ["RestHarnessReview.cs"]
 
@@ -37,9 +38,16 @@ MUTATIONS = [
        'if (o.ContainsKey("channels") && !WholeField(o, "channels", double.NaN, out declared))',
        'if (o.ContainsKey("channels") && !WholeField(o, "channels", double.NaN, out declared) && (declared = -1) == 0)')],
      "rv-rest-channels", False),
+    ("r3-channels-cut", 'R3: a fractional "channels" is cut to a whole number and taken',
+     [("AtomSpectraRestAcquisition.cs", 'if (declared >= 0 && declared != AtomSpectraJson.GetNumber(o, "channels", declared))', 'if (declared < -1)')],
+     "rv-rest-channels", False),
 ]
 
 REAL = [
+    ("r3-auth-clamped", "an unknown stored authorisation kind is taken for the last one (Bearer)",
+     [("AtomSpectraTcpDeviceForm.Rest.cs", "knownAuth ? authKind : 0;", "Math.Max(0, Math.Min(2, authKind));")], "rv-auth-kind"),
+    ("r3-auth-silent", "an unknown stored authorisation kind is dropped without a log line",
+     [("AtomSpectraTcpDeviceForm.Rest.cs", "if (!knownAuth) AtomSpectraTcpLog.Warn(", "if (!knownAuth && authKind == 12345) AtomSpectraTcpLog.Warn(")], "rv-auth-kind"),
     ("r4-any-close",
      "R4: the wait window refuses every close, a shutdown of Windows too",
      [("AtomSpectraRestUi.cs",
@@ -70,6 +78,6 @@ REAL = [
 def started_port(text, port, own):
     """The port of a started mock from its output, None while it has not said it listens. own: the mock took a free port itself."""
     if own:
-        m = re.search(r"LISTENING (\d+)\r?\n", text)
+        m = re.search(r"LISTENING (?:[\d.]+:)?(\d+)\r?\n", text)   # the bridge mock names host:port
         return int(m.group(1)) if m else None
     return port if "LISTENING" in text else None

@@ -172,6 +172,12 @@ namespace BecquerelMonitor
                     userError = AnswerText("channels");
                     return null;
                 }
+                if (declared >= 0 && declared != AtomSpectraJson.GetNumber(o, "channels", declared))   // 8192.5 is not cut to 8192
+                {
+                    error = "\"channels\" is not a whole number of channels";
+                    userError = AnswerText("channels");
+                    return null;
+                }
 
                 string lengthUser = null;
                 string lengthError = LengthError(bins.Count, declared, requested, out lengthUser);

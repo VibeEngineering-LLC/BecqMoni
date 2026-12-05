@@ -42,6 +42,13 @@ namespace RestHarness
                     }
                     RvUnhook();
                     return true;
+                case "rv-auth-kind":
+                    if (Type.GetType("BecquerelMonitor.AtomSpectraTcpDeviceForm, BecquerelMonitor") == null)
+                    {
+                        Console.WriteLine("n/a: the windows are not in this build");
+                        return true;
+                    }
+                    return OnStaThread(() => { RvAuthKind(); return true; });
                 default:
                     return false;
             }
@@ -57,7 +64,8 @@ namespace RestHarness
                 ",\"channels\":1e20",
                 ",\"channels\":-1e20",
                 ",\"channels\":nan",
-                ",\"channels\":true"
+                ",\"channels\":true",
+                ",\"channels\":8192.5"
             };
             foreach (string extra in extras)
             {
@@ -104,6 +112,11 @@ namespace RestHarness
                 bool seen = false;
                 bool stayed = false;
                 IntPtr shutdown = IntPtr.Zero;
+                string endReason = null;
+                bool endCancelled = false;
+                string closedReason = null;
+                string queryReason = null;
+                bool queryCancelled = false;
                 Func<int> work = () =>
                 {
                     Thread.Sleep(500);
@@ -114,35 +127,68 @@ namespace RestHarness
                     SendMessage(h, 0x112, (IntPtr)0xF060, IntPtr.Zero);
                     Thread.Sleep(500);
                     stayed = !w.IsDisposed && (bool)w.Invoke(new Func<bool>(() => w.Visible));
+                    w.Invoke(new MethodInvoker(delegate
+                    {
+                        w.FormClosing += (s, e) => { endReason = e.CloseReason.ToString(); endCancelled = e.Cancel; };
+                    }));
+                    w.Invoke(new MethodInvoker(delegate
+                    {
+                        w.FormClosed += (s, e) => { closedReason = e.CloseReason.ToString(); };
+                    }));
                     shutdown = SendMessage(h, 0x11, IntPtr.Zero, IntPtr.Zero);
+                    queryReason = endReason;
+                    queryCancelled = endCancelled;
+                    SendMessage(h, 0x16, (IntPtr)1, IntPtr.Zero);
+                    Thread.Sleep(300);
                     return 42;
                 };
-                int got = (int)run.Invoke(null, new object[] { work });
+                string outcomeA;
+                try
+                {
+                    outcomeA = "returned " + run.Invoke(null, new object[] { work });
+                }
+                catch (TargetInvocationException ex)
+                {
+                    outcomeA = ex.InnerException.GetType().Name;
+                }
+                Console.WriteLine("shutdown run: " + outcomeA);
                 Check(seen, "the wait window is open while the work runs");
                 Check(stayed, "the person's close (SC_CLOSE) is refused");
-                Check(shutdown != IntPtr.Zero, "a shutdown of Windows (WM_QUERYENDSESSION) is not refused");
+                Check(shutdown != IntPtr.Zero, "WM_QUERYENDSESSION is answered yes");
+                Check(queryReason == "WindowsShutDown" && !queryCancelled, "the shutdown close is let through (CloseReason " + queryReason + ")");
+                Check(closedReason == "WindowsShutDown", "WM_ENDSESSION closes the wait window (FormClosed: " + closedReason + ")");
+
+                // Part C
+                int got = (int)run.Invoke(null, new object[] { new Func<int>(() => { Thread.Sleep(200); return 42; }) });
                 Check(got == 42, "the result of the work comes back (" + got + ")");
 
                 // Part B
+                string outsideReason = null;
+                bool outsideCancelled = false;
                 Func<int> early = () =>
                 {
                     Thread.Sleep(500);
                     var w = (Form)cur.GetValue(null);
                     IntPtr h = (IntPtr)w.Invoke(new Func<IntPtr>(() => w.Handle));
+                    w.Invoke(new MethodInvoker(delegate
+                    {
+                        w.FormClosing += (s, e) => { outsideReason = e.CloseReason.ToString(); outsideCancelled = e.Cancel; };
+                    }));
                     SendMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero);
                     Thread.Sleep(1500);
                     return 7;
                 };
-                string outcome;
+                string outcomeB;
                 try
                 {
-                    outcome = "returned " + run.Invoke(null, new object[] { early });
+                    outcomeB = "returned " + run.Invoke(null, new object[] { early });
                 }
                 catch (TargetInvocationException ex)
                 {
-                    outcome = ex.InnerException.GetType().Name;
+                    outcomeB = ex.InnerException.GetType().Name;
                 }
-                Check(outcome == "InvalidOperationException", "a wait window closed from outside before the work ended: an error, not a value (" + outcome + ")");
+                Check(outcomeB == "InvalidOperationException", "a wait window closed from outside before the work ended: an error, not a value (" + outcomeB + ")");
+                Check(outsideReason == "TaskManagerClosing" && !outsideCancelled, "a bare WM_CLOSE is not the person's close and is let through (CloseReason " + outsideReason + ")");
                 Thread.Sleep(1500);
             }
             finally
@@ -152,6 +198,41 @@ namespace RestHarness
             }
         }
 
+        // An unknown stored authorisation kind selects "none" (index 0) and writes one warning line.
+        static void RvAuthKind()
+        {
+            Type t = Type.GetType("BecquerelMonitor.AtomSpectraTcpDeviceForm, BecquerelMonitor");
+            FieldInfo comboAuth = t.GetField("comboAuth", BindingFlags.NonPublic | BindingFlags.Instance);
+
+            int warnCount = 0;
+            void OnLineAdded(object sender, AtomSpectraTcpLogLine e)
+            {
+                if (e.Level == AtomSpectraTcpLogLevel.Warn && e.Text.Contains("authorisation"))
+                    warnCount++;
+            }
+            AtomSpectraTcpLog.LineAdded += OnLineAdded;
+            try
+            {
+                foreach (int kind in new[] { 0, 1, 2, 3, -1, 4 })
+                {
+                    object form = Activator.CreateInstance(t);
+                    var cfg = new AtomSpectraTcpDeviceConfig();
+                    cfg.RestAuthKind = (AtomSpectraRestAuth)kind;
+                    warnCount = 0;
+                    t.GetMethod("LoadFormContents").Invoke(form, new object[] { cfg });
+                    var combo = (ComboBox)comboAuth.GetValue(form);
+                    int index = combo.SelectedIndex;
+                    ((IDisposable)form).Dispose();
+                    bool known = kind >= 0 && kind <= 2;
+                    Check(index == (known ? kind : 0), "stored kind " + kind + ": selected " + index);
+                    Check(warnCount == (known ? 0 : 1), "stored kind " + kind + ": " + warnCount + " warning line(s) about the authorisation");
+                }
+            }
+            finally
+            {
+                AtomSpectraTcpLog.LineAdded -= OnLineAdded;
+            }
+        }
         // R5: closing the session takes its static hooks down, and only its own.
         static void RvUnhook()
         {

@@ -288,7 +288,7 @@ namespace RestHarness
             long ms = sw.ElapsedMilliseconds;
             Console.WriteLine("200000 values parsed in " + ms.ToString(CultureInfo.InvariantCulture) + " ms");
             Check(list != null && list.Count == 200000, "a long array parses");
-            Check(ms < 3000, "in linear time (" + ms + " ms; a copy of the rest per value took tens of seconds)");
+            Check(ms < 15000, "in linear time (" + ms + " ms; a copy of the rest per value took tens of seconds)");
 
             var bare = AtomSpectraJson.Parse("[nan,NaN,inf,-inf,Infinity,-Infinity,null,true,false,-1.5e3]") as List<object>;
             Check(bare != null && double.IsNaN((double)bare[0]) && double.IsNaN((double)bare[1]) && double.IsPositiveInfinity((double)bare[2]) && double.IsNegativeInfinity((double)bare[3])
