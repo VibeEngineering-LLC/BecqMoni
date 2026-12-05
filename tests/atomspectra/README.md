@@ -54,7 +54,7 @@ network access are needed.
    (`BecquerelMonitor/`, the mutations patch copies of its `.cs` files).
 
 2. Run the REST suite. By default it runs all scenarios on the real build and on a build from the
-   sources, then ALL source mutations (145, many hours) and the 41 real-build mutations. Set
+   sources, then ALL source mutations (146, many hours) and the 43 real-build mutations. Set
    `REST_NO_SOURCE_MUTATIONS=1` to run the scenarios and the real-build mutations only:
 
    ```
@@ -88,22 +88,36 @@ MSBuild and takes hours. Run it separately, by hand, for every change in the Ato
 (seconds, Python only) of the stand's own verdicts: the drivers, the REST mock and the recorded
 fixtures.
 
+Last full run: 2026-12-06, tree of commit `a0d35057` (run before the commit; only two blank lines
+in `harness/SessionHarness.cs` were added after it), `run_review_tests.py` with
+`REST_NO_SOURCE_MUTATIONS=1`:
+
+* TCP: real build 37/39, source build 39/39, mutations red 33/33. The two red ones are
+  `fix-reset` and `fix-ctl-reset` (timing: the drop of the mock lands during the first probe);
+  `fix-ctl-reset` repeated 8 times the same day failed 8/8 on this tree, on `6a8014f7`, on the
+  build without the review fixes, and with the stand of `origin/master` on that build.
+* REST: real build 278/278, source build 278/278, real-build mutations red 43/43. Source
+  mutations were NOT run, except those of `rv-rest-channels` (2), `f5-timeout` (1),
+  `pr37-rest-json` (3), and the entries of `mutations/*.json` for `fix10-dns-chain`,
+  `bm10-schedule`, `bm10-no-network`: all red, the unmutated build green.
+* Window checks: SKIPPED (`PR2_GUI_DIR` not set). A real instrument was not used.
+
 ## What is in the suites
 
-* REST suite: 277 scenarios in `SCENARIOS` (the 21 of `LOCALE_SCENARIOS` once more under en-US and under ru-RU), each run on the real build and on a build from the
+* REST suite: 278 scenarios in `SCENARIOS` (the 21 of `LOCALE_SCENARIOS` once more under en-US and under ru-RU), each run on the real build and on a build from the
   sources. A scenario that is only possible on the real build (controller and forms, found by
   reflection) prints `n/a` on the source build and must execute a minimum number of checks
   (`REAL_ONLY_MIN_CHECKS`). The real build speaks the language of the machine (English or
   Russian), so a check of a text that comes from the resources accepts both. The source build
   compiles the client sources with a stub of `Properties.Resources` (the English values of
   `Resources.resx`) and of `AppUi`. The questions and messages of the controller scenarios (`bm22-*`, `pr2-*`, `*a275-*`) are answered and recorded through the test seam `AppUi.Probe` (always `null` in the program).
-* TCP suite: 28 mock scenarios (real build and source build).
+* TCP suite: 39 mock scenarios (real build and source build).
 * Mutations show that the tests can fail. Each mutation patches a copy of the client source (the
   `(file, old text, new text)` triples in `rest_suite.py` and `run_review_tests.py`) and expects
   its target scenario to turn red:
-  * `MUTATIONS` in `rest_suite.py` (with `bm21_mutations.py`, `review_fixes.py`): 145 source mutations (a full run takes many hours; select some
+  * `MUTATIONS` in `rest_suite.py` (with `bm21_mutations.py`, `review_fixes.py`): 146 source mutations (a full run takes many hours; select some
     with `python run_mutations_subset.py <exeDir> <srcDir> <workDir> id1,id2`).
-  * `REAL_MUTATIONS` in `rest_suite.py` (with `bm21_mutations.py`, `pr2_mutations.py`, `pr2_mutations_tcp.py`, `review_fixes.py`): 41 mutations of the real build, run by default.
-  * `run_review_tests.py`: 19 TCP mutations.
+  * `REAL_MUTATIONS` in `rest_suite.py` (with `bm21_mutations.py`, `pr2_mutations.py`, `pr2_mutations_tcp.py`, `review_fixes.py`): 43 mutations of the real build, run by default.
+  * `run_review_tests.py`: 33 TCP mutations.
   * The `old text` of a mutation must match the source exactly. If a source file changes, a
     mutation whose text no longer matches fails to build and has to be updated.
