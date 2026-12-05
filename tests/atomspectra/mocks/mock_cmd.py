@@ -138,6 +138,7 @@ def main():
                             text = payload.decode('ascii', 'replace')
                             log_entry({"conn": k, "cmd": text, "t": time.time()})
                             if args.lose and k < args.lose_conns and text.strip() == "-" + args.lose:
+                                if k == 0 and args.down_ms > 0: listener.close()   # the reconnect finds nobody until the down time is over
                                 continue
                             if args.honor_rst and text.strip() == "-rst":
                                 state["reset_from"] = g
@@ -261,7 +262,7 @@ def main():
         connections_served += 1
 
         # Handle down-ms after drop on connection 0
-        if dropped and k == 0 and args.down_ms > 0:
+        if (dropped or args.lose) and k == 0 and args.down_ms > 0:
             listener.close()
             time.sleep(args.down_ms / 1000.0)
             listener = create_listener()

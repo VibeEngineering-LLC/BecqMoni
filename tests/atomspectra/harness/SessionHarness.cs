@@ -650,6 +650,9 @@ namespace SessionHarness
                 case "fix-orphan-sto": body = FixOrphanStop; break;
                 case "fix-clear-lost-all": body = FixClearLostAll; break;
                 case "fix-clear-mute-done": body = FixClearMuteDone; break;
+                case "fix-clear-quiet": body = FixClearQuiet; break;
+                case "fix-clear-gone": body = FixClearGone; break;
+                case "fix-clear-orphan": body = FixClearOrphan; break;
                 case "fix-dispose-stuck": body = FixDisposeStuck; break;
                 default: return false;
             }
@@ -791,6 +794,96 @@ namespace SessionHarness
             return FixVerdict();
         }
 
+        static int FixClearQuiet(int port, string log)
+        {
+            var g = new object();
+            var given = new List<int>();
+            int lost = 0;
+            var s = new AtomSpectraTcpSession("127.0.0.1", port, 1000, 1000, null);
+            s.DataReady += (o, e) => { lock (g) { given.Add(e.ElapsedTime); } };
+            s.LinkLost += (o, e) => { Interlocked.Increment(ref lost); };
+            s.Ask = q => AtomSpectraRestStartChoice.Cancel;
+            var outcome = s.Begin(false, 1000);
+            FixCheck(outcome == AtomSpectraTcpBeginOutcome.Started, "session starts");
+            WaitUntil(() => { lock (g) { return given.Count >= 3; } }, 8000);
+
+            int before, timeAtClear;
+            lock (g) { before = given.Count; timeAtClear = given[before - 1]; }
+            s.Clear(1000);
+            WaitUntil(() => { lock (g) { for (int i = before; i < given.Count; i++) if (given[i] < timeAtClear) return true; return false; } }, 8000);
+            Thread.Sleep(500);
+
+            int announced = Volatile.Read(ref lost);
+            var cmds = ReadCommands(log);
+            s.Detach();
+            s.Dispose();
+            Console.WriteLine("lost=" + announced + " " + Joined(cmds));
+            FixCheck(cmds.Any(kv => kv.Key == 1 && kv.Value == "-rst"), "the -rst goes again on a new connection");
+            FixCheck(announced == 0, "our own drop for the repeated -rst is not announced as a lost link");
+            return FixVerdict();
+        }
+
+        static int FixClearGone(int port, string log)
+        {
+            var g = new object();
+            var given = new List<int>();
+            int lost = 0;
+            var s = new AtomSpectraTcpSession("127.0.0.1", port, 1000, 1000, null);
+            s.DataReady += (o, e) => { lock (g) { given.Add(e.ElapsedTime); } };
+            s.LinkLost += (o, e) => { Interlocked.Increment(ref lost); };
+            s.Ask = q => AtomSpectraRestStartChoice.Cancel;
+            var outcome = s.Begin(false, 1000);
+            FixCheck(outcome == AtomSpectraTcpBeginOutcome.Started, "session starts");
+            WaitUntil(() => { lock (g) { return given.Count >= 3; } }, 8000);
+
+            s.Clear(1000);
+            WaitUntil(() => Volatile.Read(ref lost) > 0, 15000);
+            Thread.Sleep(4000);
+
+            int announced = Volatile.Read(ref lost);
+            s.Detach();
+            s.Dispose();
+            Console.WriteLine("lost=" + announced);
+            FixCheck(announced == 1, "a board that does not come back after our drop is announced as lost exactly once");
+            return FixVerdict();
+        }
+
+        static int FixClearOrphan(int port, string log)
+        {
+            var g = new object();
+            var given = new List<int>();
+            int lost = 0;
+            int asked = 0;
+            var s = new AtomSpectraTcpSession("127.0.0.1", port, 1000, 1000, null);
+            s.DataReady += (o, e) => { lock (g) { given.Add(e.ElapsedTime); } };
+            s.LinkLost += (o, e) => { Interlocked.Increment(ref lost); };
+            s.Ask = q => { asked++; return AtomSpectraRestStartChoice.Cancel; };
+            var outcome = s.Begin(false, 1000);
+            FixCheck(outcome == AtomSpectraTcpBeginOutcome.Started, "session starts");
+            WaitUntil(() => { lock (g) { return given.Count >= 3; } }, 8000);
+
+            s.Clear(1000);
+            Thread.Sleep(500);
+
+            var stop = s.Stop(1000);
+            bool waits = s.ResetOnNextStart;
+            FixCheck(stop == AtomSpectraTcpStopOutcome.Deferred, "Stop right after the unanswered -rst is deferred (" + stop + ")");
+            FixCheck(waits, "the unconfirmed Clear waits for the next Start also when the Stop is deferred");
+            WaitUntil(() => ReadCommands(log).Any(kv => kv.Key == 1 && kv.Value == "-sto"), 15000);
+            Thread.Sleep(1000);
+
+            asked = 0;
+            var second = s.Begin(false, 1000);
+            Thread.Sleep(500);
+
+            var cmds = ReadCommands(log);
+            s.Detach();
+            s.Dispose();
+            Console.WriteLine("stop=" + stop + " waits=" + waits + " second=" + second + " asked=" + asked + " " + Joined(cmds));
+            FixCheck(cmds.Any(kv => kv.Key == 1 && kv.Value == "-rst"), "the queued -rst went to the new connection (and was lost there)");
+            FixCheck(asked == 1 || cmds.Any(kv => kv.Key >= 2 && kv.Value == "-rst"), "the next Start does not silently go on with the board that was never reset");
+            return FixVerdict();
+        }
         // T1 (review): -rst is lost on every connection - the old spectrum never returns to the cleared document, the Clear waits for the next Start
         static int FixClearLostAll(int port, string log)
         {

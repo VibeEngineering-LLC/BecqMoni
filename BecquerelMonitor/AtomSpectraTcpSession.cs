@@ -737,8 +737,8 @@ namespace BecquerelMonitor
         }
 
         // The acquisition is left (Stop, Detach, a new Start) before the board showed the reset: the Clear waits for the next Start,
-        // unless its -rst is still queued (Close and TakeOrphans see to that one).
-        void CarryUnconfirmedClear()
+        // unless its -rst is still queued (Close sees to that one). evenIfQueued: a deferred Stop sends it later unseen, so it waits too.
+        void CarryUnconfirmedClear(bool evenIfQueued = false)
         {
             bool unconfirmed;
             lock (guardLock)
@@ -747,7 +747,7 @@ namespace BecquerelMonitor
                 awaitingBoardReset = false;
             }
 
-            if (!unconfirmed || (acquisition != null && acquisition.PendingOneShot("-rst"))) return;
+            if (!unconfirmed || (!evenIfQueued && acquisition != null && acquisition.PendingOneShot("-rst"))) return;
 
             resetOnNextStart = true;   // the Clear the board never showed
             RememberClear();
@@ -961,7 +961,7 @@ namespace BecquerelMonitor
         void Orphan()
         {
             DisarmGuard();
-            CarryUnconfirmedClear();
+            CarryUnconfirmedClear(true);
             acquisition.DataReady -= OnData;
             acquisition.ConnectionLost -= OnLost;
             acquisition.NoDataLimitMs = 0;

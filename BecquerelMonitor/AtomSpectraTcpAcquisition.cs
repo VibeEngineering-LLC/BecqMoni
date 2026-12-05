@@ -220,6 +220,7 @@ namespace BecquerelMonitor
         private volatile int noDataLimitMs;
         private long lastCycleAtMs;
         private volatile bool forceReconnect;
+        private volatile bool ownDrop, announceIfRetryFails;   // a drop of DropAndReconnect is announced only if nobody answers after it
 
         // Wake-up for an immediate reconnect, first-attempt signal (fail fast),
         // one-shot commands for the next connection, exit after the reconnect command (deferred -sto).
@@ -421,6 +422,7 @@ namespace BecquerelMonitor
         // on the new connection, the reader goes on (unlike ReconnectAndSend).
         public void DropAndReconnect()
         {
+            ownDrop = true;
             forceReconnect = true;
             wakeEvent.Set();
         }
@@ -540,6 +542,7 @@ namespace BecquerelMonitor
                                 reconnectCommandSentNow = again;
                             }
                         }
+                        announceIfRetryFails = false;
                         connectedOnce = true;
                         isLinkLost = false;
                         lastError = null;
@@ -579,6 +582,7 @@ namespace BecquerelMonitor
                         lastLogError = AtomSpectraTcpLinkException.LogOf(ex);
                         isLinkLost = true;
                         attemptEvent.Set();
+                        if (announceIfRetryFails) { announceIfRetryFails = false; RaiseConnectionLost(); }
                         Trace.WriteLine("AtomSpectraTcp connect to " + name + " failed: " + lastLogError
                             + "; next attempt in " + RetrySeconds() + " s");
                         AtomSpectraTcpLog.Warn("TCP", "connect to " + name + " failed: " + lastLogError
@@ -658,7 +662,8 @@ namespace BecquerelMonitor
                     Trace.WriteLine("AtomSpectraTcp link lost: " + lastLogError + " next attempt in " + RetrySeconds() + " s");
                     AtomSpectraTcpLog.Error("TCP", "link to " + name + " lost: " + lastLogError + "; next attempt in " + RetrySeconds()
                         + " s (at " + RetryAt() + "); counts on the analyzer are kept");
-                    EventHandler handler = ConnectionLost;
+                    bool quiet = ownDrop; ownDrop = false; announceIfRetryFails = quiet;
+                    EventHandler handler = quiet ? null : ConnectionLost;
                     if (handler != null)
                     {
                         try
@@ -685,6 +690,21 @@ namespace BecquerelMonitor
                 transport = null;
             }
             isConnected = false;
+        }
+
+        // The deferred announcement of a drop of our own: nobody answered on the new connection.
+        private void RaiseConnectionLost()
+        {
+            try
+            {
+                EventHandler lostHandler = ConnectionLost;
+                if (lostHandler == null) return;
+                lostHandler(this, EventArgs.Empty);
+            }
+            catch (Exception ex)
+            {
+                Trace.WriteLine("AtomSpectraTcp ConnectionLost handler exception: " + ex.Message);
+            }
         }
 
         private string RetrySeconds()
