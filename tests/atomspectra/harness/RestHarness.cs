@@ -54,9 +54,14 @@ namespace RestHarness
                     }
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // ignore IO errors
+                // an unread log is not "no requests": Posts() == Posts() and an empty Accepted() would pass on it
+                if (fail == null)
+                {
+                    fail = "the mock log was not read: " + ex.Message;
+                    Console.WriteLine("BAD  " + fail);
+                }
             }
             return list;
         }
@@ -114,6 +119,50 @@ namespace RestHarness
             return cond();
         }
 
+        // R1 (review): a Start that comes while the deferred -sto is being sent. inFlight false: the retry has not entered the send gate yet -
+        // the new Start cancels it and no -sto follows; true: the send is under way - the new Start waits until it is over.
+        static void DeferredStopRace(bool inFlight, bool stuck = false)
+        {
+            if (stuck) AtomSpectraRestSession.StopRetryWaitMs = 1500;   // the send below never ends in time: the Start goes on after its limit
+            AtomSpectraRestSession.RetryStopEveryMs = 1000;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var reached = new ManualResetEvent(false);
+            var release = new ManualResetEvent(false);
+            AtomSpectraRestSession.DeferredStopSeam = gate => { if (gate == inFlight) { reached.Set(); release.WaitOne(20000); } };
+            var s = NewSession(false, 0, null);
+            Check(s.Begin(true, 2000) == AtomSpectraTcpBeginOutcome.Started, "Begin returns Started");
+            while (sw.ElapsedMilliseconds < 6000) Thread.Sleep(10);
+            Check(s.Stop(2000) == AtomSpectraTcpStopOutcome.Deferred, "Stop returns Deferred");
+            Check(reached.WaitOne(20000), "the retry is about to send the deferred -sto");
+            var s2 = NewSession(false, 0, q => AtomSpectraRestStartChoice.Continue);
+            var t = new Thread(() => s2.Begin(true, 2000)) { IsBackground = true };
+            t.Start();
+            if (stuck)
+            {
+                Check(t.Join(12000), "a Start does not wait without a limit for a deferred -sto that hangs");   // the seam holds the send for 20 s
+                release.Set();
+                Thread.Sleep(2000);
+            }
+            else if (inFlight)
+            {
+                Check(!t.Join(9000), "a Start waits while the deferred -sto is being sent");   // longer than a Start's own probes (3.2 s gap), shorter than its limit on that wait
+                release.Set();
+                Check(t.Join(20000), "the Start goes on after it");
+            }
+            else
+            {
+                Check(t.Join(20000), "the new Start does not hang on a retry outside the gate");
+                release.Set();
+                Thread.Sleep(2000);
+                Check(!Accepted().Contains("-sto"), "no stale -sto after the new Start");
+            }
+            Check(!AtomSpectraRestSession.StopRetryPending("127.0.0.1", port), "no retry is left");
+            AtomSpectraRestSession.DeferredStopSeam = null;
+            s.Detach();
+            s2.Detach();
+            s.Dispose();
+            s2.Dispose();
+        }
         static AtomSpectraRestSession NewSession(bool observe, int limit, Func<AtomSpectraRestStartQuestion, AtomSpectraRestStartChoice> ask)
         {
             var s = new AtomSpectraRestSession(Client(), 1, observe, limit);
@@ -449,6 +498,10 @@ namespace RestHarness
                         s.Dispose();
                         break;
                     }
+                    case "deferred-stop-race":
+                    case "deferred-stop-inflight":
+                        DeferredStopRace(scenario == "deferred-stop-inflight");
+                        break;
                     case "deferred-stop":
                     case "deferred-stop-ok":
                     {

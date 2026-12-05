@@ -11,6 +11,7 @@ if missing:
     print("unknown mutation ids:", missing)
     sys.exit(2)
 rest_suite.REAL_MUTATIONS = []
+os.environ.setdefault("REST_SKIP_BASE", "1")   # a shard of the mutations does not repeat the base (REST_SKIP_BASE= to run it)
 ok = rest_suite.run_rest_suite(sys.argv[1], sys.argv[2], sys.argv[3])
 print("SUBSET " + ("OK" if ok else "NOT OK"))
 sys.exit(0 if ok else 1)

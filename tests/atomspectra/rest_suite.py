@@ -110,6 +110,8 @@ SCENARIOS = [
     ("close-joined", ["--counting", "1", "--time", "70000", "--total", "400000"]),
     ("deferred-stop", ["--counting", "0", "--valid", "0", "--down-from", "5", "--down-for", "4", "--decrease-at", "7"]),
     ("deferred-stop-ok", ["--counting", "0", "--valid", "0", "--down-from", "5", "--down-for", "4"]),
+    ("deferred-stop-race", ["--counting", "0", "--valid", "0", "--down-from", "5", "--down-for", "4"]),
+    ("deferred-stop-inflight", ["--counting", "0", "--valid", "0", "--down-from", "5", "--down-for", "4"]),
     ("gzip", ["--counting", "1", "--time", "100", "--total", "50", "--gzip"]),   # the board does not compress kept as a client feature for proxies
     ("queue", ["--counting", "1", "--time", "100", "--total", "50", "--delay-ms", "1500"]),
     ("prefix-auth", ["--counting", "1", "--time", "100", "--total", "50", "--prefix", "/board1", "--require-auth", "Bearer s3cr3t-TOKEN-xyz"]),
@@ -661,6 +663,11 @@ MUTATIONS = [
 import bm21_mutations   # #BM-21: the source mutations of the firmware version warning
 MUTATIONS.extend(bm21_mutations.MUTATIONS)
 
+import review_fixes   # review findings of 2026-12-05: scenarios, mutations, the port of the mock
+SCENARIOS.extend(review_fixes.SCENARIOS)
+REAL_ONLY_MIN_CHECKS.update(review_fixes.REAL_ONLY_MIN_CHECKS)
+MUTATIONS.extend(review_fixes.MUTATIONS)
+
 # (these mutations belong to the automatic set, each reddens ITS scenario): code that exists in the REAL build only (controller,
 # forms). Each: the patched tree is built by MSBuild (build_real_mutant), the harness is built on that exe, the real-only scenarios run on it.
 # (id, description, [(file under BecquerelMonitor/, old text, new text)], the scenario that must be red)
@@ -772,6 +779,7 @@ HARNESS_FILES.append(os.path.join(D, "harness", "RestHarnessTcpLane.cs"))   # PR
 HARNESS_FILES.append(os.path.join(D, "harness", "RestHarnessPr2.cs"))   # PR2: pr2-*
 HARNESS_FILES.append(os.path.join(D, "harness", "RestHarnessBm22.cs"))   # #BM-22: "Clear" asks one question in REST mode: bm22-*
 HARNESS_FILES.append(os.path.join(D, "harness", "RestHarnessA275.cs"))   # PR #39, maintainer's review: the windows of "Clear" hold the board offers: *a275-*
+HARNESS_FILES.extend(os.path.join(D, "harness", n) for n in review_fixes.HARNESS)
 
 
 def copy_fixture(out_dir):
@@ -864,7 +872,7 @@ def run_one(build_dir, name, mock_args):
             elif name.startswith("console-tcp"):   # the TCP bridge console talks shproto to the bridge mock, not HTTP
                 cmdline = [sys.executable, "-u", os.path.join(D, "mocks", "mock_cmd.py"), "--port", str(port), "--log", log] + mock_args
             else:
-                cmdline = [sys.executable, "-u", os.path.join(D, "mocks", "mock_rest.py"), "--port", str(port), "--log", log, "--duration", "60"] + mock_args
+                cmdline = [sys.executable, "-u", os.path.join(D, "mocks", "mock_rest.py"), "--port", "0", "--log", log, "--duration", "60"] + mock_args   # the mock takes a free port itself and names it
             proc = subprocess.Popen(cmdline, stdout=out, stderr=subprocess.STDOUT, creationflags=PRIO)
             deadline = time.time() + 10
             started = False
@@ -873,8 +881,9 @@ def run_one(build_dir, name, mock_args):
                     break
                 try:
                     with open(out_path, "r", encoding="utf-8") as fh:
-                        if "LISTENING" in fh.read():
-                            started = True
+                        got = review_fixes.started_port(fh.read(), port, not name.startswith(("bm10-", "console-tcp")))   # the REST mock names its port
+                        if got is not None:
+                            port, started = got, True
                             break
                 except Exception:
                     pass
@@ -1009,6 +1018,7 @@ import pr2_mutations   # PR2: the Stop of a joined acquisition and the Clear aft
 REAL_MUTATIONS.extend(pr2_mutations.REAL)
 import pr2_mutations_tcp   # PR2: the one question of the TCP Clear
 REAL_MUTATIONS.extend(pr2_mutations_tcp.REAL)
+REAL_MUTATIONS.extend(review_fixes.REAL)
 
 # scenarios whose checks read a text of the resources; they are run once more under each interface language (REST_UI_CULTURE),
 # so that a check that holds only for the language of the machine cannot pass here and fail elsewhere
@@ -1047,7 +1057,7 @@ def run_rest_suite(exe_dir, src_dir, work_dir):
     res = run_many(ref, base_scn)
     print_results("REST BASE real", res)
     real_ok = sum(1 for ok, _ in res.values() if ok)
-    checks_ok = real_only_checks("REST BASE real", res)   # a real-build-only scenario that executed no checks (n/a) is a failure
+    checks_ok = real_only_checks("REST BASE real", res) if base_scn else True   # a real-build-only scenario that executed no checks (n/a) is a failure
     locale_ok = True if os.environ.get("REST_SKIP_BASE") else run_locales(ref)   # the text checks in English and in Russian
 
     src = os.path.join(rest_dir, "src_base")
@@ -1094,7 +1104,8 @@ def run_rest_suite(exe_dir, src_dir, work_dir):
     print(f"rest key mutations reddening exactly one test: {exactly_one}/{full_total}")
     print("(exactly one is informative: the verdict counts every mutation reddening its own target)")
     real_mut_ok = run_real_mutations(src_dir, rest_dir)   # mutations of the controller and the forms on the real build, in the automatic set
-    return real_ok == n and src_ok == n and red == len(MUTATIONS) and checks_ok and real_mut_ok and locale_ok
+    base_ok = real_ok == len(base_scn) and src_ok == len(base_scn)   # a skipped base (REST_SKIP_BASE) has nothing to fail
+    return base_ok and red == len(MUTATIONS) and checks_ok and real_mut_ok and locale_ok
 
 
 if __name__ == "__main__":

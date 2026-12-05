@@ -38,6 +38,7 @@ namespace BecquerelMonitor
             T result = default(T);
             Exception error = null;
             bool done = false;
+            bool finished = false;   // the work has returned, with a result or an error
 
             using (Form wait = new Form())
             {
@@ -54,7 +55,8 @@ namespace BecquerelMonitor
                 label.Text = Resources.AtomSpectraRestWait;
                 wait.Controls.Add(label);
 
-                wait.FormClosing += (s, e) => { if (!done) e.Cancel = true; };
+                // R4 (review): only the person's close is refused; a shutdown of Windows or an end of the task goes through
+                wait.FormClosing += (s, e) => { if (!done && e.CloseReason == CloseReason.UserClosing) e.Cancel = true; };
 
                 wait.Shown += (s, e) => ThreadPool.QueueUserWorkItem(_ =>
                 {
@@ -62,6 +64,7 @@ namespace BecquerelMonitor
                     catch (Exception ex) { error = ex; }
                     finally
                     {
+                        Volatile.Write(ref finished, true);
                         try { wait.BeginInvoke(new MethodInvoker(delegate { done = true; wait.Close(); })); }
                         catch (InvalidOperationException) { done = true; }
                     }
@@ -73,6 +76,8 @@ namespace BecquerelMonitor
                 finally { currentWait = outer; if (outer == null) RunAfterWait(); }   // the messages posted during the wait come now, not over it
             }
 
+            // closed before the work ended: there is no result, and default(T) must not pass for one (for a Start it reads "Started")
+            if (!Volatile.Read(ref finished)) throw new InvalidOperationException("BecqMoni: AtomSpectra: the wait window was closed before the request to the board ended; its result is unknown");
             if (error != null) throw new InvalidOperationException(error.Message, error);
             return result;
         }

@@ -15,6 +15,8 @@ namespace BecquerelMonitor
         private string restKey;
         private int restChannels;
         private string restOpenError;
+        private AtomSpectraRestClient hookedClient;   // R5 (review): the static hooks this controller put up, so that it takes down only its own
+        private Func<double> hookedDataAge;
 
         private void OpenRestSession(AtomSpectraTcpDeviceConfig config)
         {
@@ -49,8 +51,8 @@ namespace BecquerelMonitor
             rest.BoardKeepsCounting += RestBoardKeepsCounting;
             session = rest;
             restKey = key;
-            AtomSpectraRestClient.Current = client;
-            AtomSpectraTcpLog.DataAgeSeconds = delegate
+            AtomSpectraRestClient.Current = hookedClient = client;
+            AtomSpectraTcpLog.DataAgeSeconds = hookedDataAge = delegate
             {
                 AtomSpectraRestAcquisition a = rest.Acquisition;
                 return a == null ? -1 : a.DataAgeSeconds;
@@ -68,6 +70,11 @@ namespace BecquerelMonitor
                 rest.BoardStalled -= RestBoardStalled;
                 rest.BoardKeepsCounting -= RestBoardKeepsCounting;
             }
+            // R5 (review): the static hooks go down with the session, only if they are still ours (another controller may have hooked since)
+            if (hookedClient != null && ReferenceEquals(AtomSpectraRestClient.Current, hookedClient)) AtomSpectraRestClient.Current = null;
+            if (hookedDataAge != null && ReferenceEquals(AtomSpectraTcpLog.DataAgeSeconds, hookedDataAge)) AtomSpectraTcpLog.DataAgeSeconds = null;
+            hookedClient = null;
+            hookedDataAge = null;
         }
 
         // The refusal of a profile whose channels the board cannot fill (null: the profile is fine). The board gives 8192 channels and

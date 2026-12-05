@@ -34,6 +34,73 @@ OPEN = [0]     # connections the mock holds open right now (GET /__open), for th
 def elapsed():
     return (time.monotonic() - T0) if SYNCED else 0.0
 
+# the board reports sum(bins) == total; a recorded case whose "total" does not match its bins is refitted to it
+def rescale_bins(ref, total):
+    """The first `total` points of one fixed sequence, so no channel ever decreases when total grows."""
+    import bisect
+    s = sum(ref)
+    if s == 0:
+        out = [0] * len(ref)
+        out[0] = total
+        return out
+    if total >= s:
+        out = list(ref)
+        out[ref.index(max(ref))] += total - s
+        return out
+    bins = [0] * len(ref)
+    cum = []
+    running = 0
+    for v in ref:
+        running += v
+        cum.append(running)
+    for k in range(1, total + 1):
+        u = (k * 0.6180339887498949) % 1.0
+        bins[bisect.bisect_right(cum, u * s)] += 1
+    return bins
+
+
+def reference_bins():
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fixtures", "responses", "c01_epoch_added.json")
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)["bins"]
+
+
+def fit_bins(doc):
+    if "bins" in doc and "total" in doc and sum(doc["bins"]) != doc["total"]:
+        ref = reference_bins()
+        if len(doc["bins"]) != len(ref):
+            raise ValueError("case with " + str(len(doc["bins"])) + " bins cannot be refitted")
+        doc["bins"] = rescale_bins(ref, doc["total"])
+    return doc
+
+
+# no SO_REUSEADDR: on Windows it lets a second socket take a port that is being listened on
+class MockServer(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = False
+
+
+def open_server(port, wait=10.0):
+    deadline = time.monotonic() + wait
+    while True:
+        try:
+            return MockServer(("127.0.0.1", port), Handler)
+        except OSError:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(0.05)
+
+
+# keeps the number during a "refuse" window: bound but not listening, so a connect is refused and no parallel mock is given the port
+def hold_port(port):
+    import socket
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        s.bind(("127.0.0.1", port))
+    except OSError:
+        s.close()
+        return None
+    return s
 def load_cases():
     # recorded responses (fixtures/responses/<name>), bodies as they are;
     # a .txt body takes its status line from the .hdr next to it (c10: "HTTP/1.1 404 Not Found")
@@ -63,7 +130,7 @@ def load_cases():
                     status_over = int(v)
                 else:
                     doc[k] = int(v)
-            body = json.dumps(doc, separators=(",", ":")).encode("utf-8")
+            body = json.dumps(fit_bins(doc), separators=(",", ":")).encode("utf-8")   # an overridden "total" keeps sum(bins) == total
         status, ctype = 200, "application/json"
         if status_over: status = status_over   # (a .txt case below may still take its own status line)
         hdr = os.path.splitext(path)[0] + ".hdr"
@@ -592,10 +659,9 @@ def main():
     # Truncate log
     open(args.log, "w").close()
     
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
-    server.daemon_threads = True
-    server.allow_reuse_address = True
-    
+    server = open_server(args.port)
+    args.port = server.server_address[1]   # --port 0: the OS picked it, LISTENING names it
+
     t = threading.Thread(target=ticker, daemon=True)
     t.start()
     
@@ -619,7 +685,8 @@ def main():
                 pass
             server.shutdown()
             server.server_close()
-            
+            hold = hold_port(args.port)
+
             # Wait until window ends
             while time.monotonic() - start < args.duration:
                 e = elapsed()
@@ -628,9 +695,9 @@ def main():
                 time.sleep(0.02)
             
             # Restart server
-            server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
-            server.daemon_threads = True
-            server.allow_reuse_address = True
+            if hold:
+                hold.close()
+            server = open_server(args.port)
             server_thread = threading.Thread(target=server.serve_forever, daemon=True)
             server_thread.start()
     

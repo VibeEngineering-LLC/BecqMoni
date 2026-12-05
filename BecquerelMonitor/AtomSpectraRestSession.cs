@@ -43,11 +43,13 @@ namespace BecquerelMonitor
         public static int ProbeGapMs = 3200;
         public static int RetryStopEveryMs = 10000;
         public static long StallOverrideMs = 0;
+        public static Action<bool> DeferredStopSeam;   // tests only: before the deferred -sto, false = outside the send gate, true = inside it
         public const int RetryStopForMinutes = 30;
         public const int ProbeTimeoutMs = 2000;
 
         private static readonly object retryLock = new object();
-        private static readonly Dictionary<string, Timer> stopRetries = new Dictionary<string, Timer>(StringComparer.OrdinalIgnoreCase);
+        private static readonly Dictionary<string, StopRetry> stopRetries = new Dictionary<string, StopRetry>(StringComparer.OrdinalIgnoreCase);
+        public static int StopRetryWaitMs = 8 * ProbeTimeoutMs + 1000;   // the longest a Start waits for a deferred -sto being sent (token, POST, one repeat)
 
         private readonly AtomSpectraRestClient client;
         private readonly int periodSeconds;
@@ -474,6 +476,14 @@ namespace BecquerelMonitor
             return AtomSpectraTcpStopOutcome.Deferred;
         }
 
+        private sealed class StopRetry
+        {
+            // one deferred -sto; a new Start cancels it under SendGate, so no -sto of it goes out afterwards
+            public Timer Timer;
+            public readonly object SendGate = new object();
+            public volatile bool Cancelled;
+        }
+
         private void StartStopRetry(AtomSpectraRestBoardSample atStop)
         {
             string key = RetryKey(client.Host, client.Port);
@@ -487,8 +497,9 @@ namespace BecquerelMonitor
                 int[] state = new int[2];
                 long[] first = { -1, 0 };   // board time and moment (ms) of the first answer after Stop
                 Stopwatch watch = Stopwatch.StartNew();
+                StopRetry entry = new StopRetry();
 
-                Timer timer = new Timer(delegate(object stateObj)
+                entry.Timer = new Timer(delegate(object stateObj)
                 {
                     int[] s = (int[])stateObj;
                     if (Interlocked.CompareExchange(ref s[1], 1, 0) != 0) return;
@@ -497,7 +508,7 @@ namespace BecquerelMonitor
                         if (watch.ElapsedMilliseconds >= RetryStopForMinutes * 60000L)
                         {
                             AtomSpectraTcpLog.Error("Session", AtomSpectraTcpLog.Format("deferred -sto given up after {0} min", RetryStopForMinutes));
-                            CancelStopRetryKey(key);
+                            RemoveStopRetry(key, entry);
                             return;
                         }
 
@@ -509,7 +520,7 @@ namespace BecquerelMonitor
                         if (!now.HasData || now.Time < stopTime || now.HistOk < stopHist)
                         {
                             AtomSpectraTcpLog.Warn("Session", AtomSpectraTcpLog.Format("deferred -sto cancelled: the board was reset or restarted since our Stop (time {0} -> {1} s)", stopTime, now.HasData ? now.Time : 0));
-                            CancelStopRetryKey(key);
+                            RemoveStopRetry(key, entry);
                             return;
                         }
 
@@ -524,21 +535,28 @@ namespace BecquerelMonitor
                         if (!counted)
                         {
                             AtomSpectraTcpLog.Info("Session", AtomSpectraTcpLog.Format("deferred -sto cancelled: the board stopped since our Stop (time {0} -> {1} s)", first[0], now.Time));
-                            CancelStopRetryKey(key);
+                            RemoveStopRetry(key, entry);
                             return;
                         }
 
-                        AtomSpectraRestResponse r = client.Command("-sto", ProbeTimeoutMs * 2);
-                        if (r.Accepted)
+                        Action<bool> seam = DeferredStopSeam;
+                        if (seam != null) seam(false);
+                        lock (entry.SendGate)
                         {
-                            AtomSpectraTcpLog.Info("Session", "deferred -sto delivered");
-                            CancelStopRetryKey(key);
-                        }
-                        else if (!r.NotSent && !r.Ok)
-                        {
-                            // this one got through without a clear answer - never send a second one
-                            AtomSpectraTcpLog.Warn("Session", "deferred -sto reached the board, result unknown (" + (r.Error ?? r.Status.ToString(CultureInfo.InvariantCulture)) + "); not repeated");
-                            CancelStopRetryKey(key);
+                            if (entry.Cancelled) return;
+                            if (seam != null) seam(true);
+                            AtomSpectraRestResponse r = client.Command("-sto", ProbeTimeoutMs * 2);
+                            if (r.Accepted)
+                            {
+                                AtomSpectraTcpLog.Info("Session", "deferred -sto delivered");
+                                RemoveStopRetry(key, entry);
+                            }
+                            else if (!r.NotSent && !r.Ok)
+                            {
+                                // this one got through without a clear answer - never send a second one
+                                AtomSpectraTcpLog.Warn("Session", "deferred -sto reached the board, result unknown (" + (r.Error ?? r.Status.ToString(CultureInfo.InvariantCulture)) + "); not repeated");
+                                RemoveStopRetry(key, entry);
+                            }
                         }
                     }
                     finally
@@ -547,7 +565,7 @@ namespace BecquerelMonitor
                     }
                 }, state, RetryStopEveryMs, RetryStopEveryMs);
 
-                stopRetries[key] = timer;
+                stopRetries[key] = entry;
             }
         }
 
@@ -558,15 +576,30 @@ namespace BecquerelMonitor
 
         private static void CancelStopRetryKey(string key)
         {
+            StopRetry entry;
             lock (retryLock)
             {
-                Timer t;
-                if (stopRetries.TryGetValue(key, out t))
+                if (!stopRetries.TryGetValue(key, out entry)) return;
+                stopRetries.Remove(key);
+            }
+            entry.Cancelled = true;
+            // wait for a -sto already being sent, so it cannot reach the board after the new Start's commands; never without a limit
+            if (Monitor.TryEnter(entry.SendGate, StopRetryWaitMs)) Monitor.Exit(entry.SendGate);
+            else AtomSpectraTcpLog.Warn("Session", AtomSpectraTcpLog.Format("a deferred -sto is still being sent after {0} ms; the Start goes on, check that the board counts", StopRetryWaitMs));
+            entry.Timer.Dispose();
+        }
+
+        private static void RemoveStopRetry(string key, StopRetry entry)
+        {
+            lock (retryLock)
+            {
+                StopRetry current;
+                if (stopRetries.TryGetValue(key, out current) && current == entry)
                 {
-                    t.Dispose();
                     stopRetries.Remove(key);
                 }
             }
+            entry.Timer.Dispose();
         }
 
         public bool ClearNow(int commandTimeoutMs)

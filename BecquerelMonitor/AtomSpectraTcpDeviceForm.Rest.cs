@@ -145,7 +145,7 @@ namespace BecquerelMonitor
             numericLimit.Value = Math.Max(0, Math.Min((int)numericLimit.Maximum, config.RestLimitSeconds));
             checkObserve.Checked = config.RestObserveOnly;
             checkNoProxy.Checked = config.RestNoProxy;
-            comboAuth.SelectedIndex = (int)config.RestAuthKind;
+            comboAuth.SelectedIndex = Math.Max(0, Math.Min(comboAuth.Items.Count - 1, (int)config.RestAuthKind));   // defensive: XmlSerializer already refuses a foreign value
             textAuthUser.Text = config.RestAuthUser ?? "";
             textAuthSecret.Text = config.RestAuthSecret ?? "";
             labelRestResult.Text = "";

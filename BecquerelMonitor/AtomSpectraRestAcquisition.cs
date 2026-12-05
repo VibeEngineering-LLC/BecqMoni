@@ -164,7 +164,15 @@ namespace BecquerelMonitor
                     return null;
                 }
 
-                int declared = o.ContainsKey("channels") ? (int)AtomSpectraJson.GetNumber(o, "channels", -1) : -1;
+                // R3 (review): a "channels" that is present but no whole number is a broken snapshot; only a missing field is the old answer
+                int declared = -1;
+                if (o.ContainsKey("channels") && !WholeField(o, "channels", double.NaN, out declared))
+                {
+                    error = "\"channels\" is not a number of channels";
+                    userError = AnswerText("channels");
+                    return null;
+                }
+
                 string lengthUser = null;
                 string lengthError = LengthError(bins.Count, declared, requested, out lengthUser);
                 if (lengthError != null)

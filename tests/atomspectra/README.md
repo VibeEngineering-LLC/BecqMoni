@@ -13,7 +13,9 @@ network access are needed.
 | `run_mutations_subset.py` | Runs the REST suite with only the named source mutations. |
 | `run_real_mutations_subset.py`, `run_bm22_mutations.py`, `run_pr2_mutations.py` | Run only some real-build mutations (by id, or the `bm22-*` / `pr2-*` ones against all real-build scenarios). |
 | `hidden_desktop.py` | Starts a harness on a desktop of its own (`CreateDesktop`): the forms and message boxes a harness opens never appear on the desktop of the person at the machine. `rest_suite.py` runs every REST harness through it. |
-| `run_window_checks.py`, `run_window_mutants.py` | The window checks of an external stand (the real `MainForm` on a hidden desktop): only with `PR2_GUI_DIR`; without it they print SKIPPED, which is not a pass. |
+| `run_window_checks.py`, `run_window_mutants.py` | The window checks of an external stand (the real `MainForm` on a hidden desktop): only with `PR2_GUI_DIR`; without it they print SKIPPED, which is not a pass, and `run_window_mutants.py` exits with 1. |
+| `test_stand.py` | Quick tests of the stand itself (no build): the verdicts of the drivers, the port of the REST mock, the sums of the recorded fixtures. |
+| `review_fixes.py` | Scenarios and mutations of the review fixes of 2026-12-05 and the reading of the mock's port. |
 | `harness/*.cs` | Test harnesses compiled against `BecquerelMonitor.exe` (`RestHarness*.cs` for REST, `SessionHarness.cs` and `CalHarness.cs` for TCP). |
 | `mocks/*.py` | Mock boards: `mock_rest.py` (REST), `mock_cmd.py` (TCP command bridge), `mock_board.py` and `mock_cal.py` (TCP framing and calibration). |
 | `fixtures/` | Recorded board responses read by the mocks and the harness: `responses/` (cases for `mock_rest.py --cases`) and `spectrum_sample.json`. |
@@ -52,7 +54,7 @@ network access are needed.
    (`BecquerelMonitor/`, the mutations patch copies of its `.cs` files).
 
 2. Run the REST suite. By default it runs all scenarios on the real build and on a build from the
-   sources, then ALL source mutations (141, many hours) and the 37 real-build mutations. Set
+   sources, then ALL source mutations (145, many hours) and the 41 real-build mutations. Set
    `REST_NO_SOURCE_MUTATIONS=1` to run the scenarios and the real-build mutations only:
 
    ```
@@ -78,9 +80,17 @@ network access are needed.
    The work directory is `%TEMP%\atomspectra_tests_tcp` (or `REST_WORK`); its REST part uses
    `%TEMP%\atomspectra_rest_work`.
 
+## When to run it
+
+The common acceptance reader `tools/check_all.py` does not call this suite: the full run needs
+MSBuild and takes hours. Run it separately, by hand, for every change in the AtomSpectra sources
+(`BecquerelMonitor/AtomSpectra*`) or in this directory. `python test_stand.py` is a quick check
+(seconds, Python only) of the stand's own verdicts: the drivers, the REST mock and the recorded
+fixtures.
+
 ## What is in the suites
 
-* REST suite: 271 scenarios in `SCENARIOS` (the 21 of `LOCALE_SCENARIOS` once more under en-US and under ru-RU), each run on the real build and on a build from the
+* REST suite: 277 scenarios in `SCENARIOS` (the 21 of `LOCALE_SCENARIOS` once more under en-US and under ru-RU), each run on the real build and on a build from the
   sources. A scenario that is only possible on the real build (controller and forms, found by
   reflection) prints `n/a` on the source build and must execute a minimum number of checks
   (`REAL_ONLY_MIN_CHECKS`). The real build speaks the language of the machine (English or
@@ -91,9 +101,9 @@ network access are needed.
 * Mutations show that the tests can fail. Each mutation patches a copy of the client source (the
   `(file, old text, new text)` triples in `rest_suite.py` and `run_review_tests.py`) and expects
   its target scenario to turn red:
-  * `MUTATIONS` in `rest_suite.py` (with `bm21_mutations.py`): 141 source mutations (a full run takes many hours; select some
+  * `MUTATIONS` in `rest_suite.py` (with `bm21_mutations.py`, `review_fixes.py`): 145 source mutations (a full run takes many hours; select some
     with `python run_mutations_subset.py <exeDir> <srcDir> <workDir> id1,id2`).
-  * `REAL_MUTATIONS` in `rest_suite.py` (with `bm21_mutations.py`, `pr2_mutations.py`, `pr2_mutations_tcp.py`): 37 mutations of the real build, run by default.
+  * `REAL_MUTATIONS` in `rest_suite.py` (with `bm21_mutations.py`, `pr2_mutations.py`, `pr2_mutations_tcp.py`, `review_fixes.py`): 41 mutations of the real build, run by default.
   * `run_review_tests.py`: 19 TCP mutations.
   * The `old text` of a mutation must match the source exactly. If a source file changes, a
     mutation whose text no longer matches fails to build and has to be updated.

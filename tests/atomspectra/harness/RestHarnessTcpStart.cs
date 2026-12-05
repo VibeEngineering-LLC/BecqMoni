@@ -44,7 +44,7 @@ namespace RestHarness
             }));
             var outcome = s.Begin(true, 2000);
             Thread.Sleep(500);
-            var cmds = Requests().Select(r => Str(r, "cmd")).Where(c => c != null).ToList();
+            var cmds = Requests().Select(r => Str(r, "cmd")).Where(c => !string.IsNullOrEmpty(c)).ToList();   // Str gives "" for an entry without a command
             Console.WriteLine("outcome " + outcome + ", commands: " + string.Join(" ", cmds));
             if (headless) { RunTcpStartHeadless(s, mode, outcome, cmds); s.Dispose(); return true; }
             Check(outcome == AtomSpectraTcpBeginOutcome.Started, "Start is done");
@@ -55,7 +55,7 @@ namespace RestHarness
                 Check(s.JoinedRunning, "Continue on a counting board: the session says it joined");
                 var stop = s.Stop(1000);
                 Thread.Sleep(300);
-                var after = Requests().Select(r => Str(r, "cmd")).Where(c => c != null).ToList();
+                var after = Requests().Select(r => Str(r, "cmd")).Where(c => !string.IsNullOrEmpty(c)).ToList();
                 Console.WriteLine("stop " + stop + ", commands: " + string.Join(" ", after));
                 Check(stop == AtomSpectraTcpStopOutcome.Detached && !after.Contains("-sto"), "Stop of a joined acquisition: detached, no -sto (the board keeps its run)");
             }

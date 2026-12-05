@@ -32,7 +32,7 @@ namespace RestHarness
                 case "ui-page-generations": UiSta(false, UiPageGenerations); return true;
                 case "ui-read-edited": UiSta(true, UiReadEdited); return true;
                 case "ui-save-refusal": UiSta(true, UiSaveRefusal); return true;
-                default: return false;
+                default: return RunReview(scenario);   // review findings of 2026-12-05 (RestHarnessReview.cs)
             }
         }
 
