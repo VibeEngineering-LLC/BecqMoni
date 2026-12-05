@@ -202,7 +202,7 @@ def main():
     def get_scenarios(run_dir):
         return [
             ("p1", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "20", "--connections", "2", "--drop-cycle", "6"], lambda port, log: [f"p1", str(port), log]),
-            ("p1clear", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "10", "--connections", "3", "--drop-cycle", "6", "--down-ms", "2000"], lambda port, log: [f"p1clear", str(port), log]),
+            ("p1clear", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "10", "--connections", "3", "--drop-cycle", "6", "--down-ms", "2000", "--honor-rst"], lambda port, log: [f"p1clear", str(port), log]),
             ("p2fast", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "20", "--connections", "2", "--drop-cycle", "6"], lambda port, log: [f"p2fast", str(port), log]),
             ("p2deferred", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "10", "--connections", "2", "--drop-cycle", "6", "--down-ms", "3500"], lambda port, log: [f"p2deferred", str(port), log]),
             ("busy", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "8", "--connections", "1"], lambda port, log: [f"busy", str(port)]),
@@ -236,6 +236,14 @@ def main():
             ("fix-clear-counted", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "16", "--connections", "2"], lambda port, log: ["fix-clear-counted", str(port), log]),
             ("fix-clear-counted-headless", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "8", "--connections", "1"], lambda port, log: ["fix-clear-counted-headless", str(port), log]),
             ("fix-clear-own", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "20", "--connections", "3", "--stopped-at", "500"], lambda port, log: ["fix-clear-own", str(port), log]),
+            ("fix-clear-lost", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "16", "--connections", "2", "--honor-rst", "--lose", "rst"], lambda port, log: ["fix-clear-lost", str(port), log]),
+            ("cal-cut", "CalHarness.exe", "mock_cal.py", ["--mode", "cut"], lambda port, log: ["127.0.0.1", str(port), "Connect"]),
+            ("cal-cutcrc", "CalHarness.exe", "mock_cal.py", ["--mode", "cutcrc"], lambda port, log: ["127.0.0.1", str(port), "Connect"]),
+            ("cal-badcrccut", "CalHarness.exe", "mock_cal.py", ["--mode", "badcrccut"], lambda port, log: ["127.0.0.1", str(port), "BadCrc"]),
+            ("fix-clear-lost-all", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "30", "--connections", "3", "--honor-rst", "--lose", "rst", "--lose-conns", "9"], lambda port, log: ["fix-clear-lost-all", str(port), log]),
+            ("fix-clear-mute-done", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "24", "--connections", "2", "--honor-rst", "--mute", "rst"], lambda port, log: ["fix-clear-mute-done", str(port), log]),
+            ("fix-dispose-stuck", "SessionHarness.exe", None, None, lambda port, log: ["fix-dispose-stuck", str(port), "-"]),
+            ("fix-orphan-sto", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "12", "--connections", "3", "--drop-cycle", "8", "--down-ms", "9000"], lambda port, log: ["fix-orphan-sto", str(port), log]),
         ]
 
     def run_scenarios(build_dir, scenario_list):
@@ -260,7 +268,7 @@ def main():
                     if mock_proc:
                         mock_proc.kill()
                     mock_log_file.close()
-                    results[name] = False
+                    results[name] = None   # None = the scenario did not run: not a pass, and not a caught mutation either
                     continue
             else:
                 # For failfast, we just use the port, no mock
@@ -277,9 +285,10 @@ def main():
                 if p.stderr:
                     for line in p.stderr.splitlines():
                         print("    [ERR] " + line)
-                results[name] = (p.returncode == 0)
-            except subprocess.TimeoutExpired:
-                results[name] = False
+                ran = "RESULT: " in (p.stdout or "")   # a harness that died without its verdict says nothing about the code
+                results[name] = (p.returncode == 0) if ran else None
+            except (subprocess.TimeoutExpired, OSError):
+                results[name] = None
             finally:
                 if mock_proc:
                     try:
@@ -334,6 +343,15 @@ def main():
         ("no-window", "no pairing time window (a leftover status of the previous cycle pairs with the next histogram)", ("AtomSpectraTcpAcquisition.cs", "public const int PairWindowMs = 400;", "public const int PairWindowMs = int.MaxValue;"), ["pairing-hs", "pairing-sh"]),
         ("nan-accepted", "NaN/Infinity accepted", ("AtomSpectraTcpCalibrationReader.cs", "if (double.IsNaN(value) || double.IsInfinity(value))", "if (false)"), ["cal-nan", "cal-inf"]),
         ("gap-compacts", "a gap compacts the list", ("AtomSpectraTcpCalibrationReader.cs", "if (emptySeen)", "if (false)"), ["cal-gap"]),
+        ("clear-no-resend", "T1: an unanswered -rst on a live link is not sent again on a new connection", ("AtomSpectraTcpSession.cs", "acquisition.DropAndReconnect();", ""), ["fix-clear-lost"]),
+        ("clear-no-hold", "T1: nothing holds the old spectrum back while the reset is not confirmed", ("AtomSpectraTcpSession.cs", "bool held = HoldUntilBoardReset();", "bool held = false;"), ["fix-clear-lost-all"]),
+        ("clear-not-carried", "T1: an unconfirmed Clear is forgotten when the acquisition is left", ("AtomSpectraTcpSession.cs", "resetOnNextStart = true;   // the Clear the board never showed", ""), ["fix-clear-lost-all"]),
+        ("clear-resent-after-drop", "T1: a reset shown by the counters but not answered is sent again", ("AtomSpectraTcpSession.cs", "if (held && !IsAwaitingBoardReset())", "if (false)"), ["fix-clear-mute-done"]),
+        ("orphan-sto-dropped", "T2: a Start throws the deferred -sto of an earlier Stop away", ("AtomSpectraTcpSession.cs", "if (!DeliverDeferredStop())", "if (false)"), ["fix-orphan-sto"]),
+        ("cal-cut-verdict", "T3: a link broken in the middle of the -cal answer is a wrong answer", ("AtomSpectraTcpCalibrationReader.cs", "if (last != null && IsWholeAnswer(text.ToString()))", "if (last != null)"), ["cal-cut", "cal-cutcrc"]),
+        ("cal-cut-always-link", "T3: a whole wrong answer followed by a broken link is reported as a broken link", ("AtomSpectraTcpCalibrationReader.cs", "if (last != null && IsWholeAnswer(text.ToString()))", "if (false)"), ["cal-badcrccut"]),
+        ("dispose-forgets-thread", "T4: Dispose drops the reference to a reader that did not end", ("AtomSpectraTcpAcquisition.cs", "else thread = null;", "thread = null;"), ["fix-dispose-stuck"]),
+        ("dispose-late-connect", "T4: a connect that returns after Dispose still sends the queued commands", ("AtomSpectraTcpAcquisition.cs", "if (!alive) { created.Dispose(); break; }", ""), ["fix-dispose-stuck"]),
         # PR37 fix, TCP
         ("reset-copied", "a drop of the board's counters goes to the document (no reset guard)", ("AtomSpectraTcpSession.cs", "if (e.ElapsedTime < guardTime || total < guardTotal || channel >= 0)", "if (false)"), ["fix-reset"]),
         ("own-rst-unknown", "our own -rst is not noted: Clear is taken for a reset from outside", ("AtomSpectraTcpAcquisition.cs", "Interlocked.Exchange(ref resetWrittenAtMs, ClockMs);", ""), ["fix-ownreset"]),
@@ -371,18 +389,20 @@ def main():
         res_mut = run_scenarios(mut_dir, filtered_scenarios)
         
         # Mutation is RED if at least one listed scenario FAILS
-        is_red = any(not res_mut.get(name, False) for name in target_scenarios)
-        
+        is_red = any(res_mut.get(name) is False for name in target_scenarios)
+
         if is_red:
             red_count += 1
             status = "RED"
+        elif any(res_mut.get(name) is None for name in target_scenarios):
+            status = "NOT RUN"
         else:
             status = "GREEN"
             
         print(f"MUTATION {mid} ({desc}): {status}")
         for name in target_scenarios:
-            res = res_mut.get(name, False)
-            print(f"    {name}: {'PASS' if res else 'FAIL'}")
+            res = res_mut.get(name)
+            print(f"    {name}: {'NOT RUN' if res is None else 'PASS' if res else 'FAIL'}")
 
     # 4. Summary
     print(f"mock tests (base, real build): {pass_count_real}/{total_real}")

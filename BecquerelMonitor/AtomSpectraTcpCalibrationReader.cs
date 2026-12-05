@@ -180,6 +180,13 @@ namespace BecquerelMonitor
                 answer);
         }
 
+        // 11 lines with the CRC line complete (or ended by CRLF)
+        static bool IsWholeAnswer(string text)
+        {
+            string[] parts = text.Split(new[] { "\r\n" }, StringSplitOptions.None);
+            return parts.Length >= 12 || (parts.Length == 11 && parts[10].Trim().Length >= 8);
+        }
+
         public static AtomSpectraTcpCalibrationResult Read(Func<IAtomSpectraTcpTransport> transportFactory, int timeoutMs)
         {
             IAtomSpectraTcpTransport transport = transportFactory();
@@ -220,7 +227,8 @@ namespace BecquerelMonitor
                     }
                     catch (IOException ex)
                     {
-                        if (last != null)
+                        // a verdict only on a whole answer: a link that broke in the middle of it is a broken link, not a wrong answer
+                        if (last != null && IsWholeAnswer(text.ToString()))
                         {
                             return last;
                         }

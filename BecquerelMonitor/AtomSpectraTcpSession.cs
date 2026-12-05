@@ -338,12 +338,18 @@ namespace BecquerelMonitor
 
         public AtomSpectraTcpBeginOutcome Begin(bool newDocument, int commandTimeoutMs)
         {
+            CarryUnconfirmedClear();
             DisarmGuard();
             Refusal = AtomSpectraTcpRefusal.None;
             StopUnanswered = false;
             if (host.Length == 0)
             {
                 return AtomSpectraTcpBeginOutcome.NoHost;
+            }
+
+            if (!DeliverDeferredStop())
+            {
+                return AtomSpectraTcpBeginOutcome.ConnectFailed;
             }
 
             if (TakeOrphans())
@@ -656,10 +662,11 @@ namespace BecquerelMonitor
             return AtomSpectraTcpStopOutcome.Deferred;
         }
 
+        bool awaitingBoardReset;   // under guardLock: a Clear is not confirmed yet, the snapshots of the board as it was are held back
+
+        // The ONLY place that asks for a spectrum reset besides a new document's Start (the user's explicit "Clear").
         public void Clear(int commandTimeoutMs)
         {
-            // The ONLY place that asks for a spectrum reset besides a new document's Start
-            // (the user's explicit "Clear").
             if (acquisition == null)
             {
                 resetOnNextStart = true;
@@ -667,18 +674,84 @@ namespace BecquerelMonitor
                 return;
             }
 
-            if (acquisition.IsConnected)
+            bool wasLive = acquisition.IsConnected;
+
+            // Until the board confirms the reset, no snapshot may bring the old spectrum back into the cleared document (also those of the wait for -ok).
+            bool held = HoldUntilBoardReset();
+
+            if (wasLive)
             {
-                Command("-rst", commandTimeoutMs);
+                if (Command("-rst", commandTimeoutMs))
+                {
+                    ReleaseHold();
+                    return;
+                }
+                if (held && !IsAwaitingBoardReset())
+                {
+                    AtomSpectraTcpLog.Info("Session", "no -ok to -rst from " + HostKey(host, port) + ", but its counters went down: the board is reset");
+                    return;
+                }
+            }
+
+            // Sent once on the next connection, before anything is read from it; resetOnNextStart stays false, so a later continuation Start does not reset again.
+            acquisition.QueueOnReconnect("-rst");
+            RememberClear();   // a -rst that never reaches the board becomes the reset of the next Start (Close, TakeOrphans)
+
+            if (wasLive)
+            {
+                AtomSpectraTcpLog.Warn("Session", "no answer to -rst from " + HostKey(host, port) + ": the link is dropped to send it again on a new connection; no snapshot goes to the document until the counters go down");
+                acquisition.DropAndReconnect();
             }
             else
             {
-                // Sent once on the next connection; resetOnNextStart stays false, so a later
-                // continuation Start does not reset again.
-                acquisition.QueueOnReconnect("-rst");
-                RememberClear();   // a -rst that never reaches the board becomes the reset of the next Start (Close, TakeOrphans)
                 AtomSpectraTcpLog.Warn("Session", "Clear without a link: -rst queued for the next connection");
             }
+        }
+
+        bool HoldUntilBoardReset()
+        {
+            lock (guardLock)
+            {
+                awaitingBoardReset = guardHasLast && guardTotal > 0;   // an empty board has nothing to bring back
+                return awaitingBoardReset;
+            }
+        }
+
+        bool IsAwaitingBoardReset() { lock (guardLock) return awaitingBoardReset; }
+        void ReleaseHold() { lock (guardLock) awaitingBoardReset = false; }
+
+        // Called under guardLock. true: the reset a Clear asked for has not shown in the board's counters, the snapshot does not go to the document.
+        bool HeldForClear(AtomSpectraTcpDataReadyArgs e, long total)
+        {
+            if (!awaitingBoardReset) return false;
+            if (e.ElapsedTime < guardTime || total < guardTotal || FirstDecrease(guardBins, e.Histogram) >= 0)
+            {
+                awaitingBoardReset = false;
+                guardHasLast = false;   // the new acquisition starts the reference anew
+                return false;
+            }
+            guardTime = boardTime = e.ElapsedTime;
+            guardTotal = boardTotal = total;
+            guardBins = e.Histogram;
+            return true;
+        }
+
+        // The acquisition is left (Stop, Detach, a new Start) before the board showed the reset: the Clear waits for the next Start,
+        // unless its -rst is still queued (Close and TakeOrphans see to that one).
+        void CarryUnconfirmedClear()
+        {
+            bool unconfirmed;
+            lock (guardLock)
+            {
+                unconfirmed = awaitingBoardReset;
+                awaitingBoardReset = false;
+            }
+
+            if (!unconfirmed || (acquisition != null && acquisition.PendingOneShot("-rst"))) return;
+
+            resetOnNextStart = true;   // the Clear the board never showed
+            RememberClear();
+            AtomSpectraTcpLog.Warn("Session", "the reset asked by Clear is not confirmed by " + HostKey(host, port) + ": it waits for the next Start");
         }
 
         public void Detach()
@@ -780,6 +853,7 @@ namespace BecquerelMonitor
             bool ownReset = false;
             lock (guardLock)
             {
+                if (HeldForClear(e, total)) return false;   // also with the guard disarmed (a Stop in progress)
                 if (!guardArmed) return true;
                 if (guardTripped) return false;
                 if (guardHasLast)
@@ -833,6 +907,7 @@ namespace BecquerelMonitor
             }
 
             DisarmGuard();
+            CarryUnconfirmedClear();
             if (acquisition.PendingOneShot("-rst"))
             {
                 // The user's Clear did not reach the device.
@@ -886,6 +961,7 @@ namespace BecquerelMonitor
         void Orphan()
         {
             DisarmGuard();
+            CarryUnconfirmedClear();
             acquisition.DataReady -= OnData;
             acquisition.ConnectionLost -= OnLost;
             acquisition.NoDataLimitMs = 0;
@@ -898,6 +974,36 @@ namespace BecquerelMonitor
 
             Unregister();
             acquisition = null;
+        }
+
+        // A Stop that was deferred until the board answers keeps its promise at the next Start: its -sto goes first.
+        // false: the board still does not answer - the orphan stays and goes on trying, this Start does not begin.
+        bool DeliverDeferredStop()
+        {
+            var key = HostKey(host, port);
+            var pending = new List<AtomSpectraTcpAcquisition>();
+            lock (registryLock)
+            {
+                foreach (var kv in orphans)
+                {
+                    if (kv.Key == key && kv.Value.CommandOnReconnect == "-sto" && !kv.Value.WaitExit(0))
+                        pending.Add(kv.Value);
+                }
+            }
+
+            foreach (var a in pending)
+            {
+                a.ReconnectNow();
+                if (!a.WaitExit(StopReconnectWaitMs))
+                {
+                    lastError = a.LastError ?? "the -sto deferred by an earlier Stop is not delivered yet";
+                    AtomSpectraTcpLog.Warn("Session", "Start refused: the -sto deferred by an earlier Stop has not reached " + HostKey(host, port) + " yet; it stays deferred");
+                    return false;
+                }
+                AtomSpectraTcpLog.Info("Session", "the -sto deferred by an earlier Stop is delivered to " + HostKey(host, port) + " before this Start");
+            }
+
+            return true;
         }
 
         // Removes and disposes the orphans of THIS board; true if one of them still held an unsent Clear (-rst).

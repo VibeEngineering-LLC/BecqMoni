@@ -62,7 +62,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int, default=18234)
-    parser.add_argument('--mode', choices=['ok', 'badcrc', 'empty', 'split'], default='ok')
+    # cut / cutcrc / badcrccut: the link is closed after a half answer / an answer cut inside its CRC line / a whole answer with a wrong CRC
+    parser.add_argument('--mode', choices=['ok', 'badcrc', 'empty', 'split', 'cut', 'cutcrc', 'badcrccut'], default='ok')
     parser.add_argument('--coeffs', default='0.5,3.0,0,0,0')
     parser.add_argument('--log', default=None)
     args = parser.parse_args()
@@ -135,6 +136,11 @@ def main():
                             conn.sendall(mock_board.encode(0x03, part1.encode('ascii'), False))
                             time.sleep(0.05)
                             conn.sendall(mock_board.encode(0x03, part2.encode('ascii'), False))
+                        elif args.mode in ('cut', 'cutcrc', 'badcrccut'):
+                            ans = cal_answer(coeffs, args.mode == 'badcrccut')
+                            keep = {'cut': len(ans) // 2, 'cutcrc': len(ans) - 5, 'badcrccut': len(ans)}[args.mode]
+                            conn.sendall(mock_board.encode(0x03, ans[:keep].encode('ascii'), False))
+                            budget = 0.0   # close the link now
         except socket.timeout:
             break
         except ConnectionResetError:

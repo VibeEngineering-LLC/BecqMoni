@@ -417,6 +417,14 @@ namespace BecquerelMonitor
             wakeEvent.Set();
         }
 
+        // A connected link that does not answer: drop it now and reconnect at once; the commands queued by QueueOnReconnect go out
+        // on the new connection, the reader goes on (unlike ReconnectAndSend).
+        public void DropAndReconnect()
+        {
+            forceReconnect = true;
+            wakeEvent.Set();
+        }
+
         public bool WaitForAnswer(string answer, int timeoutMs)
         {
             string line = GetCommandOutput(timeoutMs);
@@ -448,11 +456,9 @@ namespace BecquerelMonitor
             wakeEvent.Set();
             if (thread != null)
             {
-                if (!thread.Join(5000))
-                {
-                    Trace.WriteLine("AtomSpectraTcp thread did not stop within 5000 ms");
-                }
-                thread = null;
+                // a reader that did not end keeps its reference: WaitExit goes on telling the truth, and it disposes the transport itself
+                if (!thread.Join(5000)) Trace.WriteLine("AtomSpectraTcp thread did not stop within 5000 ms");
+                else thread = null;
             }
             if (transport != null)
             {
@@ -506,6 +512,8 @@ namespace BecquerelMonitor
                     {
                         created = factory();
                         created.Open();
+                        // Dispose gave up waiting while this connect hung: nothing goes to the board after it
+                        if (!alive) { created.Dispose(); break; }
                         transport = created;
                         codec = new AtomSpectraShproto();
                         lastKeepAliveMs = created.NowMs;

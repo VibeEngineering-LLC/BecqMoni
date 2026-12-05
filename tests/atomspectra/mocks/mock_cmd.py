@@ -37,6 +37,10 @@ def main():
     parser.add_argument("--reset-at", type=int, default=-1)
     parser.add_argument("--honor-rst", action="store_true")
     parser.add_argument("--mute", type=str, default=None)
+    # --lose CMD: the command -CMD never reaches the analyzer on the first connection (not executed, not answered);
+    # --lose-conns N: on the first N connections
+    parser.add_argument("--lose", type=str, default=None)
+    parser.add_argument("--lose-conns", type=int, default=1)
     parser.add_argument("--silent-after", type=int, default=-1)
     parser.add_argument("--first-delay", type=float, default=0.0)
     args = parser.parse_args()
@@ -55,10 +59,15 @@ def main():
 
     # Helper to log
     def log_entry(entry):
-        if args.log:
-            with open(args.log, "a") as f:
-                f.write(json.dumps(entry) + "\n")
-                f.flush()
+        # the harness reads the log while it is written (Windows: a sharing violation, which killed the reader thread of a connection)
+        for attempt in range(50):
+            try:
+                if args.log:
+                    with open(args.log, "a") as f:
+                        f.write(json.dumps(entry) + "\n")
+                return
+            except PermissionError:
+                time.sleep(0.02)
 
     def status_time(cycle):
         return cycle if args.stopped_at < 0 else args.stopped_at
@@ -128,6 +137,8 @@ def main():
                         if cmd == 0x03:
                             text = payload.decode('ascii', 'replace')
                             log_entry({"conn": k, "cmd": text, "t": time.time()})
+                            if args.lose and k < args.lose_conns and text.strip() == "-" + args.lose:
+                                continue
                             if args.honor_rst and text.strip() == "-rst":
                                 state["reset_from"] = g
                             if args.mute and k == 0 and text.strip() == "-" + args.mute:

@@ -646,6 +646,11 @@ namespace SessionHarness
                 case "fix-clear-counted": body = (p, l) => FixClearCounted(p, l, true); break;
                 case "fix-clear-counted-headless": body = (p, l) => FixClearCounted(p, l, false); break;
                 case "fix-clear-own": body = FixClearOwn; break;
+                case "fix-clear-lost": body = FixClearLost; break;
+                case "fix-orphan-sto": body = FixOrphanStop; break;
+                case "fix-clear-lost-all": body = FixClearLostAll; break;
+                case "fix-clear-mute-done": body = FixClearMuteDone; break;
+                case "fix-dispose-stuck": body = FixDisposeStuck; break;
                 default: return false;
             }
             if (args.Length < 3)
@@ -744,6 +749,276 @@ namespace SessionHarness
             return FixVerdict();
         }
 
+        // T1 (review): -rst of an explicit Clear is lost on a live link - it goes again on a new connection, the old spectrum does not stay
+        static int FixClearLost(int port, string log)
+        {
+            var g = new object();
+            var given = new List<int>();
+            int resets = 0;
+            var s = new AtomSpectraTcpSession("127.0.0.1", port, 1000, 1000, null);
+            s.DataReady += (o, e) => { lock (g) { given.Add(e.ElapsedTime); } };
+            s.BoardReset += (o, e) => { Interlocked.Increment(ref resets); };
+            s.Ask = q => AtomSpectraRestStartChoice.Cancel;
+
+            var outcome = s.Begin(false, 1000);
+            FixCheck(outcome == AtomSpectraTcpBeginOutcome.Started, "session starts");
+
+            WaitUntil(() => { lock (g) { return given.Count >= 3; } }, 8000);
+            int before;
+            int timeAtClear;
+            lock (g)
+            {
+                before = given.Count;
+                timeAtClear = given[before - 1];
+            }
+
+            s.Clear(1000);
+
+            WaitUntil(() => { lock (g) { for (int i = before; i < given.Count; i++) { if (given[i] < timeAtClear) return true; } return false; } }, 8000);
+
+            var cmds = ReadCommands(log);
+            s.Detach();
+            s.Dispose();
+            List<int> times;
+            lock (g) { times = new List<int>(given); }
+
+            Console.WriteLine(string.Join(",", times) + " resets=" + resets + " cmds=" + Joined(cmds));
+
+            FixCheck(cmds.Any(kv => kv.Key == 1 && kv.Value == "-rst"), "the unanswered -rst goes again on a new connection");
+            FixCheck(times.Skip(before).Any(t => t < timeAtClear), "the reset spectrum reaches the document");
+            FixCheck(resets == 0, "our own repeated reset is not a reset from outside");
+
+            return FixVerdict();
+        }
+
+        // T1 (review): -rst is lost on every connection - the old spectrum never returns to the cleared document, the Clear waits for the next Start
+        static int FixClearLostAll(int port, string log)
+        {
+            var gate = new object();
+            var given = new List<int>();
+            int resets = 0;
+            int asked = 0;
+            var s = new AtomSpectraTcpSession("127.0.0.1", port, 1000, 1000, null);
+            s.DataReady += (o, e) => { lock (gate) { given.Add(e.ElapsedTime); } };
+            s.BoardReset += (o, e) => { lock (gate) { resets++; } };
+            s.Ask = q => { asked++; return AtomSpectraRestStartChoice.Cancel; };
+
+            var outcome = s.Begin(false, 1000);
+            FixCheck(outcome == AtomSpectraTcpBeginOutcome.Started, "session starts");
+
+            WaitUntil(() => { lock (gate) { return given.Count >= 3; } }, 8000);
+
+            s.Clear(1000);
+            int atClear;
+            lock (gate) { atClear = given.Count; }
+
+            WaitUntil(() => ReadCommands(log).Any(kv => kv.Key == 1 && kv.Value == "-rst"), 8000);
+            Thread.Sleep(2500);
+
+            int later;
+            lock (gate) { later = given.Count; }
+
+            var stop = s.Stop(1000);
+            bool waits = s.ResetOnNextStart;
+
+            asked = 0;
+            var second = s.Begin(false, 1000);
+            Thread.Sleep(300);
+            var cmds = ReadCommands(log);
+            bool still = s.ResetOnNextStart;
+
+            s.Detach();
+            s.Dispose();
+
+            List<int> times;
+            lock (gate) { times = new List<int>(given); }
+            Console.WriteLine(string.Join(",", times) + " atClear=" + atClear + " later=" + later + " resets=" + resets + " stop=" + stop + " second=" + second + " asked=" + asked + " " + Joined(cmds));
+
+            FixCheck(cmds.Any(kv => kv.Key == 0 && kv.Value == "-rst") && cmds.Any(kv => kv.Key == 1 && kv.Value == "-rst"), "the -rst is sent again on a new connection");
+            FixCheck(later == atClear, "no snapshot of the board that was not reset reaches the cleared document");
+            FixCheck(resets == 0, "no reset from outside is reported");
+            FixCheck(stop == AtomSpectraTcpStopOutcome.Stopped && waits, "after Stop the unconfirmed Clear waits for the next Start");
+            FixCheck(second == AtomSpectraTcpBeginOutcome.Cancelled && asked == 1 && still && !cmds.Any(kv => kv.Key == 2), "the next Start asks about the board that counted on, nothing is sent blind");
+
+            return FixVerdict();
+        }
+
+        // T1, the control: the board resets but its -ok is lost - the lower counters confirm the reset, no second -rst, no dropped link, nothing held back
+        static int FixClearMuteDone(int port, string log)
+        {
+            var gate = new object();
+            var given = new List<int>();
+            int resets = 0;
+            var s = new AtomSpectraTcpSession("127.0.0.1", port, 1000, 1000, null);
+            s.DataReady += (o, e) => { lock (gate) { given.Add(e.ElapsedTime); } };
+            s.BoardReset += (o, e) => { lock (gate) { resets++; } };
+            s.Ask = q => AtomSpectraRestStartChoice.Cancel;
+
+            var outcome = s.Begin(false, 1000);
+            FixCheck(outcome == AtomSpectraTcpBeginOutcome.Started, "session starts");
+
+            WaitUntil(() => { lock (gate) { return given.Count >= 3; } }, 8000);
+
+            int before;
+            int timeAtClear;
+            lock (gate) { before = given.Count; timeAtClear = given[before - 1]; }
+
+            s.Clear(1000);
+            WaitUntil(() =>
+            {
+                lock (gate)
+                {
+                    for (int i = before; i < given.Count; i++)
+                        if (given[i] < timeAtClear) return true;
+                    return false;
+                }
+            }, 8000);
+            Thread.Sleep(1500);
+
+            var stop = s.Stop(1000);
+            bool waits = s.ResetOnNextStart;
+            var cmds = ReadCommands(log);
+
+            s.Detach();
+            s.Dispose();
+
+            List<int> times;
+            lock (gate) { times = new List<int>(given); }
+            Console.WriteLine(string.Join(",", times) + " resets=" + resets + " stop=" + stop + " " + Joined(cmds));
+
+            FixCheck(times.Skip(before).Any(t => t < timeAtClear), "the reset spectrum reaches the document");
+            FixCheck(cmds.Count(kv => kv.Value == "-rst") == 1, "one -rst only: the counters showed the reset");
+            FixCheck(!cmds.Any(kv => kv.Key >= 1), "the link is not dropped");
+            FixCheck(resets == 0, "our own reset is not a reset from outside");
+            FixCheck(!waits, "nothing waits for the next Start");
+
+            return FixVerdict();
+        }
+
+        sealed class StuckTransport : IAtomSpectraTcpTransport
+        {
+            readonly bool stuckInOpen;
+            public readonly ManualResetEvent Entered = new ManualResetEvent(false);
+            public readonly ManualResetEvent Gate = new ManualResetEvent(false);
+            public int Writes;
+            public volatile bool Closed;
+            readonly Stopwatch clock = Stopwatch.StartNew();
+
+            public StuckTransport(bool stuckInOpen)
+            {
+                this.stuckInOpen = stuckInOpen;
+            }
+
+            public void Open()
+            {
+                if (stuckInOpen)
+                {
+                    Entered.Set();
+                    Gate.WaitOne(30000);
+                }
+            }
+
+            public int Read(byte[] buffer, int offset, int count, int timeoutMs)
+            {
+                if (!stuckInOpen)
+                {
+                    Entered.Set();
+                    Gate.WaitOne(30000);
+                }
+                Thread.Sleep(10);
+                return 0;
+            }
+
+            public void Write(byte[] buffer, int offset, int count)
+            {
+                Interlocked.Increment(ref Writes);
+            }
+
+            public void Close()
+            {
+                Closed = true;
+            }
+
+            public void Dispose()
+            {
+                Closed = true;
+            }
+
+            public bool IsOpen => !Closed;
+
+            public long NowMs => clock.ElapsedMilliseconds;
+        }
+
+        // T4 (review): a reader that does not end within the 5 s of Dispose is not reported as ended, and writes nothing to the board afterwards
+        static int FixDisposeStuck(int port, string log)
+        {
+            // Case A: stuck in Open
+            var t = new StuckTransport(true);
+            var a = new AtomSpectraTcpAcquisition(() => t, 1000, 0, "stuck-open");
+            a.QueueOnReconnect("-sto");
+            a.Start();
+            FixCheck(t.Entered.WaitOne(3000), "the reader is in Open");
+
+            a.Dispose();
+            FixCheck(!a.WaitExit(0), "Open: after a Dispose that could not stop it, the reader is not reported as ended");
+
+            t.Gate.Set();
+            FixCheck(a.WaitExit(3000), "Open: the reader ends when Open returns");
+
+            Console.WriteLine("writes after Dispose: " + t.Writes);
+            FixCheck(t.Writes == 0, "Open: nothing is written to the board after Dispose");
+            FixCheck(t.Closed, "Open: the connection is closed");
+
+            // Case B: stuck in Read
+            var t2 = new StuckTransport(false);
+            var a2 = new AtomSpectraTcpAcquisition(() => t2, 1000, 0, "stuck-read");
+            a2.Start();
+            FixCheck(t2.Entered.WaitOne(3000), "the reader is in Read");
+
+            a2.Dispose();
+            FixCheck(!a2.WaitExit(0), "Read: after a Dispose that could not stop it, the reader is not reported as ended");
+            FixCheck(t2.Closed, "Read: Dispose closes the connection to unblock the reader");
+
+            t2.Gate.Set();
+            FixCheck(a2.WaitExit(3000), "Read: the reader ends once unblocked");
+
+            return FixVerdict();
+        }
+        // T2 (review): a Start while the -sto of an earlier Stop is still deferred does not throw that -sto away
+        static int FixOrphanStop(int port, string log)
+        {
+            var s = new AtomSpectraTcpSession("127.0.0.1", port, 60000, 1000, null);
+
+            var first = s.Begin(false, 1000);
+            FixCheck(first == AtomSpectraTcpBeginOutcome.Started, "session starts");
+
+            WaitUntil(() => s.IsLinkLost, 8000);
+            var away = System.Diagnostics.Stopwatch.StartNew();
+
+            var stop = s.Stop(1000);
+            FixCheck(stop == AtomSpectraTcpStopOutcome.Deferred, "Stop without a link is deferred (" + stop + ")");
+
+            s.Ask = q => AtomSpectraRestStartChoice.Cancel;
+            var down = s.Begin(false, 1000);
+            FixCheck(down == AtomSpectraTcpBeginOutcome.ConnectFailed, "a Start while the board is away fails (" + down + ")");
+            FixCheck(AtomSpectraTcpSession.OrphanCount("127.0.0.1", port) == 1, "the deferred -sto is still pending after that Start");
+
+            Thread.Sleep(Math.Max(0, (int)(10500 - away.ElapsedMilliseconds)));
+
+            var back = s.Begin(false, 1000);
+
+            Thread.Sleep(500);
+            var cmds = ReadCommands(log);
+            s.Detach();
+            s.Dispose();
+
+            Console.WriteLine(down + " " + back + " " + Joined(cmds));
+
+            var later = cmds.Where(kv => kv.Key >= 1).ToList();
+            FixCheck(later.Count > 0 && later[0].Key == 1 && later[0].Value == "-sto", "the deferred -sto is delivered first when the board is back");
+
+            return FixVerdict();
+        }
         // T2: no status at all in the probe
         static int FixSilent(int port, string log, bool withWindow)
         {
