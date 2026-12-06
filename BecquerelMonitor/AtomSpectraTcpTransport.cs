@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Net.Sockets;
+using System.Threading;
 
 namespace BecquerelMonitor
 {
@@ -84,6 +85,18 @@ namespace BecquerelMonitor
             get { return clock.ElapsedMilliseconds; }
         }
 
+        // The connect in progress and the order to give it up (Abandon, from another thread).
+        private TcpClient connecting;
+        private int abandoned;
+
+        // For good: a connect in progress ends at once instead of after its timeout, and Open connects no more.
+        public void Abandon()
+        {
+            Interlocked.Exchange(ref abandoned, 1);
+            TcpClient pending = Interlocked.Exchange(ref connecting, null);
+            if (pending != null) pending.Close();
+        }
+
         public void Open()
         {
             Close();
@@ -104,7 +117,15 @@ namespace BecquerelMonitor
             {
                 // BeginConnect + bounded wait because TcpClient.Connect has no timeout of its own.
                 IAsyncResult pending = created.BeginConnect(host, port, null, null);
-                if (!pending.AsyncWaitHandle.WaitOne(connectTimeoutMs))
+                Interlocked.Exchange(ref connecting, created);
+                // closing the socket (Abandon) ends this wait; the flag covers an Abandon that came before the line above.
+                bool done = Volatile.Read(ref abandoned) == 0 && pending.AsyncWaitHandle.WaitOne(connectTimeoutMs);
+                Interlocked.Exchange(ref connecting, null);
+                if (Volatile.Read(ref abandoned) != 0)
+                {
+                    throw new AtomSpectraTcpLinkException(Resources.AtomSpectraTcpErrClosed, "the connect was abandoned", null);
+                }
+                if (!done)
                 {
                     throw new AtomSpectraTcpLinkException(string.Format(CultureInfo.InvariantCulture, Resources.AtomSpectraTcpErrTimeout, connectTimeoutMs),
                         string.Format(CultureInfo.InvariantCulture, "connection to {0}:{1} timed out after {2} ms", host, port, connectTimeoutMs), null);

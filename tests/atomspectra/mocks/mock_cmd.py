@@ -43,6 +43,8 @@ def main():
     parser.add_argument("--lose-conns", type=int, default=1)
     parser.add_argument("--silent-after", type=int, default=-1)
     parser.add_argument("--first-delay", type=float, default=0.0)
+    # --late-read MS: on every connection but the first the board starts to read MS ms after the accept, while it already streams
+    parser.add_argument("--late-read", type=int, default=0)
     args = parser.parse_args()
 
     # Generate base histogram
@@ -68,7 +70,9 @@ def main():
                 return
             except PermissionError:
                 time.sleep(0.02)
-
+        # a record that cannot be written would make the harness judge a run it has not seen: stop loudly (the runner reads this line)
+        print(f"MOCK LOG LOST: {args.log} stayed locked, record {json.dumps(entry)}", flush=True)
+        os._exit(3)
     def status_time(cycle):
         return cycle if args.stopped_at < 0 else args.stopped_at
 
@@ -126,6 +130,7 @@ def main():
         def reader_thread_final():
             # Feed every received byte to the decoder; answer every text command with "-ok".
             try:
+                if k > 0: time.sleep(args.late_read / 1000.0)
                 while True:
                     data = conn.recv(4096)
                     if not data:

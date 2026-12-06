@@ -105,7 +105,8 @@ namespace RestHarness
                     }
                     Check(dns >= 3, "the PTR query is repeated on the schedule (queries seen by the responder: " + dns + ")");
 
-                    Check(sw.ElapsedMilliseconds < 30000, "the browse ends by itself after the early exit or the window (" + sw.ElapsedMilliseconds + " ms)");
+                    // measured about 8020 ms (the 8000 ms window); a browse that waits a follow-up window past it takes 13500 or more
+                    Check(sw.ElapsedMilliseconds < 12000, "the browse ends by itself after the early exit or the window (" + sw.ElapsedMilliseconds + " ms)");
 
                     return true;
                 }

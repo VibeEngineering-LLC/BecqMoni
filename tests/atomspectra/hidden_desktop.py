@@ -216,7 +216,7 @@ def run_hidden(args, timeout=180, env=None):
             pass
 
         if timed_out:
-            return None
+            return (None, text)   # no exit code, but the output so far is kept for the reader
         else:
             return (exit_code.value, text)
 

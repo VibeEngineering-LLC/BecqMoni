@@ -451,6 +451,8 @@ namespace BecquerelMonitor
             return null;   // no answer in time: the callers test for null
         }
 
+        private IAtomSpectraTcpTransport opening;   // the one inside Open, for Dispose to abandon
+
         public void Dispose()
         {
             alive = false;
@@ -458,6 +460,15 @@ namespace BecquerelMonitor
             wakeEvent.Set();
             if (thread != null)
             {
+                // the caller may be the interface thread: a healthy reader ends within one read poll;
+                // one that does not is unblocked here (the connect abandoned, the open connection closed) instead of waited for
+                if (!thread.Join(200))
+                {
+                    AtomSpectraTcpTransport pending = Interlocked.CompareExchange(ref opening, null, null) as AtomSpectraTcpTransport;
+                    if (pending != null) pending.Abandon();
+                    IAtomSpectraTcpTransport open = transport;
+                    if (open != null) try { open.Close(); } catch { }
+                }
                 // a reader that did not end keeps its reference: WaitExit goes on telling the truth, and it disposes the transport itself
                 if (!thread.Join(5000)) Trace.WriteLine("AtomSpectraTcp thread did not stop within 5000 ms");
                 else thread = null;
@@ -497,6 +508,35 @@ namespace BecquerelMonitor
             return (int[])full.Clone();
         }
 
+        // Closing right after the write resets the connection while the board is still streaming,
+        // and the board can lose the command; so the reader stays until the board answered.
+        public const int ExitAnswerWaitMs = 700;
+        private int reconnectBatch;   // commands that went out on connecting: that many text answers are expected
+        private void WaitForExitAnswers(byte[] buffer)
+        {
+            int answers = 0;
+            long until = transport.NowMs + ExitAnswerWaitMs;
+            try
+            {
+                while (alive && answers < reconnectBatch && transport.NowMs < until)
+                {
+                    int n = transport.Read(buffer, 0, buffer.Length, ReadTimeoutMs);
+                    for (int i = 0; i < n; i++)
+                    {
+                        if (codec.Feed(buffer[i]))
+                        {
+                            if (codec.Command == 0x03)
+                                answers++;
+                            HandlePacket();
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                AtomSpectraTcpLog.Info("TCP", "the link ended while waiting for the answer: " + AtomSpectraTcpLinkException.LogOf(ex));
+            }
+        }
         private void WaitBeforeRetry()
         {
             WaitHandle.WaitAny(new WaitHandle[] { stopEvent, wakeEvent }, reconnectDelayMs);
@@ -513,6 +553,8 @@ namespace BecquerelMonitor
                     try
                     {
                         created = factory();
+                        Interlocked.Exchange(ref opening, created);   // Dispose abandons the connect of this one
+                        if (!alive) break;                            // nothing to connect after a Dispose
                         created.Open();
                         // Dispose gave up waiting while this connect hung: nothing goes to the board after it
                         if (!alive) { created.Dispose(); break; }
@@ -542,6 +584,7 @@ namespace BecquerelMonitor
                                 reconnectCommandSentNow = again;
                             }
                         }
+                        reconnectBatch = outgoing.Count;
                         announceIfRetryFails = false;
                         connectedOnce = true;
                         isLinkLost = false;
@@ -568,6 +611,7 @@ namespace BecquerelMonitor
                     }
                     catch (Exception ex)
                     {
+                        if (!alive) { if (created != null) created.Dispose(); break; }   // the Dispose that abandoned this connect is no failure of the link
                         if (created != null)
                         {
                             try
@@ -608,6 +652,7 @@ namespace BecquerelMonitor
 
                     if (exitAfterReconnectCommand && reconnectCommandSent)
                     {
+                        WaitForExitAnswers(buffer);
                         Trace.WriteLine("AtomSpectraTcp " + name + ": reconnect command sent, reader ends");
                         AtomSpectraTcpLog.Info("TCP", name + ": deferred command delivered after the reconnect, connection closed");
                         break;

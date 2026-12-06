@@ -88,18 +88,19 @@ MSBuild and takes hours. Run it separately, by hand, for every change in the Ato
 (seconds, Python only) of the stand's own verdicts: the drivers, the REST mock and the recorded
 fixtures.
 
-Last full run: 2026-12-06, tree of commit `a0d35057` (run before the commit; only two blank lines
-in `harness/SessionHarness.cs` were added after it), `run_review_tests.py` with
-`REST_NO_SOURCE_MUTATIONS=1`:
+Last full run: 2026-12-06, working tree of round 3 (built into `bin/Release_atst_r3`, `test_stand.py` 19/19),
+`run_review_tests.py` with `REST_NO_SOURCE_MUTATIONS=1`:
 
-* TCP: real build 37/39, source build 39/39, mutations red 33/33. The two red ones are
-  `fix-reset` and `fix-ctl-reset` (timing: the drop of the mock lands during the first probe);
-  `fix-ctl-reset` repeated 8 times the same day failed 8/8 on this tree, on `6a8014f7`, on the
-  build without the review fixes, and with the stand of `origin/master` on that build.
+* TCP: real build 41/41, source build 39/41 plus 2 `n/a` (`fix-ctl-clear`, `fix-ctl-reset` need the controller of the real build), mutations red 38/38.
+  A scenario that did not run or checked nothing is `n/a` / NOT RUN, never a pass and never a caught mutation.
+  `fix-reset` and `fix-ctl-reset` failed in round 2 for a test fault: the mock dropped the link before `-sta` went out (now the drop
+  comes after the probe). `fix-orphan-sto` and `fix-clear-orphan` failed for a product defect: the reader of a deferred `-sto` closed
+  the socket at once and the board lost the command (red in 1 of 8 to 12 of 16 runs before, 0 of 32 after; `fix-orphan-sto-late`
+  red 3/3 before, 0/5 after). `fix-reset-early` is a drop before the first snapshot of the new run (`startnew-guard-zero` is red there only).
 * REST: real build 278/278, source build 278/278, real-build mutations red 43/43. Source
-  mutations were NOT run, except those of `rv-rest-channels` (2), `f5-timeout` (1),
-  `pr37-rest-json` (3), and the entries of `mutations/*.json` for `fix10-dns-chain`,
-  `bm10-schedule`, `bm10-no-network`: all red, the unmutated build green.
+  mutations were NOT run in the full run; run apart (`deadline-ignored`, `browse-overstays`, `pr37-json-copy`, `BM10-no-network-waits`,
+  `FX10-2a-no-jump-cap`, `FX6-one-window-1500`, `retry-no-budget`, `attempt-third`, `attempt-quarter`): all red, the unmutated build green.
+* `rv-wait-close` on the real build: 8 runs in a row and 8 parallel, all PASS.
 * Window checks: SKIPPED (`PR2_GUI_DIR` not set). A real instrument was not used.
 
 ## What is in the suites
@@ -111,7 +112,7 @@ in `harness/SessionHarness.cs` were added after it), `run_review_tests.py` with
   Russian), so a check of a text that comes from the resources accepts both. The source build
   compiles the client sources with a stub of `Properties.Resources` (the English values of
   `Resources.resx`) and of `AppUi`. The questions and messages of the controller scenarios (`bm22-*`, `pr2-*`, `*a275-*`) are answered and recorded through the test seam `AppUi.Probe` (always `null` in the program).
-* TCP suite: 39 mock scenarios (real build and source build).
+* TCP suite: 41 mock scenarios (real build and source build).
 * Mutations show that the tests can fail. Each mutation patches a copy of the client source (the
   `(file, old text, new text)` triples in `rest_suite.py` and `run_review_tests.py`) and expects
   its target scenario to turn red:

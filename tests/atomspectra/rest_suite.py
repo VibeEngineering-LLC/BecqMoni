@@ -183,7 +183,7 @@ SCENARIOS = [
     ("f5-calib", None),
     ("f5-centroid", None),
     # timeout = skipped poll; link loss by time (3 configured periods); controller rescale
-    ("f5-timeout", ["--cases", "c01_epoch_added.json", "--hang-from", "1", "--hang-for", "4"]),
+    ("f5-timeout", ["--cases", "c01_epoch_added.json", "--hang-from", "1", "--hang-for", "6"]),
     ("f5-linklost-time", ["--cases", "c01_epoch_added.json", "--hang-from", "1", "--hang-for", "20"]),
     ("f5-ctl-calib", None),   # real build only (n/a in the source build); its mutation is manual (tools/manual_mutations.py)
     # polling-rule regression tests + BuildArgs; x01 = c02 with all three epoch fields changed
@@ -520,6 +520,8 @@ MUTATIONS = [
     ("timeout", "a poll past its deadline (no response) does not lengthen the period", [("AtomSpectraRestAcquisition.cs", "PeriodAfter(false);", "if (r.Status != 0) PeriodAfter(false);")], "f5-timeout", True),
     ("linklost-eff", "link loss by time counted in the EFFECTIVE period (the adaptive period delays it)", [("AtomSpectraRestAcquisition.cs", "bool silent = silentMs >= Math.Max(3L * Math.Max(_periodMs, periodInForce), (long)LinkLostFloorMs);", "bool silent = silentMs >= Math.Max(3L * _period.EffectiveMs, (long)LinkLostFloorMs);")], "f5-linklost-time", True),   # text follows the adaptive-period rule (the period in force BEFORE this poll's doubling)
     # each polling rule cut out; the target must be red (full run, "exactly one" is informative)
+    ("deadline-ignored", "time bound: an attempt of a poll is not cut at its deadline (it ends only with the hang of the board)", [("AtomSpectraRestAcquisition.cs", "attempts > 1 ? attemptMs : DeadlineMs", "attempts > 1 ? attemptMs : 60000")], "f5-timeout", True),
+    ("browse-overstays", "time bound: the browse stays 5 s after its window", [("AtomSpectraDnsSd.cs", "ExchangeScheduled(socket, ptrQuestions, BrowseTimeoutMs, cache);", "ExchangeScheduled(socket, ptrQuestions, BrowseTimeoutMs, cache); System.Threading.Thread.Sleep(5000);")], "bm10-schedule", True),
     ("board-reset-stop", "a changed epoch no longer stops polling (the old path: the new set goes into the document)",
      [("AtomSpectraRestPolicy.cs", "return Trip(\"board reset: \" + change);", "AcceptReset(0, 0);")], "f5-reset-board", True),
     ("404-stall", "a 404 moves the board towards a stall again",
@@ -892,17 +894,21 @@ def run_one(build_dir, name, mock_args):
             if not started:
                 proc.kill()
                 proc.wait(timeout=10)
-                return (False, "mock did not start")
+                return (None, "mock did not start")   # did not run: not a pass, and not a caught mutation either
         cmd_port = 0
         if name in BM21_CMD:
             cmd_proc, cmd_port, held = start_cmd_mock(build_dir, name, BM21_CMD[name])
         args = [harness, name, str(port) if proc else "0", log if proc else "-"] + ([str(cmd_port)] if cmd_port else [])
+        import runner_common
         p = run_hidden_harness(args, 120)   # the harness may open forms: on a hidden desktop, never on the desktop of the person
-        if p is None:
-            return (False, "harness timeout")
         text = p.stdout + (("\n[ERR] " + p.stderr) if p.stderr.strip() else "")
         with open(os.path.join(build_dir, name + "_out.txt"), "w", encoding="utf-8") as fh:   # kept for the reader of a red run
             fh.write(text)
+        # (None, text) = the scenario did not run to a verdict: not a pass, and not a caught mutation either
+        if p.returncode is None:
+            return (None, "harness timeout\n" + text)
+        if runner_common.lost_log(os.path.join(build_dir, name + "_mock.txt")) or runner_common.lost_log(os.path.join(build_dir, name + "_cmdmock.txt")):
+            return (None, "the mock lost a log record\n" + text)
         return (p.returncode == 0, text)
     finally:
         if held:
@@ -1005,9 +1011,11 @@ def run_real_mutations(src_dir, work_dir):
             print(f"REAL MUTATION {mid}: BUILD FAIL {e}", flush=True)
             continue
         res = run_many(bdir, real_scn)
-        failed = sorted(n for n, (ok, _) in res.items() if not ok)
+        import runner_common
+        failed = runner_common.failed_names(res)
+        status = "RED" if target in failed else "NOT RUN" if res.get(target, (None, ""))[0] is None else "GREEN"
         red += target in failed
-        print(f"REAL MUTATION {mid} ({desc}): {'RED' if target in failed else 'GREEN'}; red tests: {', '.join(failed) if failed else 'none'}; exactly one: {'yes' if failed == [target] else 'NO'}", flush=True)
+        print(f"REAL MUTATION {mid} ({desc}): {status}; red tests: {', '.join(failed) if failed else 'none'}; exactly one: {'yes' if failed == [target] else 'NO'}", flush=True)
         shutil.rmtree(mdir, ignore_errors=True)
     print(f"real-build mutations red: {red}/{len(REAL_MUTATIONS)}", flush=True)
     return red == len(REAL_MUTATIONS)
@@ -1076,19 +1084,21 @@ def run_rest_suite(exe_dir, src_dir, work_dir):
         except RuntimeError as e:
             print(f"REST MUTATION {mid}: BUILD FAIL {e}")
             continue
+        import runner_common
         if full:
             full_total += 1
             res_m = run_many(mdir, SCENARIOS)
-            failed = sorted(n for n, (ok, _) in res_m.items() if not ok)
+            failed = runner_common.failed_names(res_m)
         else:
             res_m = run_many(mdir, [s for s in SCENARIOS if s[0] == target])
-            failed = [n for n, (ok, _) in res_m.items() if not ok]
+            failed = runner_common.failed_names(res_m)
         is_red = target in failed
         red += is_red
         one = (failed == [target])
         if full and one:
             exactly_one += 1
-        print(f"REST MUTATION {mid} ({desc}): {'RED' if is_red else 'GREEN'}; red tests: {', '.join(failed) if failed else 'none'}" + (f"; exactly one: {'yes' if one else 'NO'}" if full else ""))
+        status = "RED" if is_red else "NOT RUN" if res_m.get(target, (None, ""))[0] is None else "GREEN"
+        print(f"REST MUTATION {mid} ({desc}): {status}; red tests: {', '.join(failed) if failed else 'none'}" + (f"; exactly one: {'yes' if one else 'NO'}" if full else ""))
         if full and not one:
             # diagnostics only (the verdict above stands): the off-target red scenario's output and client log
             for n in failed:

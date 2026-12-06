@@ -443,7 +443,8 @@ namespace SessionHarness
             session.Dispose();
 
             bool pass = stopOutcome == AtomSpectraTcpStopOutcome.Deferred &&
-                        elapsed <= 5000 &&
+                        // a Stop that waits the board out takes 3000 ms or more (measured healthy: about 1900)
+                        elapsed <= 2600 &&
                         later.Count == 1 &&
                         later[0].Value == "-sto";
 
@@ -484,7 +485,8 @@ namespace SessionHarness
             s2.Dispose();
             s1.Dispose();
 
-            if (o2 == AtomSpectraTcpBeginOutcome.HostBusy && elapsed < 2000)
+            // the refusal comes before any connect (measured: 0 ms); an answer a second late is the defect
+            if (o2 == AtomSpectraTcpBeginOutcome.HostBusy && elapsed < 500)
             {
                 Console.WriteLine("RESULT: PASS");
                 return 0;
@@ -508,7 +510,8 @@ namespace SessionHarness
 
             session.Dispose();
 
-            if (o == AtomSpectraTcpBeginOutcome.ConnectFailed && elapsed <= 5000)
+            // fail fast: the first attempt ends at its 1500 ms timeout (measured: about 1530); 4000 ms is a Start that waited on
+            if (o == AtomSpectraTcpBeginOutcome.ConnectFailed && elapsed <= 3000)
             {
                 Console.WriteLine("RESULT: PASS");
                 return 0;
@@ -610,16 +613,19 @@ namespace SessionHarness
 {
     public static partial class Program
     {
-        static int fixFailures;
+        static int fixFailures, fixChecks;
 
         static void FixCheck(bool ok, string what)
         {
             Console.WriteLine((ok ? "ok: " : "FAILED: ") + what);
             if (!ok) fixFailures++;
+            fixChecks++;
         }
 
         static int FixVerdict()
         {
+            // a scenario that checked nothing (n/a in this build) has not passed: the runner counts it apart
+            if (fixChecks == 0) { Console.WriteLine("RESULT: N/A (no check ran)"); return 2; }
             Console.WriteLine(fixFailures == 0 ? "RESULT: PASS" : "RESULT: FAIL (" + fixFailures.ToString(CultureInfo.InvariantCulture) + " checks)");
             return fixFailures == 0 ? 0 : 1;
         }
@@ -1042,7 +1048,7 @@ namespace SessionHarness
             public long NowMs => clock.ElapsedMilliseconds;
         }
 
-        // T4 (review): a reader that does not end within the 5 s of Dispose is not reported as ended, and writes nothing to the board afterwards
+        // T4 (review): Dispose unblocks what it can (the connection, a pending connect); a reader it cannot stop is not reported as ended, gets no second one beside it and writes nothing to the board afterwards
         static int FixDisposeStuck(int port, string log)
         {
             // Case A: stuck in Open
@@ -1062,28 +1068,47 @@ namespace SessionHarness
             FixCheck(t.Writes == 0, "Open: nothing is written to the board after Dispose");
             FixCheck(t.Closed, "Open: the connection is closed");
 
-            // Case C: a Read that only the close of the connection ends; Dispose ends it, and a later Start adds no reader
+            // Case C: a Read that only the close of the connection ends; Dispose closes it first and waits only for that
             var t3 = new ClosingTransport();
             var a3 = new AtomSpectraTcpAcquisition(() => t3, 1000, 0, "read-until-closed");
             a3.Start();
             FixCheck(t3.Inner.Entered.WaitOne(3000), "the reader is in a Read that has no deadline");
+            var sw = System.Diagnostics.Stopwatch.StartNew();
             a3.Dispose();
-            FixCheck(a3.WaitExit(3000), "closing the connection is what ends that Read");
-            a3.Start(); Thread.Sleep(500);
-            FixCheck(t3.Opens == 1, "a Start after a Dispose that could not stop the reader adds no second one (opens " + t3.Opens + ")");
+            var ms = sw.ElapsedMilliseconds;
+            FixCheck(ms < 2000, "Dispose does not wait out its 5 s for a Read that the close ends (" + ms + " ms)");
+            FixCheck(a3.WaitExit(0), "closing the connection is what ends that Read");
 
             // Case B: stuck in Read
+            int made = 0;
             var t2 = new StuckTransport(false);
-            var a2 = new AtomSpectraTcpAcquisition(() => t2, 1000, 0, "stuck-read");
+            var a2 = new AtomSpectraTcpAcquisition(() => { Interlocked.Increment(ref made); return t2; }, 1000, 0, "stuck-read");
             a2.Start();
             FixCheck(t2.Entered.WaitOne(3000), "the reader is in Read");
 
             a2.Dispose();
             FixCheck(!a2.WaitExit(0), "Read: after a Dispose that could not stop it, the reader is not reported as ended");
             FixCheck(t2.Closed, "Read: Dispose closes the connection to unblock the reader");
+            a2.Start(); Thread.Sleep(500);
+            FixCheck(made == 1, "a Start after a Dispose that could not stop the reader adds no second one (connections made " + made + ")");
 
             t2.Gate.Set();
             FixCheck(a2.WaitExit(3000), "Read: the reader ends once unblocked");
+
+            // Case D: the program's own transport, a connect that hangs (a port that is held but not listening: Windows retries for about 2 s)
+            var held = new System.Net.Sockets.Socket(System.Net.Sockets.AddressFamily.InterNetwork, System.Net.Sockets.SocketType.Stream, System.Net.Sockets.ProtocolType.Tcp);
+            held.Bind(new System.Net.IPEndPoint(System.Net.IPAddress.Loopback, 0));
+            int heldPort = ((System.Net.IPEndPoint)held.LocalEndPoint).Port;
+            var a4 = new AtomSpectraTcpAcquisition(() => new AtomSpectraTcpTransport("127.0.0.1", heldPort, 3000), 1000, 0, "hung-connect");
+            a4.Start(); Thread.Sleep(200);
+            FixCheck(a4.LastError == null, "the connect is still pending");
+            var sw2 = System.Diagnostics.Stopwatch.StartNew();
+            a4.Dispose();
+            int ms4 = (int)sw2.ElapsedMilliseconds;
+            Console.WriteLine("Dispose during a pending connect: " + ms4 + " ms");
+            FixCheck(ms4 < 1000, "Dispose abandons the pending connect (" + ms4 + " ms; waited out it takes about 1.5 s more)");
+            FixCheck(a4.WaitExit(0), "the reader of the abandoned connect has ended");
+            held.Close();
 
             return FixVerdict();
         }

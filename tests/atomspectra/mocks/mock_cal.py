@@ -79,6 +79,7 @@ def main():
     srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     srv.bind((args.host, args.port))
+    args.port = srv.getsockname()[1]   # --port 0: the mock takes a free port itself and names it
     srv.listen(1)
     srv.settimeout(30)
     print(f"LISTENING {args.host}:{args.port}", flush=True)

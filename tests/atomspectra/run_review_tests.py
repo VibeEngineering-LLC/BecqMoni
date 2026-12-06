@@ -12,15 +12,10 @@ sys.stdout.reconfigure(encoding="utf-8")
 D = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, D)
 import rest_suite   # the build tools (ATOMSPECTRA_CSC, or found by vswhere) and the resource stub of a source build
+import runner_common
 CSC = rest_suite.CSC
 W = os.environ.get("REST_WORK") or os.path.join(tempfile.gettempdir(), "atomspectra_tests_tcp")
 
-def get_free_port():
-    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    s.bind(("127.0.0.1", 0))
-    port = s.getsockname()[1]
-    s.close()
-    return port
 
 def wait_for_log(path, token, timeout=10.0):
     start = time.time()
@@ -136,58 +131,6 @@ namespace BecquerelMonitor { public class PolynomialEnergyCalibration { public i
     if p2 is None or p2.returncode != 0:
         raise Exception("Failed to build CalHarness.exe (src): " + (p2.stdout + p2.stderr if p2 else "timeout"))
 
-def run_scenario(name, harness_exe, mock_path, mock_args, harness_args, run_dir):
-    port = get_free_port()
-    mock_proc = None
-    mock_log_path = None
-    
-    if mock_path:
-        mock_log_path = os.path.join(run_dir, f"{name}_cmd.jsonl")
-        if os.path.exists(mock_log_path):
-            os.remove(mock_log_path)
-        
-        final_mock_args = mock_args + ["--port", str(port), "--log", mock_log_path]
-        mock_log_file = open(mock_log_path, "w", encoding="utf-8")
-        mock_proc = subprocess.Popen([sys.executable, "-u", mock_path] + final_mock_args, stdout=mock_log_file, stderr=subprocess.STDOUT)
-        
-        if not wait_for_log(mock_log_path, "LISTENING", 10.0):
-            if mock_proc:
-                mock_proc.kill()
-            mock_log_file.close()
-            return False, "Mock failed to start"
-    else:
-        # For failfast, we just use the port, no mock
-        pass
-
-    final_harness_args = harness_args(port, mock_log_path)
-    harness_exe_path = os.path.join(run_dir, harness_exe)
-    
-    try:
-        p = subprocess.run([harness_exe_path] + final_harness_args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
-        if p.stdout:
-            for line in p.stdout.splitlines():
-                print("    " + line)
-        if p.stderr:
-            for line in p.stderr.splitlines():
-                print("    [ERR] " + line)
-        return p.returncode == 0, p.stderr
-    except subprocess.TimeoutExpired:
-        return False, "Harness timeout"
-    finally:
-        if mock_proc:
-            try:
-                mock_proc.wait(timeout=30)
-            except subprocess.TimeoutExpired:
-                mock_proc.kill()
-            if mock_log_path:
-                try:
-                    with open(mock_log_path, "r", encoding="utf-8", errors="replace") as f:
-                        log_content = f.read()
-                        if log_content:
-                            for line in log_content.splitlines():
-                                print("    [MOCK] " + line)
-                except Exception:
-                    pass
 
 def main():
     if len(sys.argv) != 3:
@@ -216,7 +159,14 @@ def main():
             # PR37 fix, TCP (the fix-* modes of SessionHarness.cs): T1 a reset from outside (and our own -rst as the control), T2 a silent
             # bridge, T3 one status in the probe, T7 the document at Start, T4 an unanswered -sto (the mock waits before streaming, so
             # the resent -sto is read before anything is written to the closed socket) and an open socket without data
-            ("fix-reset", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "16", "--connections", "2", "--drop-cycle", "3", "--reset-at", "4"], lambda port, log: ["fix-reset", str(port), log]),
+            # the drop must come after -sta: Start probes the board for at least 1.5 s first (a drop at cycle 3 came before it)
+            ("fix-reset", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "30", "--connections", "2", "--drop-cycle", "8", "--reset-at", "9"], lambda port, log: ["fix-reset", str(port), log]),
+            # the link drops after -sta but before any snapshot of the new run, and the board is reset meanwhile: only what the probe saw
+            # guards the document here (period 1 s: -sta at about 2 s, the drop at 3 s)
+            ("fix-reset-early", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "1.0", "--cycles", "16", "--connections", "2", "--drop-cycle", "3", "--reset-at", "4"], lambda port, log: ["fix-reset", str(port), log]),
+            # the board reads the new connection late while it already streams: a reader that closes right after the deferred -sto
+            # resets the connection and the board loses the command
+            ("fix-orphan-sto-late", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "12", "--connections", "3", "--drop-cycle", "8", "--down-ms", "9000", "--late-read", "300"], lambda port, log: ["fix-orphan-sto", str(port), log]),
             ("fix-ownreset", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "16", "--connections", "1", "--honor-rst"], lambda port, log: ["fix-ownreset", str(port), log]),
             ("fix-silent", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "4", "--connections", "1", "--silent-after", "0"], lambda port, log: ["fix-silent", str(port), log]),
             ("fix-silent-ask", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "4", "--connections", "1", "--silent-after", "0"], lambda port, log: ["fix-silent-ask", str(port), log]),
@@ -229,7 +179,7 @@ def main():
             # the controller by reflection: real build only (n/a on the source build); T8 Clear of a joined / own acquisition, T1+T9 the controller on a reset;
             # the last argument is the directory of the build, where the harness finds the program's own libraries
             ("fix-ctl-clear", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "4", "--connections", "2", "--honor-rst"], lambda port, log: ["fix-ctl-clear", str(port), log, exe_dir]),
-            ("fix-ctl-reset", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "16", "--connections", "2", "--drop-cycle", "3", "--reset-at", "4"], lambda port, log: ["fix-ctl-reset", str(port), log, exe_dir]),
+            ("fix-ctl-reset", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "30", "--connections", "2", "--drop-cycle", "8", "--reset-at", "9"], lambda port, log: ["fix-ctl-reset", str(port), log, exe_dir]),
             # PR #38, the maintainer's TCP lane: T2+T3 a reset from outside while the Stop question of a joined acquisition is open; O3 the reset a
             # Clear left for the next Start (a counting board: asked / refused without a window; our own stopped run: reset without a question)
             ("fix-stopask-reset", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "24", "--connections", "1", "--reset-at", "9"], lambda port, log: ["fix-stopask-reset", str(port), log]),
@@ -250,36 +200,27 @@ def main():
         ]
 
     def run_scenarios(build_dir, scenario_list):
+        """results[name]: True/False = verdict, "n/a" = nothing checked in this build, None = did not run."""
         results = {}
         for name, harness_exe, mock_path, mock_args, harness_builder in scenario_list:
-            run_dir = build_dir
-            port = get_free_port()
-            mock_proc = None
-            mock_log_path = None
-            
+            mock_proc = mock_out = held = None
+            mock_log_path = mock_out_path = None
+
             if mock_path:
-                mock_log_path = os.path.join(run_dir, f"{name}_cmd.jsonl")
+                mock_log_path = os.path.join(build_dir, f"{name}_cmd.jsonl")
                 if os.path.exists(mock_log_path):
                     os.remove(mock_log_path)
-                
-                final_mock_args = mock_args + ["--port", str(port), "--log", mock_log_path]
-                mock_out_path = os.path.join(run_dir, f"{name}_mock.txt")
-                mock_log_file = open(mock_out_path, "w", encoding="utf-8")
-                mock_proc = subprocess.Popen([sys.executable, "-u", os.path.join(D, "mocks", mock_path)] + final_mock_args, stdout=mock_log_file, stderr=subprocess.STDOUT)
-                
-                if not wait_for_log(mock_out_path, "LISTENING", 10.0):
-                    if mock_proc:
-                        mock_proc.kill()
-                    mock_log_file.close()
-                    results[name] = None   # None = the scenario did not run: not a pass, and not a caught mutation either
+                mock_out_path = os.path.join(build_dir, f"{name}_mock.txt")
+                mock_proc, mock_out, port = runner_common.start_mock(os.path.join(D, "mocks", mock_path), mock_args, mock_log_path, mock_out_path)
+                if mock_proc is None:
+                    results[name] = None  # None = the scenario did not run: not a pass, and not a caught mutation either
                     continue
             else:
-                # For failfast, we just use the port, no mock
-                pass
+                held, port = runner_common.held_port()  # no mock: the number stays bound and not listening for the whole run
 
             final_harness_args = harness_builder(port, mock_log_path)
-            harness_exe_path = os.path.join(run_dir, harness_exe)
-            
+            harness_exe_path = os.path.join(build_dir, harness_exe)
+
             try:
                 p = subprocess.run([harness_exe_path] + final_harness_args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
                 if p.stdout:
@@ -288,8 +229,7 @@ def main():
                 if p.stderr:
                     for line in p.stderr.splitlines():
                         print("    [ERR] " + line)
-                ran = "RESULT: " in (p.stdout or "")   # a harness that died without its verdict says nothing about the code
-                results[name] = (p.returncode == 0) if ran else None
+                results[name] = runner_common.verdict(p.stdout, p.returncode, runner_common.lost_log(mock_out_path))
             except (subprocess.TimeoutExpired, OSError):
                 results[name] = None
             finally:
@@ -307,8 +247,11 @@ def main():
                                         print("    [MOCK] " + line)
                         except Exception:
                             pass
+                if mock_out:
+                    mock_out.close()
+                if held:
+                    held.close()
         return results
-
     # 1. BASE on real build
     base_real_dir = os.path.join(W, "base")
     if os.path.exists(base_real_dir):
@@ -317,12 +260,11 @@ def main():
     scenarios = get_scenarios(base_real_dir)
     res_base_real = run_scenarios(base_real_dir, scenarios)
     
-    pass_count_real = sum(1 for v in res_base_real.values() if v)
+    pass_count_real = sum(1 for v in res_base_real.values() if v is True)
     total_real = len(res_base_real)
     print(f"BASE real: {pass_count_real}/{total_real}")
     for name, res in res_base_real.items():
-        print(f"BASE {name}: {'PASS' if res else 'FAIL'}")
-
+        print(f"BASE {name}: {'PASS' if res is True else 'FAIL'}")
     # 2. BASE on source build
     base_src_dir = os.path.join(W, "src_base")
     if os.path.exists(base_src_dir):
@@ -331,12 +273,12 @@ def main():
     scenarios = get_scenarios(base_src_dir)
     res_base_src = run_scenarios(base_src_dir, scenarios)
     
-    pass_count_src = sum(1 for v in res_base_src.values() if v)
+    pass_count_src = sum(1 for v in res_base_src.values() if v is True)
+    na_src = sum(1 for v in res_base_src.values() if v == "n/a")  # scenarios of classes the source build lacks: checked nothing, counted apart, not as passes
     total_src = len(res_base_src)
-    print(f"BASE src: {pass_count_src}/{total_src}")
+    print(f"BASE src: {pass_count_src}/{total_src}, n/a: {na_src}")
     for name, res in res_base_src.items():
-        print(f"BASE {name}: {'PASS' if res else 'FAIL'}")
-
+        print(f"BASE {name}: {'n/a' if res == 'n/a' else 'PASS' if res is True else 'FAIL'}")
     # 3. Mutations
     mutations = [
         ("clear-flag", "Clear in an outage also sets resetOnNextStart, as before the fix", ("AtomSpectraTcpSession.cs", "acquisition.QueueOnReconnect(\"-rst\");", "acquisition.QueueOnReconnect(\"-rst\"); resetOnNextStart = true;"), ["p1clear"]),
@@ -356,7 +298,12 @@ def main():
         ("orphan-sto-dropped", "T2: a Start throws the deferred -sto of an earlier Stop away", ("AtomSpectraTcpSession.cs", "if (!DeliverDeferredStop())", "if (false)"), ["fix-orphan-sto"]),
         ("cal-cut-verdict", "T3: a link broken in the middle of the -cal answer is a wrong answer", ("AtomSpectraTcpCalibrationReader.cs", "if (last != null && IsWholeAnswer(text.ToString()))", "if (last != null)"), ["cal-cut", "cal-cutcrc"]),
         ("cal-cut-always-link", "T3: a whole wrong answer followed by a broken link is reported as a broken link", ("AtomSpectraTcpCalibrationReader.cs", "if (last != null && IsWholeAnswer(text.ToString()))", "if (false)"), ["cal-badcrccut"]),
-        ("dispose-leaves-open", "T4: Dispose gives up without closing the connection of a reader that did not end", ("AtomSpectraTcpAcquisition.cs", 'if (!thread.Join(5000)) Trace.WriteLine("AtomSpectraTcp thread did not stop within 5000 ms");', 'if (!thread.Join(5000)) return;'), ["fix-dispose-stuck"]),
+        ("dispose-leaves-open", "T4: Dispose waits its 5 s out without closing the connection first", ("AtomSpectraTcpAcquisition.cs", "if (open != null) try { open.Close(); } catch { }", ""), ["fix-dispose-stuck"]),
+        ("dispose-waits-out-connect", "T4: Dispose does not abandon a pending connect", ("AtomSpectraTcpAcquisition.cs", "if (pending != null) pending.Abandon();", ""), ["fix-dispose-stuck"]),
+        ("stop-waits-long", "time bound: a deferred Stop keeps the caller 3 s", ("AtomSpectraTcpSession.cs", "public const int StopReconnectWaitMs = 1900;", "public const int StopReconnectWaitMs = 3000;"), ["p2deferred"]),
+        ("busy-answered-late", "time bound: a busy board is answered a second late", ("AtomSpectraTcpSession.cs", 'lastError = "busy";', 'System.Threading.Thread.Sleep(1000); lastError = "busy";'), ["busy"]),
+        ("failfast-waits", "time bound: a Start on an unreachable board answers 4 s late", ("AtomSpectraTcpSession.cs", "if (!acquisition.WaitFirstAttempt(ConnectTimeoutMs + 500))", "System.Threading.Thread.Sleep(4000); if (!acquisition.WaitFirstAttempt(ConnectTimeoutMs + 500))"), ["failfast"]),
+        ("exit-without-answer", "the reader of a deferred -sto closes right after the write", ("AtomSpectraTcpAcquisition.cs", "WaitForExitAnswers(buffer);", ""), ["fix-orphan-sto-late"]),
         ("dispose-second-reader", "T4: a Start after such a Dispose adds a second reader", ("AtomSpectraTcpAcquisition.cs", "if (thread != null) return;", ""), ["fix-dispose-stuck"]),
         ("dispose-forgets-thread", "T4: Dispose drops the reference to a reader that did not end", ("AtomSpectraTcpAcquisition.cs", "else thread = null;", "thread = null;"), ["fix-dispose-stuck"]),
         ("dispose-late-connect", "T4: a connect that returns after Dispose still sends the queued commands", ("AtomSpectraTcpAcquisition.cs", "if (!alive) { created.Dispose(); break; }", ""), ["fix-dispose-stuck"]),
@@ -370,7 +317,7 @@ def main():
         ("sto-unanswered-stopped", "Stop reports Stopped when -sto got no answer", ("AtomSpectraTcpSession.cs", "if (Command(\"-sto\", commandTimeoutMs))", "Command(\"-sto\", commandTimeoutMs); if (true)"), ["fix-stopmute"]),
         ("no-stall-watchdog", "an open socket without data is never a lost link", ("AtomSpectraTcpSession.cs", "acquisition.NoDataLimitMs = NoDataLinkLostMs;", "acquisition.NoDataLimitMs = 0;"), ["fix-stall"]),
         # PR #38, the maintainer's TCP lane
-        ("startnew-guard-zero", "T6: StartNew of the same document starts the guard from the document alone, not from the probe", ("AtomSpectraTcpSession.cs", "if (plan != AtomSpectraRestStartPlan.Restart)", "if (plan == AtomSpectraRestStartPlan.Join || plan == AtomSpectraRestStartPlan.Resume)"), ["fix-reset"]),
+        ("startnew-guard-zero", "T6: StartNew of the same document starts the guard from the document alone, not from the probe", ("AtomSpectraTcpSession.cs", "if (plan != AtomSpectraRestStartPlan.Restart)", "if (plan == AtomSpectraRestStartPlan.Join || plan == AtomSpectraRestStartPlan.Resume)"), ["fix-reset-early"]),
         ("stopask-unguarded", "T2: the guard is disarmed before the Stop question (a reset meanwhile reaches the document)", ("AtomSpectraTcpSession.cs", "bool stopOnBoard = StopJoinedOnBoard();", "DisarmGuard(); bool stopOnBoard = StopJoinedOnBoard();"), ["fix-stopask-reset"]),
         ("stopask-closed", "T3: the answer acts on an acquisition closed while the question was open (NullReferenceException)", ("AtomSpectraTcpSession.cs", "bool stopOnBoard = StopJoinedOnBoard();\n                if (acquisition == null)", "bool stopOnBoard = StopJoinedOnBoard();\n                if (false)"), ["fix-stopask-reset"]),
         ("clear-blind", "O3: the reset a Clear left for the next Start goes to any board without a question, as before", ("AtomSpectraTcpSession.cs", "bool holds = ClearStillHolds(board);", "bool holds = true;"), ["fix-clear-counted", "fix-clear-counted-headless"]),
@@ -402,7 +349,7 @@ def main():
         if is_red:
             red_count += 1
             status = "RED"
-        elif any(res_mut.get(name) is None for name in target_scenarios):
+        elif any(res_mut.get(name) in (None, "n/a") for name in target_scenarios):
             status = "NOT RUN"
         else:
             status = "GREEN"
@@ -410,15 +357,14 @@ def main():
         print(f"MUTATION {mid} ({desc}): {status}")
         for name in target_scenarios:
             res = res_mut.get(name)
-            print(f"    {name}: {'NOT RUN' if res is None else 'PASS' if res else 'FAIL'}")
+            print(f"    {name}: {'NOT RUN' if res is None else 'n/a' if res == 'n/a' else 'PASS' if res else 'FAIL'}")
 
     # 4. Summary
     print(f"mock tests (base, real build): {pass_count_real}/{total_real}")
-    print(f"mock tests (base, source build): {pass_count_src}/{total_src}")
+    print(f"mock tests (base, source build): {pass_count_src}/{total_src}, n/a: {na_src}")
     print(f"mutations red: {red_count}/{total_mutations}")
     
-    all_passed = (pass_count_real == total_real) and (pass_count_src == total_src) and (red_count == total_mutations)
-
+    all_passed = (pass_count_real == total_real) and (pass_count_src + na_src == total_src) and (red_count == total_mutations)
     # 5. REST mode (): own harness, mock board and mutations (rest_suite.py)
     import rest_suite
     # REST runs work on a local disk (build dirs and mock logs on a synced folder add IO stalls); under the work directory

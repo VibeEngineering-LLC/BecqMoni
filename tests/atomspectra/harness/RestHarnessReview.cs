@@ -117,6 +117,7 @@ namespace RestHarness
                 string closedReason = null;
                 string queryReason = null;
                 bool queryCancelled = false;
+                var workEnded = new ManualResetEventSlim(false);
                 Func<int> work = () =>
                 {
                     Thread.Sleep(500);
@@ -140,6 +141,7 @@ namespace RestHarness
                     queryCancelled = endCancelled;
                     SendMessage(h, 0x16, (IntPtr)1, IntPtr.Zero);
                     Thread.Sleep(300);
+                    workEnded.Set();
                     return 42;
                 };
                 string outcomeA;
@@ -151,7 +153,9 @@ namespace RestHarness
                 {
                     outcomeA = ex.InnerException.GetType().Name;
                 }
-                Console.WriteLine("shutdown run: " + outcomeA);
+                // the yes to the shutdown closes a modal window at once, so RunWithWait is back while the work may still be in SendMessage
+                bool ended = workEnded.Wait(5000);
+                Console.WriteLine("shutdown run: " + outcomeA + ", the work thread ended: " + ended);
                 Check(seen, "the wait window is open while the work runs");
                 Check(stayed, "the person's close (SC_CLOSE) is refused");
                 Check(shutdown != IntPtr.Zero, "WM_QUERYENDSESSION is answered yes");
