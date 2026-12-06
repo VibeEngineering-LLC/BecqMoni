@@ -77,7 +77,7 @@ namespace BecquerelMonitor
             }
 
             // closed before the work ended: there is no result, and default(T) must not pass for one (for a Start it reads "Started")
-            if (!Volatile.Read(ref finished)) throw new InvalidOperationException("BecqMoni: AtomSpectra: the wait window was closed before the request to the board ended; its result is unknown");
+            if (!Volatile.Read(ref finished)) throw new InvalidOperationException(Resources.AtomSpectraRestWaitClosed);
             if (error != null) throw new InvalidOperationException(error.Message, error);
             return result;
         }

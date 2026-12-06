@@ -44254,6 +44254,12 @@ Close the window and discard it?</value>
   <data name="AtomSpectraTcpErrRead" xml:space="preserve">
     <value>reading from the board failed: {0}</value>
   </data>
+  <data name="AtomSpectraRestWaitClosed" xml:space="preserve">
+    <value>BecqMoni: AtomSpectra: the wait window was closed before the request to the board ended; its result is unknown</value>
+  </data>
+  <data name="AtomSpectraTcpErrStopDeferred" xml:space="preserve">
+    <value>the -sto deferred by an earlier Stop is not delivered yet</value>
+  </data>
   <data name="AtomSpectraTcpErrClosed" xml:space="preserve">
     <value>the connection is closed</value>
   </data>

@@ -996,7 +996,7 @@ namespace BecquerelMonitor
                 a.ReconnectNow();
                 if (!a.WaitExit(StopReconnectWaitMs))
                 {
-                    lastError = a.LastError ?? "the -sto deferred by an earlier Stop is not delivered yet";
+                    lastError = a.LastError ?? Resources.AtomSpectraTcpErrStopDeferred;
                     AtomSpectraTcpLog.Warn("Session", "Start refused: the -sto deferred by an earlier Stop has not reached " + HostKey(host, port) + " yet; it stays deferred");
                     return false;
                 }

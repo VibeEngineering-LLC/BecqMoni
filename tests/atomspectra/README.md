@@ -88,10 +88,12 @@ MSBuild and takes hours. Run it separately, by hand, for every change in the Ato
 (seconds, Python only) of the stand's own verdicts: the drivers, the REST mock and the recorded
 fixtures.
 
-Last full run: 2026-12-07, working tree of round 4 (built into `bin/Release_atst_r4`, `test_stand.py` 23/23),
+Last full run: 2026-12-07, working tree of round 5 (built into `bin/Release_atst_r4`, `test_stand.py` 23/23),
 `run_review_tests.py` with `REST_NO_SOURCE_MUTATIONS=1`:
 
-* TCP: real build 42/42, source build 40/42 plus 2 `n/a` (`fix-ctl-clear`, `fix-ctl-reset` need the controller of the real build), mutations red 39/39.
+* TCP: real build 43/43, source build 41/43 plus 2 `n/a` (`fix-ctl-clear`, `fix-ctl-reset` need the controller of the real build), mutations red 40/40.
+  Round 5: a drop asked by a Clear while the link was already down no longer drops the fresh connection again (`fix-clear-drop-wait`: `-rst`
+  on connection 2 at 6.2 s before, on connection 1 at 5.2 s after; `drop-flag-stays` red).
   Round 4: `Dispose` no longer waits for the reader on the calling thread (5223 / 5213 ms before, 205-218 ms after; `dispose-waits-5s` red);
   `ReadCommands` of the harness throws when the log of the mock stays locked (`fix-readlog-locked`; `readlog-empty-on-lock` red).
   A scenario that did not run or checked nothing is `n/a` / NOT RUN, never a pass and never a caught mutation.

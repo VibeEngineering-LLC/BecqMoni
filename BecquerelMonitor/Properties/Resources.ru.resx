@@ -2990,6 +2990,12 @@ http://xptable.sourceforge.net/</value>
   <data name="AtomSpectraTcpErrRead" xml:space="preserve">
     <value>не удалось прочитать с платы: {0}</value>
   </data>
+  <data name="AtomSpectraRestWaitClosed" xml:space="preserve">
+    <value>BecqMoni: AtomSpectra: окно ожидания закрыто до окончания запроса к плате; результат неизвестен</value>
+  </data>
+  <data name="AtomSpectraTcpErrStopDeferred" xml:space="preserve">
+    <value>отложенная команда -sto прежнего Stop ещё не доставлена</value>
+  </data>
   <data name="AtomSpectraTcpErrClosed" xml:space="preserve">
     <value>соединение закрыто</value>
   </data>

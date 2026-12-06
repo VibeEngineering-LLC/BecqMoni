@@ -7913,6 +7913,24 @@ namespace BecquerelMonitor.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to BecqMoni: AtomSpectra: the wait window was closed before the request to the board ended; its result is unknown.
+        /// </summary>
+        public static string AtomSpectraRestWaitClosed {
+            get {
+                return ResourceManager.GetString("AtomSpectraRestWaitClosed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the -sto deferred by an earlier Stop is not delivered yet.
+        /// </summary>
+        public static string AtomSpectraTcpErrStopDeferred {
+            get {
+                return ResourceManager.GetString("AtomSpectraTcpErrStopDeferred", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to the connection is closed.
         /// </summary>
         public static string AtomSpectraTcpErrClosed {
