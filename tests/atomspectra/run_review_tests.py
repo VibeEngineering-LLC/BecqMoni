@@ -118,6 +118,14 @@ namespace BecquerelMonitor { public class PolynomialEnergyCalibration { public i
     cal_harness_cs = os.path.join(D, "harness", "CalHarness.cs")
     
     cmd_session = [CSC, "-nologo", "-langversion:7.3", "-nowarn:0162,0219", "-r:System.Windows.Forms.dll", "-r:System.Security.dll", "-out:" + os.path.join(out_dir, "SessionHarness.exe")]
+    if mutation and os.path.basename(mutation[0]) == "SessionHarness.cs":   # a mutation of the harness itself (its own checks): patch a copy of it
+        with open(session_harness_cs, "r", encoding="utf-8-sig") as fin:
+            harness_text = fin.read()
+        if harness_text.count(mutation[1]) != 1:
+            raise Exception(f"Mutation failed: expected 1 occurrence of {repr(mutation[1])} in SessionHarness.cs, found {harness_text.count(mutation[1])}")
+        session_harness_cs = os.path.join(out_dir, "SessionHarness.mut.cs")
+        with open(session_harness_cs, "w", encoding="utf-8-sig") as fout:
+            fout.write(harness_text.replace(mutation[1], mutation[2]))
     cmd_session.append(session_harness_cs)
     cmd_session.extend(all_cs)
     p1 = run_subprocess(cmd_session)
@@ -196,6 +204,7 @@ def main():
             ("fix-clear-gone", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "16", "--connections", "1", "--honor-rst", "--lose", "rst", "--down-ms", "3000"], lambda port, log: ["fix-clear-gone", str(port), log]),
             ("fix-clear-orphan", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "30", "--connections", "3", "--honor-rst", "--lose", "rst", "--lose-conns", "2", "--down-ms", "3000"], lambda port, log: ["fix-clear-orphan", str(port), log]),
             ("fix-dispose-stuck", "SessionHarness.exe", None, None, lambda port, log: ["fix-dispose-stuck", str(port), "-"]),
+            ("fix-readlog-locked", "SessionHarness.exe", None, None, lambda port, log: ["fix-readlog-locked", str(port), "-"]),
             ("fix-orphan-sto", "SessionHarness.exe", "mock_cmd.py", ["--order", "hs", "--period", "0.5", "--cycles", "12", "--connections", "3", "--drop-cycle", "8", "--down-ms", "9000"], lambda port, log: ["fix-orphan-sto", str(port), log]),
         ]
 
@@ -298,14 +307,15 @@ def main():
         ("orphan-sto-dropped", "T2: a Start throws the deferred -sto of an earlier Stop away", ("AtomSpectraTcpSession.cs", "if (!DeliverDeferredStop())", "if (false)"), ["fix-orphan-sto"]),
         ("cal-cut-verdict", "T3: a link broken in the middle of the -cal answer is a wrong answer", ("AtomSpectraTcpCalibrationReader.cs", "if (last != null && IsWholeAnswer(text.ToString()))", "if (last != null)"), ["cal-cut", "cal-cutcrc"]),
         ("cal-cut-always-link", "T3: a whole wrong answer followed by a broken link is reported as a broken link", ("AtomSpectraTcpCalibrationReader.cs", "if (last != null && IsWholeAnswer(text.ToString()))", "if (false)"), ["cal-badcrccut"]),
-        ("dispose-leaves-open", "T4: Dispose waits its 5 s out without closing the connection first", ("AtomSpectraTcpAcquisition.cs", "if (open != null) try { open.Close(); } catch { }", ""), ["fix-dispose-stuck"]),
         ("dispose-waits-out-connect", "T4: Dispose does not abandon a pending connect", ("AtomSpectraTcpAcquisition.cs", "if (pending != null) pending.Abandon();", ""), ["fix-dispose-stuck"]),
         ("stop-waits-long", "time bound: a deferred Stop keeps the caller 3 s", ("AtomSpectraTcpSession.cs", "public const int StopReconnectWaitMs = 1900;", "public const int StopReconnectWaitMs = 3000;"), ["p2deferred"]),
         ("busy-answered-late", "time bound: a busy board is answered a second late", ("AtomSpectraTcpSession.cs", 'lastError = "busy";', 'System.Threading.Thread.Sleep(1000); lastError = "busy";'), ["busy"]),
         ("failfast-waits", "time bound: a Start on an unreachable board answers 4 s late", ("AtomSpectraTcpSession.cs", "if (!acquisition.WaitFirstAttempt(ConnectTimeoutMs + 500))", "System.Threading.Thread.Sleep(4000); if (!acquisition.WaitFirstAttempt(ConnectTimeoutMs + 500))"), ["failfast"]),
         ("exit-without-answer", "the reader of a deferred -sto closes right after the write", ("AtomSpectraTcpAcquisition.cs", "WaitForExitAnswers(buffer);", ""), ["fix-orphan-sto-late"]),
-        ("dispose-second-reader", "T4: a Start after such a Dispose adds a second reader", ("AtomSpectraTcpAcquisition.cs", "if (thread != null) return;", ""), ["fix-dispose-stuck"]),
-        ("dispose-forgets-thread", "T4: Dispose drops the reference to a reader that did not end", ("AtomSpectraTcpAcquisition.cs", "else thread = null;", "thread = null;"), ["fix-dispose-stuck"]),
+        ("dispose-second-reader", "T4: a Start after such a Dispose adds a second reader", ("AtomSpectraTcpAcquisition.cs", "if (thread != null && thread.IsAlive) return;", ""), ["fix-dispose-stuck"]),
+        ("dispose-forgets-thread", "T4: Dispose drops the reference to a reader that did not end", ("AtomSpectraTcpAcquisition.cs", "if (thread.Join(0)) thread = null;", "thread = null; if (thread != null && thread.Join(0)) thread = null;"), ["fix-dispose-stuck"]),
+        ("dispose-waits-5s", "round 4: Dispose waits 5 s more on the calling thread for a reader that does not end", ("AtomSpectraTcpAcquisition.cs", "if (thread.Join(0)) thread = null;", "if (thread.Join(5000)) thread = null;"), ["fix-dispose-stuck"]),
+        ("readlog-empty-on-lock", "round 4: a log that stays locked reads as an empty list", ("SessionHarness.cs", 'throw new IOException("the log of the mock could not be read in 5 attempts: " + path);', "return result;"), ["fix-readlog-locked"]),
         ("dispose-late-connect", "T4: a connect that returns after Dispose still sends the queued commands", ("AtomSpectraTcpAcquisition.cs", "if (!alive) { created.Dispose(); break; }", ""), ["fix-dispose-stuck"]),
         # PR37 fix, TCP
         ("reset-copied", "a drop of the board's counters goes to the document (no reset guard)", ("AtomSpectraTcpSession.cs", "if (e.ElapsedTime < guardTime || total < guardTotal || channel >= 0)", "if (false)"), ["fix-reset"]),

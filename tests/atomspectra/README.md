@@ -88,16 +88,19 @@ MSBuild and takes hours. Run it separately, by hand, for every change in the Ato
 (seconds, Python only) of the stand's own verdicts: the drivers, the REST mock and the recorded
 fixtures.
 
-Last full run: 2026-12-06, working tree of round 3 (built into `bin/Release_atst_r3`, `test_stand.py` 19/19),
+Last full run: 2026-12-07, working tree of round 4 (built into `bin/Release_atst_r4`, `test_stand.py` 23/23),
 `run_review_tests.py` with `REST_NO_SOURCE_MUTATIONS=1`:
 
-* TCP: real build 41/41, source build 39/41 plus 2 `n/a` (`fix-ctl-clear`, `fix-ctl-reset` need the controller of the real build), mutations red 38/38.
+* TCP: real build 42/42, source build 40/42 plus 2 `n/a` (`fix-ctl-clear`, `fix-ctl-reset` need the controller of the real build), mutations red 39/39.
+  Round 4: `Dispose` no longer waits for the reader on the calling thread (5223 / 5213 ms before, 205-218 ms after; `dispose-waits-5s` red);
+  `ReadCommands` of the harness throws when the log of the mock stays locked (`fix-readlog-locked`; `readlog-empty-on-lock` red).
   A scenario that did not run or checked nothing is `n/a` / NOT RUN, never a pass and never a caught mutation.
   `fix-reset` and `fix-ctl-reset` failed in round 2 for a test fault: the mock dropped the link before `-sta` went out (now the drop
   comes after the probe). `fix-orphan-sto` and `fix-clear-orphan` failed for a product defect: the reader of a deferred `-sto` closed
   the socket at once and the board lost the command (red in 1 of 8 to 12 of 16 runs before, 0 of 32 after; `fix-orphan-sto-late`
   red 3/3 before, 0/5 after). `fix-reset-early` is a drop before the first snapshot of the new run (`startnew-guard-zero` is red there only).
-* REST: real build 278/278, source build 278/278, real-build mutations red 43/43. Source
+* REST: real build 278/278 (n/a 0), source build 210/278 plus 68 `n/a` (a scenario that ran no check is counted apart, never a pass:
+  `runner_common.rest_na`, `count_verdicts`), real-build mutations red 43/43. Source
   mutations were NOT run in the full run; run apart (`deadline-ignored`, `browse-overstays`, `pr37-json-copy`, `BM10-no-network-waits`,
   `FX10-2a-no-jump-cap`, `FX6-one-window-1500`, `retry-no-budget`, `attempt-third`, `attempt-quarter`): all red, the unmutated build green.
 * `rv-wait-close` on the real build: 8 runs in a row and 8 parallel, all PASS.

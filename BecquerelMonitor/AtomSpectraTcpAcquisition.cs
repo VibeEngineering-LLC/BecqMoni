@@ -266,7 +266,7 @@ namespace BecquerelMonitor
 
         public void Start()
         {
-            if (thread != null) return;
+            if (thread != null && thread.IsAlive) return;
             alive = true;
             thread = new Thread(Run) { IsBackground = true, Name = "AtomSpectraTcp" };
             thread.Start();
@@ -469,9 +469,10 @@ namespace BecquerelMonitor
                     IAtomSpectraTcpTransport open = transport;
                     if (open != null) try { open.Close(); } catch { }
                 }
-                // a reader that did not end keeps its reference: WaitExit goes on telling the truth, and it disposes the transport itself
-                if (!thread.Join(5000)) Trace.WriteLine("AtomSpectraTcp thread did not stop within 5000 ms");
-                else thread = null;
+                // no further wait on the calling thread (it may be the interface thread): a reader that is still alive keeps its reference,
+                // WaitExit goes on telling the truth, Start adds no second reader beside it, and it disposes the transport itself
+                if (thread.Join(0)) thread = null;
+                else Trace.WriteLine("AtomSpectraTcp thread did not stop within the Dispose wait");
             }
             if (transport != null)
             {

@@ -583,7 +583,8 @@ namespace SessionHarness
                     Thread.Sleep(100);
                 }
             }
-            return result;
+            // a log that cannot be read is not "nothing was sent": the checks of an empty list would pass on it
+            throw new IOException("the log of the mock could not be read in 5 attempts: " + path);
         }
     }
 }
@@ -660,6 +661,7 @@ namespace SessionHarness
                 case "fix-clear-gone": body = FixClearGone; break;
                 case "fix-clear-orphan": body = FixClearOrphan; break;
                 case "fix-dispose-stuck": body = FixDisposeStuck; break;
+                case "fix-readlog-locked": body = FixReadLogLocked; break;
                 default: return false;
             }
             if (args.Length < 3)
@@ -1048,6 +1050,26 @@ namespace SessionHarness
             public long NowMs => clock.ElapsedMilliseconds;
         }
 
+        // review round 4: ReadCommands on a log that stays locked fails loudly (an empty list would let every "nothing was sent" check pass); on a readable log it still reads
+        static int FixReadLogLocked(int port, string log)
+        {
+            string path = Path.Combine(Path.GetTempPath(), "readlog_" + Guid.NewGuid().ToString("N") + ".jsonl");
+            File.WriteAllText(path, "{\"conn\": 1, \"cmd\": \"-sta\"}\n");
+            try
+            {
+                FixCheck(ReadCommands(path).Count == 1, "a readable log is read (one command)");
+                bool threw = false;
+                using (var locked = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                {
+                    try { ReadCommands(path); }
+                    catch (IOException) { threw = true; }
+                }
+                FixCheck(threw, "a log that stays locked is an error, not an empty list");
+            }
+            finally { try { File.Delete(path); } catch { } }
+            return FixVerdict();
+        }
+
         // T4 (review): Dispose unblocks what it can (the connection, a pending connect); a reader it cannot stop is not reported as ended, gets no second one beside it and writes nothing to the board afterwards
         static int FixDisposeStuck(int port, string log)
         {
@@ -1058,7 +1080,11 @@ namespace SessionHarness
             a.Start();
             FixCheck(t.Entered.WaitOne(3000), "the reader is in Open");
 
+            var swA = System.Diagnostics.Stopwatch.StartNew();
             a.Dispose();
+            int msA = (int)swA.ElapsedMilliseconds;
+            Console.WriteLine("Dispose of a reader stuck in Open: " + msA + " ms");
+            FixCheck(msA < 1000, "Open: Dispose does not wait out its 5 s on the calling thread (" + msA + " ms)");
             FixCheck(!a.WaitExit(0), "Open: after a Dispose that could not stop it, the reader is not reported as ended");
 
             t.Gate.Set();
@@ -1077,7 +1103,7 @@ namespace SessionHarness
             a3.Dispose();
             var ms = sw.ElapsedMilliseconds;
             FixCheck(ms < 2000, "Dispose does not wait out its 5 s for a Read that the close ends (" + ms + " ms)");
-            FixCheck(a3.WaitExit(0), "closing the connection is what ends that Read");
+            FixCheck(a3.WaitExit(1000), "closing the connection is what ends that Read");
 
             // Case B: stuck in Read
             int made = 0;
@@ -1086,7 +1112,11 @@ namespace SessionHarness
             a2.Start();
             FixCheck(t2.Entered.WaitOne(3000), "the reader is in Read");
 
+            var swB = System.Diagnostics.Stopwatch.StartNew();
             a2.Dispose();
+            int msB = (int)swB.ElapsedMilliseconds;
+            Console.WriteLine("Dispose of a reader stuck in Read: " + msB + " ms");
+            FixCheck(msB < 1000, "Read: Dispose does not wait out its 5 s on the calling thread (" + msB + " ms)");
             FixCheck(!a2.WaitExit(0), "Read: after a Dispose that could not stop it, the reader is not reported as ended");
             FixCheck(t2.Closed, "Read: Dispose closes the connection to unblock the reader");
             a2.Start(); Thread.Sleep(500);
@@ -1107,7 +1137,7 @@ namespace SessionHarness
             int ms4 = (int)sw2.ElapsedMilliseconds;
             Console.WriteLine("Dispose during a pending connect: " + ms4 + " ms");
             FixCheck(ms4 < 1000, "Dispose abandons the pending connect (" + ms4 + " ms; waited out it takes about 1.5 s more)");
-            FixCheck(a4.WaitExit(0), "the reader of the abandoned connect has ended");
+            FixCheck(a4.WaitExit(1000), "the reader of the abandoned connect has ended");
             held.Close();
 
             return FixVerdict();

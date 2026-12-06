@@ -9,6 +9,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import run_review_tests
+import runner_common
 import rest_suite
 import run_window_checks
 from test_review2 import ContradictoryFixtureTests, NoBareJoinTests, MockOwnPortTests, NoProbedPortTests   # noqa: F401
@@ -273,6 +274,32 @@ class WindowMutantExitTests(unittest.TestCase):
 
     def test_all_red_passes(self):
         self.assertEqual(self.run_script(False), 0)
+
+
+class RestNaTests(unittest.TestCase):
+    """round 4: a REST scenario that ran no check (n/a on the source build) is counted apart, never as a pass"""
+
+    NA = "n/a: the controller is not in this build\nchecks executed: 0\nPASS f5-ctl-calib\n"
+    GOOD = "ok\nchecks executed: 12\nPASS f5-ctl-calib\n"
+    MENTION = "check: two boards found (incomplete n/a)\nchecks executed: 5\nPASS bm10\n"
+
+    def test_na_text_is_na(self):
+        self.assertTrue(runner_common.rest_na(self.NA))
+
+    def test_executed_checks_are_not_na(self):
+        self.assertFalse(runner_common.rest_na(self.GOOD))
+        self.assertFalse(runner_common.rest_na(self.MENTION))
+
+    def test_count_verdicts_keeps_na_out_of_passed(self):
+        res = {"a": (True, self.GOOD), "b": (True, self.NA), "c": (False, "FAIL"), "d": (None, "no mock")}
+        self.assertEqual(runner_common.count_verdicts(res), (1, 1))
+
+    def test_print_results_does_not_say_pass_for_na(self):
+        name = rest_suite.SCENARIOS[0][0]
+        with contextlib.redirect_stdout(io.StringIO()) as buf:
+            rest_suite.print_results("T", {name: (True, self.NA)})
+        self.assertIn("n/a", buf.getvalue())
+        self.assertNotIn("PASS", buf.getvalue())
 
 
 if __name__ == "__main__":

@@ -74,6 +74,26 @@ def verdict(stdout, returncode, mock_lost):
     return returncode == 0
 
 
+def rest_na(text):
+    """True when the output of a REST harness is n/a: a line that starts with 'n/a:' and no check executed.
+    A run that checked nothing has not passed; the suite counts it apart, as the TCP suite does."""
+    text = text or ""
+    has_line = any(line.strip().startswith("n/a:") for line in text.splitlines())
+    m = re.search(r"checks executed: (\d+)", text)
+    return has_line and (m is None or int(m.group(1)) == 0)
+
+
+def count_verdicts(results):
+    """(passed, n/a) of the results {name: (ok, text)}: ok True with n/a text is n/a, not passed; ok False or None counts as neither."""
+    passed = na = 0
+    for ok, text in results.values():
+        if ok is True and rest_na(text):
+            na += 1
+        elif ok is True:
+            passed += 1
+    return passed, na
+
+
 def failed_names(results):
     """Sorted names from results dict where ok is False (None = did not run, excluded)."""
     return sorted(n for n, (ok, _) in results.items() if ok is False)

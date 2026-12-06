@@ -938,7 +938,8 @@ def print_results(tag, results):
     for name, _ in SCENARIOS:
         if name in results:
             ok, text = results[name]
-            print(f"{tag} {name}: {'PASS' if ok else 'FAIL'}")
+            import runner_common
+            print(f"{tag} {name}: {'n/a' if ok and runner_common.rest_na(text) else 'PASS' if ok else 'FAIL'}")
             if not ok:
                 for line in text.splitlines():
                     print("    " + line)
@@ -1064,7 +1065,8 @@ def run_rest_suite(exe_dir, src_dir, work_dir):
     base_scn = [] if os.environ.get("REST_SKIP_BASE") else SCENARIOS   # a shard of the mutations (run_mutations_subset.py) does not repeat the base
     res = run_many(ref, base_scn)
     print_results("REST BASE real", res)
-    real_ok = sum(1 for ok, _ in res.values() if ok)
+    import runner_common
+    real_ok, real_na = runner_common.count_verdicts(res)   # n/a is a run that checked nothing: not a pass
     checks_ok = real_only_checks("REST BASE real", res) if base_scn else True   # a real-build-only scenario that executed no checks (n/a) is a failure
     locale_ok = True if os.environ.get("REST_SKIP_BASE") else run_locales(ref)   # the text checks in English and in Russian
 
@@ -1072,7 +1074,7 @@ def run_rest_suite(exe_dir, src_dir, work_dir):
     build_src(src, src_dir, [])
     res2 = run_many(src, base_scn)
     print_results("REST BASE src", res2)
-    src_ok = sum(1 for ok, _ in res2.values() if ok)
+    src_ok, src_na = runner_common.count_verdicts(res2)
 
     red = 0
     exactly_one = 0
@@ -1108,13 +1110,13 @@ def run_rest_suite(exe_dir, src_dir, work_dir):
                             print(f"    [{mid}/{n}] {line}")
 
     n = len(SCENARIOS)
-    print(f"rest mock tests (base, real build): {real_ok}/{n}")
-    print(f"rest mock tests (base, source build): {src_ok}/{n}")
+    print(f"rest mock tests (base, real build): {real_ok}/{n}, n/a: {real_na}")
+    print(f"rest mock tests (base, source build): {src_ok}/{n}, n/a: {src_na}")
     print(f"rest mutations red: {red}/{len(MUTATIONS)}")
     print(f"rest key mutations reddening exactly one test: {exactly_one}/{full_total}")
     print("(exactly one is informative: the verdict counts every mutation reddening its own target)")
     real_mut_ok = run_real_mutations(src_dir, rest_dir)   # mutations of the controller and the forms on the real build, in the automatic set
-    base_ok = real_ok == len(base_scn) and src_ok == len(base_scn)   # a skipped base (REST_SKIP_BASE) has nothing to fail
+    base_ok = real_ok == len(base_scn) and src_ok + src_na == len(base_scn)   # a skipped base (REST_SKIP_BASE) has nothing to fail
     return base_ok and red == len(MUTATIONS) and checks_ok and real_mut_ok and locale_ok
 
 
