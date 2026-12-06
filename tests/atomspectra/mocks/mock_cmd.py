@@ -41,6 +41,8 @@ def main():
     # --lose-conns N: on the first N connections
     parser.add_argument("--lose", type=str, default=None)
     parser.add_argument("--lose-conns", type=int, default=1)
+    # --drop-on CMD: on the first connection the board closes the socket when -CMD arrives (no answer); with --down-ms the listener stays shut that long
+    parser.add_argument("--drop-on", type=str, default=None)
     parser.add_argument("--silent-after", type=int, default=-1)
     parser.add_argument("--first-delay", type=float, default=0.0)
     # --late-read MS: on every connection but the first the board starts to read MS ms after the accept, while it already streams
@@ -146,6 +148,10 @@ def main():
                             if args.lose and k < args.lose_conns and text.strip() == "-" + args.lose:
                                 if k == 0 and args.down_ms > 0: listener.close()   # the reconnect finds nobody until the down time is over
                                 continue
+                            if args.drop_on and k == 0 and text.strip() == "-" + args.drop_on:
+                                if args.down_ms > 0: listener.close()
+                                conn.close()
+                                break
                             if args.honor_rst and text.strip() == "-rst":
                                 state["reset_from"] = g
                             if args.mute and k == 0 and text.strip() == "-" + args.mute:
@@ -268,7 +274,7 @@ def main():
         connections_served += 1
 
         # Handle down-ms after drop on connection 0
-        if (dropped or args.lose) and k == 0 and args.down_ms > 0:
+        if (dropped or args.lose or args.drop_on) and k == 0 and args.down_ms > 0:
             listener.close()
             time.sleep(args.down_ms / 1000.0)
             listener = create_listener()

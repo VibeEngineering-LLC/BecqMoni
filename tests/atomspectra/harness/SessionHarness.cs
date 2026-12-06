@@ -660,6 +660,7 @@ namespace SessionHarness
                 case "fix-clear-quiet": body = FixClearQuiet; break;
                 case "fix-clear-gone": body = FixClearGone; break;
                 case "fix-clear-orphan": body = FixClearOrphan; break;
+                case "fix-clear-drop-wait": body = FixClearDropWait; break;
                 case "fix-dispose-stuck": body = FixDisposeStuck; break;
                 case "fix-readlog-locked": body = FixReadLogLocked; break;
                 default: return false;
@@ -890,6 +891,31 @@ namespace SessionHarness
             Console.WriteLine("stop=" + stop + " waits=" + waits + " second=" + second + " asked=" + asked + " " + Joined(cmds));
             FixCheck(cmds.Any(kv => kv.Key == 1 && kv.Value == "-rst"), "the queued -rst went to the new connection (and was lost there)");
             FixCheck(asked == 1 || cmds.Any(kv => kv.Key >= 2 && kv.Value == "-rst"), "the next Start does not silently go on with the board that was never reset");
+            return FixVerdict();
+        }
+        // review round 5: the link breaks while the Clear waits for -ok to -rst; the -rst queued for the reconnect must go out on the FIRST new connection (a drop flag left from the Clear must not drop that connection again)
+        static int FixClearDropWait(int port, string log)
+        {
+            var g = new object();
+            var given = new List<int>();
+            var s = new AtomSpectraTcpSession("127.0.0.1", port, 1000, 1000, null);
+            s.DataReady += (o, e) => { lock (g) { given.Add(e.ElapsedTime); } };
+            s.Ask = q => AtomSpectraRestStartChoice.Cancel;
+            var outcome = s.Begin(false, 1000);
+            FixCheck(outcome == AtomSpectraTcpBeginOutcome.Started, "session starts");
+            WaitUntil(() => { lock (g) { return given.Count >= 3; } }, 8000);
+
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            s.Clear(1000);
+            bool arrived = WaitUntil(() => ReadCommands(log).Any(kv => kv.Key >= 1 && kv.Value == "-rst"), 15000);
+            long ms = watch.ElapsedMilliseconds;
+            var cmds = ReadCommands(log);
+            s.Detach();
+            s.Dispose();
+            Console.WriteLine("-rst after the drop: " + ms + " ms " + Joined(cmds));
+            FixCheck(arrived, "the -rst queued for the reconnect reaches the board");
+            FixCheck(cmds.Any(kv => kv.Key == 1 && kv.Value == "-rst"), "the -rst goes out on the first new connection, not the second");
+            FixCheck(ms < 6000, "the -rst reaches the board within 6 s of the Clear (" + ms + " ms)");
             return FixVerdict();
         }
         // T1 (review): -rst is lost on every connection - the old spectrum never returns to the cleared document, the Clear waits for the next Start
