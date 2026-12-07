@@ -128,7 +128,7 @@ def load_module(name, path):
 
 
 class RecordedCaseTests(unittest.TestCase):
-    """S2: the board always reports sum(bins) == total"""
+    """the board always reports sum(bins) == total"""
 
     def test_recorded_files(self):
         pattern = os.path.join(STAND, "fixtures", "responses", "*.json")
@@ -176,7 +176,7 @@ class RecordedCaseTests(unittest.TestCase):
 
 
 class MockPortTests(unittest.TestCase):
-    """S4: the mock takes its own port and keeps it"""
+    """the mock takes its own port and keeps it"""
 
     def start(self, *extra):
         tmp = tempfile.mkdtemp()
@@ -253,7 +253,7 @@ class MockPortTests(unittest.TestCase):
 
 
 class WindowMutantExitTests(unittest.TestCase):
-    """S10: a survived or unchecked window mutant is not a pass"""
+    """a survived or unchecked window mutant is not a pass"""
 
     def run_script(self, verdict):
         with mock.patch.object(rest_suite, "build_real_mutant", return_value="exe"), \
@@ -277,7 +277,7 @@ class WindowMutantExitTests(unittest.TestCase):
 
 
 class RestNaTests(unittest.TestCase):
-    """round 4: a REST scenario that ran no check (n/a on the source build) is counted apart, never as a pass"""
+    """a REST scenario that ran no check (n/a on the source build) is counted apart, never as a pass"""
 
     NA = "n/a: the controller is not in this build\nchecks executed: 0\nPASS f5-ctl-calib\n"
     GOOD = "ok\nchecks executed: 12\nPASS f5-ctl-calib\n"

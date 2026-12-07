@@ -665,7 +665,7 @@ MUTATIONS = [
 import bm21_mutations   # #BM-21: the source mutations of the firmware version warning
 MUTATIONS.extend(bm21_mutations.MUTATIONS)
 
-import review_fixes   # review findings of 2026-12-05: scenarios, mutations, the port of the mock
+import review_fixes   # scenarios, mutations, the port of the mock
 SCENARIOS.extend(review_fixes.SCENARIOS)
 REAL_ONLY_MIN_CHECKS.update(review_fixes.REAL_ONLY_MIN_CHECKS)
 MUTATIONS.extend(review_fixes.MUTATIONS)

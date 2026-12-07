@@ -55,7 +55,7 @@ namespace BecquerelMonitor
                 label.Text = Resources.AtomSpectraRestWait;
                 wait.Controls.Add(label);
 
-                // R4 (review): only the person's close is refused; a shutdown of Windows or an end of the task goes through
+                // only the person's close is refused; a shutdown of Windows or an end of the task goes through
                 wait.FormClosing += (s, e) => { if (!done && e.CloseReason == CloseReason.UserClosing) e.Cancel = true; };
 
                 wait.Shown += (s, e) => ThreadPool.QueueUserWorkItem(_ =>

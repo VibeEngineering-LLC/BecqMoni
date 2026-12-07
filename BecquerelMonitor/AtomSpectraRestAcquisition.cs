@@ -164,7 +164,7 @@ namespace BecquerelMonitor
                     return null;
                 }
 
-                // R3 (review): a "channels" that is present but no whole number is a broken snapshot; only a missing field is the old answer
+                // a "channels" that is present but no whole number is a broken snapshot; only a missing field is the old answer
                 int declared = -1;
                 if (o.ContainsKey("channels") && !WholeField(o, "channels", double.NaN, out declared))
                 {

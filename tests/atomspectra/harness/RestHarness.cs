@@ -119,7 +119,7 @@ namespace RestHarness
             return cond();
         }
 
-        // R1 (review): a Start that comes while the deferred -sto is being sent. inFlight false: the retry has not entered the send gate yet -
+        // a Start that comes while the deferred -sto is being sent. inFlight false: the retry has not entered the send gate yet -
         // the new Start cancels it and no -sto follows; true: the send is under way - the new Start waits until it is over.
         static void DeferredStopRace(bool inFlight, bool stuck = false)
         {

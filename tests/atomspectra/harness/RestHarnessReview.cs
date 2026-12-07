@@ -1,4 +1,4 @@
-// Review findings R1 (the bound of the wait), R3, R4, R5: scenarios deferred-stop-stuck, rv-rest-channels, rv-wait-close, rv-unhook.
+// Scenarios deferred-stop-stuck, rv-rest-channels, rv-wait-close, rv-unhook.
 // rv-wait-close and rv-unhook need the controller or the windows: real build only (the source build prints n/a).
 
 using System;
@@ -54,7 +54,7 @@ namespace RestHarness
             }
         }
 
-        // R3: a "channels" that is not a usable number is a broken snapshot, not an absent field.
+        // a "channels" that is not a usable number is a broken snapshot, not an absent field.
         static void RvRestChannels()
         {
             Func<string, string> json = extra => "{\"bins\":[" + string.Join(",", Enumerable.Repeat("0", 8192)) + "],\"time\":1" + extra + "}";
@@ -79,7 +79,7 @@ namespace RestHarness
             Check(AtomSpectraRestSpectrum.Parse(json(",\"channels\":8192"), 0, out ok2) != null, "\"channels\":8192 is taken");
         }
 
-        // R4: the wait window refuses only the person's close; a shutdown of Windows or a close from outside is let through, and then no default value is passed off as the result.
+        // the wait window refuses only the person's close; a shutdown of Windows or a close from outside is let through, and then no default value is passed off as the result.
         static void RvWaitClose()
         {
             Type ui = Type.GetType("BecquerelMonitor.AtomSpectraRestUi, BecquerelMonitor");
@@ -237,7 +237,7 @@ namespace RestHarness
                 AtomSpectraTcpLog.LineAdded -= OnLineAdded;
             }
         }
-        // R5: closing the session takes its static hooks down, and only its own.
+        // closing the session takes its static hooks down, and only its own.
         static void RvUnhook()
         {
             BindingFlags np = BindingFlags.NonPublic | BindingFlags.Instance;

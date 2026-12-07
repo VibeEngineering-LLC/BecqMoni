@@ -15,7 +15,7 @@ network access are needed.
 | `hidden_desktop.py` | Starts a harness on a desktop of its own (`CreateDesktop`): the forms and message boxes a harness opens never appear on the desktop of the person at the machine. `rest_suite.py` runs every REST harness through it. |
 | `run_window_checks.py`, `run_window_mutants.py` | The window checks of an external stand (the real `MainForm` on a hidden desktop): only with `PR2_GUI_DIR`; without it they print SKIPPED, which is not a pass, and `run_window_mutants.py` exits with 1. |
 | `test_stand.py` | Quick tests of the stand itself (no build): the verdicts of the drivers, the port of the REST mock, the sums of the recorded fixtures. |
-| `review_fixes.py` | Scenarios and mutations of the review fixes of 2026-12-05 and the reading of the mock's port. |
+| `review_fixes.py` | REST scenarios and mutations for the deferred `-sto`, `channels`, the wait window and the static hooks; the reading of the mock's port. |
 | `harness/*.cs` | Test harnesses compiled against `BecquerelMonitor.exe` (`RestHarness*.cs` for REST, `SessionHarness.cs` and `CalHarness.cs` for TCP). |
 | `mocks/*.py` | Mock boards: `mock_rest.py` (REST), `mock_cmd.py` (TCP command bridge), `mock_board.py` and `mock_cal.py` (TCP framing and calibration). |
 | `fixtures/` | Recorded board responses read by the mocks and the harness: `responses/` (cases for `mock_rest.py --cases`) and `spectrum_sample.json`. |
@@ -88,25 +88,12 @@ MSBuild and takes hours. Run it separately, by hand, for every change in the Ato
 (seconds, Python only) of the stand's own verdicts: the drivers, the REST mock and the recorded
 fixtures.
 
-Last full run: 2026-12-07, working tree of round 5 (built into `bin/Release_atst_r4`, `test_stand.py` 23/23),
-`run_review_tests.py` with `REST_NO_SOURCE_MUTATIONS=1`:
+Result of a full run (`run_review_tests.py` with `REST_NO_SOURCE_MUTATIONS=1`; source mutations of the REST suite not included):
 
 * TCP: real build 43/43, source build 41/43 plus 2 `n/a` (`fix-ctl-clear`, `fix-ctl-reset` need the controller of the real build), mutations red 40/40.
-  Round 5: a drop asked by a Clear while the link was already down no longer drops the fresh connection again (`fix-clear-drop-wait`: `-rst`
-  on connection 2 at 6.2 s before, on connection 1 at 5.2 s after; `drop-flag-stays` red).
-  Round 4: `Dispose` no longer waits for the reader on the calling thread (5223 / 5213 ms before, 205-218 ms after; `dispose-waits-5s` red);
-  `ReadCommands` of the harness throws when the log of the mock stays locked (`fix-readlog-locked`; `readlog-empty-on-lock` red).
-  A scenario that did not run or checked nothing is `n/a` / NOT RUN, never a pass and never a caught mutation.
-  `fix-reset` and `fix-ctl-reset` failed in round 2 for a test fault: the mock dropped the link before `-sta` went out (now the drop
-  comes after the probe). `fix-orphan-sto` and `fix-clear-orphan` failed for a product defect: the reader of a deferred `-sto` closed
-  the socket at once and the board lost the command (red in 1 of 8 to 12 of 16 runs before, 0 of 32 after; `fix-orphan-sto-late`
-  red 3/3 before, 0/5 after). `fix-reset-early` is a drop before the first snapshot of the new run (`startnew-guard-zero` is red there only).
-* REST: real build 278/278 (n/a 0), source build 210/278 plus 68 `n/a` (a scenario that ran no check is counted apart, never a pass:
-  `runner_common.rest_na`, `count_verdicts`), real-build mutations red 43/43. Source
-  mutations were NOT run in the full run; run apart (`deadline-ignored`, `browse-overstays`, `pr37-json-copy`, `BM10-no-network-waits`,
-  `FX10-2a-no-jump-cap`, `FX6-one-window-1500`, `retry-no-budget`, `attempt-third`, `attempt-quarter`): all red, the unmutated build green.
-* `rv-wait-close` on the real build: 8 runs in a row and 8 parallel, all PASS.
-* Window checks: SKIPPED (`PR2_GUI_DIR` not set). A real instrument was not used.
+* REST: real build 278/278 (n/a 0), source build 210/278 plus 68 `n/a`, real-build mutations red 43/43.
+* A scenario that did not run or checked nothing is `n/a` / NOT RUN, never a pass and never a caught mutation.
+* Window checks run only with `PR2_GUI_DIR` set; without it they are SKIPPED, which is not a pass.
 
 ## What is in the suites
 
@@ -117,13 +104,13 @@ Last full run: 2026-12-07, working tree of round 5 (built into `bin/Release_atst
   Russian), so a check of a text that comes from the resources accepts both. The source build
   compiles the client sources with a stub of `Properties.Resources` (the English values of
   `Resources.resx`) and of `AppUi`. The questions and messages of the controller scenarios (`bm22-*`, `pr2-*`, `*a275-*`) are answered and recorded through the test seam `AppUi.Probe` (always `null` in the program).
-* TCP suite: 41 mock scenarios (real build and source build).
+* TCP suite: 43 mock scenarios (real build and source build).
 * Mutations show that the tests can fail. Each mutation patches a copy of the client source (the
   `(file, old text, new text)` triples in `rest_suite.py` and `run_review_tests.py`) and expects
   its target scenario to turn red:
   * `MUTATIONS` in `rest_suite.py` (with `bm21_mutations.py`, `review_fixes.py`): 146 source mutations (a full run takes many hours; select some
     with `python run_mutations_subset.py <exeDir> <srcDir> <workDir> id1,id2`).
   * `REAL_MUTATIONS` in `rest_suite.py` (with `bm21_mutations.py`, `pr2_mutations.py`, `pr2_mutations_tcp.py`, `review_fixes.py`): 43 mutations of the real build, run by default.
-  * `run_review_tests.py`: 33 TCP mutations.
+  * `run_review_tests.py`: 40 TCP mutations.
   * The `old text` of a mutation must match the source exactly. If a source file changes, a
     mutation whose text no longer matches fails to build and has to be updated.

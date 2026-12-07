@@ -586,7 +586,7 @@ namespace BecquerelMonitor
                             }
                         }
                         reconnectBatch = outgoing.Count;
-                        // review round 5: a drop asked for while the link was already down is done by this fresh connection; it must not be dropped again before the queued -rst goes out
+                        // a drop asked for while the link was already down is done by this fresh connection; it must not be dropped again before the queued -rst goes out
                         forceReconnect = false;
                         ownDrop = false;
                         announceIfRetryFails = false;

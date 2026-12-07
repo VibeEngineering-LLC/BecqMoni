@@ -761,7 +761,7 @@ namespace SessionHarness
             return FixVerdict();
         }
 
-        // T1 (review): -rst of an explicit Clear is lost on a live link - it goes again on a new connection, the old spectrum does not stay
+        // -rst of an explicit Clear is lost on a live link - it goes again on a new connection, the old spectrum does not stay
         static int FixClearLost(int port, string log)
         {
             var g = new object();
@@ -893,7 +893,7 @@ namespace SessionHarness
             FixCheck(asked == 1 || cmds.Any(kv => kv.Key >= 2 && kv.Value == "-rst"), "the next Start does not silently go on with the board that was never reset");
             return FixVerdict();
         }
-        // review round 5: the link breaks while the Clear waits for -ok to -rst; the -rst queued for the reconnect must go out on the FIRST new connection (a drop flag left from the Clear must not drop that connection again)
+        // the link breaks while the Clear waits for -ok to -rst; the -rst queued for the reconnect must go out on the FIRST new connection (a drop flag left from the Clear must not drop that connection again)
         static int FixClearDropWait(int port, string log)
         {
             var g = new object();
@@ -918,7 +918,7 @@ namespace SessionHarness
             FixCheck(ms < 6000, "the -rst reaches the board within 6 s of the Clear (" + ms + " ms)");
             return FixVerdict();
         }
-        // T1 (review): -rst is lost on every connection - the old spectrum never returns to the cleared document, the Clear waits for the next Start
+        // -rst is lost on every connection - the old spectrum never returns to the cleared document, the Clear waits for the next Start
         static int FixClearLostAll(int port, string log)
         {
             var gate = new object();
@@ -970,7 +970,7 @@ namespace SessionHarness
             return FixVerdict();
         }
 
-        // T1, the control: the board resets but its -ok is lost - the lower counters confirm the reset, no second -rst, no dropped link, nothing held back
+        // the control: the board resets but its -ok is lost - the lower counters confirm the reset, no second -rst, no dropped link, nothing held back
         static int FixClearMuteDone(int port, string log)
         {
             var gate = new object();
@@ -1076,7 +1076,7 @@ namespace SessionHarness
             public long NowMs => clock.ElapsedMilliseconds;
         }
 
-        // review round 4: ReadCommands on a log that stays locked fails loudly (an empty list would let every "nothing was sent" check pass); on a readable log it still reads
+        // ReadCommands on a log that stays locked fails loudly (an empty list would let every "nothing was sent" check pass); on a readable log it still reads
         static int FixReadLogLocked(int port, string log)
         {
             string path = Path.Combine(Path.GetTempPath(), "readlog_" + Guid.NewGuid().ToString("N") + ".jsonl");
@@ -1096,7 +1096,7 @@ namespace SessionHarness
             return FixVerdict();
         }
 
-        // T4 (review): Dispose unblocks what it can (the connection, a pending connect); a reader it cannot stop is not reported as ended, gets no second one beside it and writes nothing to the board afterwards
+        // Dispose unblocks what it can (the connection, a pending connect); a reader it cannot stop is not reported as ended, gets no second one beside it and writes nothing to the board afterwards
         static int FixDisposeStuck(int port, string log)
         {
             // Case A: stuck in Open
@@ -1183,7 +1183,7 @@ namespace SessionHarness
             public long NowMs => Inner.NowMs;
         }
 
-        // T2 (review): a Start while the -sto of an earlier Stop is still deferred does not throw that -sto away
+        // a Start while the -sto of an earlier Stop is still deferred does not throw that -sto away
         static int FixOrphanStop(int port, string log)
         {
             var s = new AtomSpectraTcpSession("127.0.0.1", port, 60000, 1000, null);
