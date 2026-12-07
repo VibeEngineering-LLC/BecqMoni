@@ -179,16 +179,16 @@ namespace RestHarness
                             try
                             {
                                 runAfterWait.Invoke(null, null);
-                                Check(true, "a held action that throws does not escape RunAfterWait (round 2)");
+                                Check(true, "a held action that throws does not escape RunAfterWait");
                             }
                             catch (TargetInvocationException tie)
                             {
-                                Check(false, "a held action that throws does not escape RunAfterWait (round 2): " + tie.InnerException.Message);
+                                Check(false, "a held action that throws does not escape RunAfterWait: " + tie.InnerException.Message);
                             }
 
                             Check(ran4 == 1 && ran5 == 1, "the actions before the failing one still run (ran " + ran4 + ", " + ran5 + ")");
                             held = (ICollection)afterWait.GetValue(null);
-                            Check(held.Count == 0, "no held action is left (round 2)");
+                            Check(held.Count == 0, "no held action is left");
                         }
                         finally
                         {
