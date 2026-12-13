@@ -1,0 +1,55 @@
+rows_year 31536000
+index_bytes_year 252288000
+index_mib_year 240.60
+v6 8192 3314.5 3398.5 100.05 14.6
+TXT 8192 352.4 420.4 12.58 116.0
+A495 1024 75.6 123.6 3.87 377.7
+A2217 1024 762.0 810.0 24.02 60.8
+iOS22200 1024 50.1 98.1 3.12 468.4
+iOS641 1024 564.1 612.1 18.21 80.2
+RAWu32 4096 16384.0 16432.0 482.85 3.0
+RAWu16 4096 8192.0 8240.0 242.25 6.0
+G64v6density 4096 1693.2 1741.2 51.38 28.4
+RAWu32 8192 32768.0 32816.0 964.05 1.5
+RAWu16 8192 16384.0 16432.0 482.85 3.0
+G64v6density 8192 3350.5 3398.5 100.05 14.6
+RAWu32 16384 65536.0 65584.0 1926.45 0.8
+RAWu16 16384 32768.0 32816.0 964.05 1.5
+G64v6density 16384 6665.0 6713.0 197.40 7.4
+inline_grid_k 2 25 751.88
+inline_grid_k 3 33 992.48
+u32_wrap_years 136.1925
+int32_years 68.0963
+i64_100ns_max_year 31197.7025
+uint32_unix_max_year 2106.1021
+mem_bytes_per_entry 129.55
+mem_projected_gib 3.80
+estimate_8B 240.60
+estimate_20B 601.50
+estimate_48B 1443.60
+estimate_64B 1924.80
+PC 2.3695 74.72
+AndroidEmu 6.1647 194.41
+transfer_20 675.50
+transfer_50 270.20
+transfer_100 135.10
+sample.aswf 167 67 1 119
+rebuilt_equals_stored True
+chain_ends_at_I True
+end7_crc_ok True
+sdk.aswf 489 174 3 425
+rebuilt_equals_stored True
+chain_ends_at_I True
+end7_crc_ok True
+demo.aswf 8410 4348 16 8242
+rebuilt_equals_stored True
+chain_ends_at_I True
+end7_crc_ok True
+bitflip_offset 4460
+prefix_accepted 1
+intact_after 14
+trunc_cut 8271 b9110000000000007912000000 41004002
+mixed.aswf 528007 524609 10 527887
+rebuilt_equals_stored True
+chain_ends_at_I True
+end7_crc_ok True

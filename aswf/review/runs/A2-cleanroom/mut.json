@@ -1,0 +1,224 @@
+[
+ {
+  "file": "mut/m1_rowbyte.aswf",
+  "errors": [
+   "row 0: row crc mismatch"
+  ],
+  "notes": [],
+  "json": {
+   "kind": "export",
+   "source": "native"
+  },
+  "hdr": {
+   "major": 7,
+   "minor": 0,
+   "J": 35,
+   "n0raw": 5,
+   "B": 0,
+   "r15": 0,
+   "mask": 0,
+   "r20": 0,
+   "crc_base": "00000000",
+   "H": "AC0B34DB"
+  },
+  "N0": 5,
+  "A": 67,
+  "L": 0,
+  "trailer": {
+   "R": 1,
+   "I": 119,
+   "crc_idx": "C2301A67"
+  },
+  "total": 0,
+  "total_d_gt0": 0,
+  "rows": [
+   {
+    "r": 0,
+    "error": "row crc mismatch"
+   }
+  ],
+  "seq_scan": {
+   "rows": 1,
+   "stop": 119,
+   "I": 119
+  }
+ },
+ {
+  "file": "mut/m2_trailer.aswf",
+  "fatal": "trailer crc"
+ },
+ {
+  "file": "mut/m3_code.aswf",
+  "errors": [
+   "row 0: row crc mismatch"
+  ],
+  "notes": [],
+  "json": {
+   "kind": "export",
+   "source": "native"
+  },
+  "hdr": {
+   "major": 7,
+   "minor": 0,
+   "J": 35,
+   "n0raw": 5,
+   "B": 0,
+   "r15": 0,
+   "mask": 0,
+   "r20": 0,
+   "crc_base": "00000000",
+   "H": "AC0B34DB"
+  },
+  "N0": 5,
+  "A": 67,
+  "L": 0,
+  "trailer": {
+   "R": 1,
+   "I": 119,
+   "crc_idx": "C2301A67"
+  },
+  "total": 0,
+  "total_d_gt0": 0,
+  "rows": [
+   {
+    "r": 0,
+    "error": "row crc mismatch"
+   }
+  ],
+  "seq_scan": {
+   "rows": 1,
+   "stop": 119,
+   "I": 119
+  }
+ },
+ {
+  "file": "mut/m4_pad.aswf",
+  "errors": [],
+  "notes": [
+   "nonzero padding group 0"
+  ],
+  "json": {
+   "kind": "export",
+   "source": "native"
+  },
+  "hdr": {
+   "major": 7,
+   "minor": 0,
+   "J": 35,
+   "n0raw": 5,
+   "B": 0,
+   "r15": 0,
+   "mask": 0,
+   "r20": 0,
+   "crc_base": "00000000",
+   "H": "AC0B34DB"
+  },
+  "N0": 5,
+  "A": 67,
+  "L": 0,
+  "trailer": {
+   "R": 1,
+   "I": 119,
+   "crc_idx": "C2301A67"
+  },
+  "total": 8,
+  "total_d_gt0": 8,
+  "rows": [
+   {
+    "r": 0,
+    "off": 67,
+    "S": 52,
+    "t": -1,
+    "d": 1500000,
+    "sess": 1,
+    "seq": 0,
+    "code": 64,
+    "grid": 0,
+    "X": 0,
+    "P": 4,
+    "N": 5,
+    "cal": null,
+    "sum": 8,
+    "tlv": {},
+    "nz": 3,
+    "mx": 4,
+    "counts_head": [
+     1,
+     0,
+     3,
+     4,
+     0
+    ]
+   }
+  ],
+  "seq_scan": {
+   "rows": 1,
+   "stop": 119,
+   "I": 119
+  }
+ },
+ {
+  "file": "mut/m5_val.aswf",
+  "errors": [],
+  "notes": [],
+  "json": {
+   "kind": "export",
+   "source": "native"
+  },
+  "hdr": {
+   "major": 7,
+   "minor": 0,
+   "J": 35,
+   "n0raw": 5,
+   "B": 0,
+   "r15": 0,
+   "mask": 0,
+   "r20": 0,
+   "crc_base": "00000000",
+   "H": "AC0B34DB"
+  },
+  "N0": 5,
+  "A": 67,
+  "L": 0,
+  "trailer": {
+   "R": 1,
+   "I": 119,
+   "crc_idx": "C2301A67"
+  },
+  "total": 9,
+  "total_d_gt0": 9,
+  "rows": [
+   {
+    "r": 0,
+    "off": 67,
+    "S": 52,
+    "t": -1,
+    "d": 1500000,
+    "sess": 1,
+    "seq": 0,
+    "code": 64,
+    "grid": 0,
+    "X": 0,
+    "P": 4,
+    "N": 5,
+    "cal": null,
+    "sum": 9,
+    "tlv": {},
+    "nz": 3,
+    "mx": 5,
+    "counts_head": [
+     1,
+     0,
+     3,
+     5,
+     0
+    ]
+   }
+  ],
+  "seq_scan": {
+   "rows": 1,
+   "stop": 119,
+   "I": 119
+  }
+ }
+]

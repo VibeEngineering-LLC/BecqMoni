@@ -1,0 +1,203 @@
+failures: 0
+max P_over_4N: 1.0 at gen=max_u32, n=1
+max g64_over_4N: 1.25 at gen=max_u32, n=1
+{"gen": "zeros", "n": 1, "code": 0, "P": 0, "g64_len": 1, "P_over_4N": 0.0, "g64_over_4N": 0.25, "ok": true}
+{"gen": "zeros", "n": 2, "code": 0, "P": 0, "g64_len": 1, "P_over_4N": 0.0, "g64_over_4N": 0.125, "ok": true}
+{"gen": "zeros", "n": 63, "code": 0, "P": 0, "g64_len": 1, "P_over_4N": 0.0, "g64_over_4N": 0.003968253968253968, "ok": true}
+{"gen": "zeros", "n": 64, "code": 0, "P": 0, "g64_len": 1, "P_over_4N": 0.0, "g64_over_4N": 0.00390625, "ok": true}
+{"gen": "zeros", "n": 65, "code": 0, "P": 0, "g64_len": 2, "P_over_4N": 0.0, "g64_over_4N": 0.007692307692307693, "ok": true}
+{"gen": "zeros", "n": 100, "code": 0, "P": 0, "g64_len": 2, "P_over_4N": 0.0, "g64_over_4N": 0.005, "ok": true}
+{"gen": "zeros", "n": 1000, "code": 0, "P": 0, "g64_len": 16, "P_over_4N": 0.0, "g64_over_4N": 0.004, "ok": true}
+{"gen": "zeros", "n": 1023, "code": 0, "P": 0, "g64_len": 16, "P_over_4N": 0.0, "g64_over_4N": 0.0039100684261974585, "ok": true}
+{"gen": "zeros", "n": 1024, "code": 0, "P": 0, "g64_len": 16, "P_over_4N": 0.0, "g64_over_4N": 0.00390625, "ok": true}
+{"gen": "zeros", "n": 1025, "code": 0, "P": 0, "g64_len": 17, "P_over_4N": 0.0, "g64_over_4N": 0.004146341463414634, "ok": true}
+{"gen": "zeros", "n": 4096, "code": 0, "P": 0, "g64_len": 64, "P_over_4N": 0.0, "g64_over_4N": 0.00390625, "ok": true}
+{"gen": "zeros", "n": 8191, "code": 0, "P": 0, "g64_len": 128, "P_over_4N": 0.0, "g64_over_4N": 0.00390672689537297, "ok": true}
+{"gen": "zeros", "n": 8192, "code": 0, "P": 0, "g64_len": 128, "P_over_4N": 0.0, "g64_over_4N": 0.00390625, "ok": true}
+{"gen": "zeros", "n": 16384, "code": 0, "P": 0, "g64_len": 256, "P_over_4N": 0.0, "g64_over_4N": 0.00390625, "ok": true}
+{"gen": "zeros", "n": 65536, "code": 0, "P": 0, "g64_len": 1024, "P_over_4N": 0.0, "g64_over_4N": 0.00390625, "ok": true}
+{"gen": "ones", "n": 1, "code": 1, "P": 1, "g64_len": 2, "P_over_4N": 0.25, "g64_over_4N": 0.5, "ok": true}
+{"gen": "ones", "n": 2, "code": 1, "P": 2, "g64_len": 2, "P_over_4N": 0.25, "g64_over_4N": 0.25, "ok": true}
+{"gen": "ones", "n": 63, "code": 64, "P": 9, "g64_len": 9, "P_over_4N": 0.03571428571428571, "g64_over_4N": 0.03571428571428571, "ok": true}
+{"gen": "ones", "n": 64, "code": 64, "P": 9, "g64_len": 9, "P_over_4N": 0.03515625, "g64_over_4N": 0.03515625, "ok": true}
+{"gen": "ones", "n": 65, "code": 64, "P": 11, "g64_len": 11, "P_over_4N": 0.04230769230769231, "g64_over_4N": 0.04230769230769231, "ok": true}
+{"gen": "ones", "n": 100, "code": 64, "P": 15, "g64_len": 15, "P_over_4N": 0.0375, "g64_over_4N": 0.0375, "ok": true}
+{"gen": "ones", "n": 1000, "code": 64, "P": 141, "g64_len": 141, "P_over_4N": 0.03525, "g64_over_4N": 0.03525, "ok": true}
+{"gen": "ones", "n": 1023, "code": 64, "P": 144, "g64_len": 144, "P_over_4N": 0.03519061583577713, "g64_over_4N": 0.03519061583577713, "ok": true}
+{"gen": "ones", "n": 1024, "code": 64, "P": 144, "g64_len": 144, "P_over_4N": 0.03515625, "g64_over_4N": 0.03515625, "ok": true}
+{"gen": "ones", "n": 1025, "code": 64, "P": 146, "g64_len": 146, "P_over_4N": 0.03560975609756097, "g64_over_4N": 0.03560975609756097, "ok": true}
+{"gen": "ones", "n": 4096, "code": 64, "P": 576, "g64_len": 576, "P_over_4N": 0.03515625, "g64_over_4N": 0.03515625, "ok": true}
+{"gen": "ones", "n": 8191, "code": 64, "P": 1152, "g64_len": 1152, "P_over_4N": 0.03516054205835673, "g64_over_4N": 0.03516054205835673, "ok": true}
+{"gen": "ones", "n": 8192, "code": 64, "P": 1152, "g64_len": 1152, "P_over_4N": 0.03515625, "g64_over_4N": 0.03515625, "ok": true}
+{"gen": "ones", "n": 16384, "code": 64, "P": 2304, "g64_len": 2304, "P_over_4N": 0.03515625, "g64_over_4N": 0.03515625, "ok": true}
+{"gen": "ones", "n": 65536, "code": 64, "P": 9216, "g64_len": 9216, "P_over_4N": 0.03515625, "g64_over_4N": 0.03515625, "ok": true}
+{"gen": "max_u32", "n": 1, "code": 4, "P": 4, "g64_len": 5, "P_over_4N": 1.0, "g64_over_4N": 1.25, "ok": true}
+{"gen": "max_u32", "n": 2, "code": 4, "P": 8, "g64_len": 9, "P_over_4N": 1.0, "g64_over_4N": 1.125, "ok": true}
+{"gen": "max_u32", "n": 63, "code": 4, "P": 252, "g64_len": 253, "P_over_4N": 1.0, "g64_over_4N": 1.003968253968254, "ok": true}
+{"gen": "max_u32", "n": 64, "code": 4, "P": 256, "g64_len": 257, "P_over_4N": 1.0, "g64_over_4N": 1.00390625, "ok": true}
+{"gen": "max_u32", "n": 65, "code": 4, "P": 260, "g64_len": 262, "P_over_4N": 1.0, "g64_over_4N": 1.0076923076923077, "ok": true}
+{"gen": "max_u32", "n": 100, "code": 4, "P": 400, "g64_len": 402, "P_over_4N": 1.0, "g64_over_4N": 1.005, "ok": true}
+{"gen": "max_u32", "n": 1000, "code": 4, "P": 4000, "g64_len": 4016, "P_over_4N": 1.0, "g64_over_4N": 1.004, "ok": true}
+{"gen": "max_u32", "n": 1023, "code": 4, "P": 4092, "g64_len": 4108, "P_over_4N": 1.0, "g64_over_4N": 1.0039100684261975, "ok": true}
+{"gen": "max_u32", "n": 1024, "code": 4, "P": 4096, "g64_len": 4112, "P_over_4N": 1.0, "g64_over_4N": 1.00390625, "ok": true}
+{"gen": "max_u32", "n": 1025, "code": 4, "P": 4100, "g64_len": 4117, "P_over_4N": 1.0, "g64_over_4N": 1.0041463414634146, "ok": true}
+{"gen": "max_u32", "n": 4096, "code": 4, "P": 16384, "g64_len": 16448, "P_over_4N": 1.0, "g64_over_4N": 1.00390625, "ok": true}
+{"gen": "max_u32", "n": 8191, "code": 4, "P": 32764, "g64_len": 32892, "P_over_4N": 1.0, "g64_over_4N": 1.003906726895373, "ok": true}
+{"gen": "max_u32", "n": 8192, "code": 4, "P": 32768, "g64_len": 32896, "P_over_4N": 1.0, "g64_over_4N": 1.00390625, "ok": true}
+{"gen": "max_u32", "n": 16384, "code": 4, "P": 65536, "g64_len": 65792, "P_over_4N": 1.0, "g64_over_4N": 1.00390625, "ok": true}
+{"gen": "max_u32", "n": 65536, "code": 4, "P": 262144, "g64_len": 263168, "P_over_4N": 1.0, "g64_over_4N": 1.00390625, "ok": true}
+{"gen": "max_u16", "n": 1, "code": 2, "P": 2, "g64_len": 3, "P_over_4N": 0.5, "g64_over_4N": 0.75, "ok": true}
+{"gen": "max_u16", "n": 2, "code": 2, "P": 4, "g64_len": 5, "P_over_4N": 0.5, "g64_over_4N": 0.625, "ok": true}
+{"gen": "max_u16", "n": 63, "code": 2, "P": 126, "g64_len": 127, "P_over_4N": 0.5, "g64_over_4N": 0.503968253968254, "ok": true}
+{"gen": "max_u16", "n": 64, "code": 2, "P": 128, "g64_len": 129, "P_over_4N": 0.5, "g64_over_4N": 0.50390625, "ok": true}
+{"gen": "max_u16", "n": 65, "code": 2, "P": 130, "g64_len": 132, "P_over_4N": 0.5, "g64_over_4N": 0.5076923076923077, "ok": true}
+{"gen": "max_u16", "n": 100, "code": 2, "P": 200, "g64_len": 202, "P_over_4N": 0.5, "g64_over_4N": 0.505, "ok": true}
+{"gen": "max_u16", "n": 1000, "code": 2, "P": 2000, "g64_len": 2016, "P_over_4N": 0.5, "g64_over_4N": 0.504, "ok": true}
+{"gen": "max_u16", "n": 1023, "code": 2, "P": 2046, "g64_len": 2062, "P_over_4N": 0.5, "g64_over_4N": 0.5039100684261975, "ok": true}
+{"gen": "max_u16", "n": 1024, "code": 2, "P": 2048, "g64_len": 2064, "P_over_4N": 0.5, "g64_over_4N": 0.50390625, "ok": true}
+{"gen": "max_u16", "n": 1025, "code": 2, "P": 2050, "g64_len": 2067, "P_over_4N": 0.5, "g64_over_4N": 0.5041463414634146, "ok": true}
+{"gen": "max_u16", "n": 4096, "code": 2, "P": 8192, "g64_len": 8256, "P_over_4N": 0.5, "g64_over_4N": 0.50390625, "ok": true}
+{"gen": "max_u16", "n": 8191, "code": 2, "P": 16382, "g64_len": 16510, "P_over_4N": 0.5, "g64_over_4N": 0.503906726895373, "ok": true}
+{"gen": "max_u16", "n": 8192, "code": 2, "P": 16384, "g64_len": 16512, "P_over_4N": 0.5, "g64_over_4N": 0.50390625, "ok": true}
+{"gen": "max_u16", "n": 16384, "code": 2, "P": 32768, "g64_len": 33024, "P_over_4N": 0.5, "g64_over_4N": 0.50390625, "ok": true}
+{"gen": "max_u16", "n": 65536, "code": 2, "P": 131072, "g64_len": 132096, "P_over_4N": 0.5, "g64_over_4N": 0.50390625, "ok": true}
+{"gen": "peak_1e9", "n": 1, "code": 4, "P": 4, "g64_len": 5, "P_over_4N": 1.0, "g64_over_4N": 1.25, "ok": true}
+{"gen": "peak_1e9", "n": 2, "code": 64, "P": 6, "g64_len": 6, "P_over_4N": 0.75, "g64_over_4N": 0.75, "ok": true}
+{"gen": "peak_1e9", "n": 63, "code": 64, "P": 6, "g64_len": 6, "P_over_4N": 0.023809523809523808, "g64_over_4N": 0.023809523809523808, "ok": true}
+{"gen": "peak_1e9", "n": 64, "code": 64, "P": 6, "g64_len": 6, "P_over_4N": 0.0234375, "g64_over_4N": 0.0234375, "ok": true}
+{"gen": "peak_1e9", "n": 65, "code": 64, "P": 7, "g64_len": 7, "P_over_4N": 0.026923076923076925, "g64_over_4N": 0.026923076923076925, "ok": true}
+{"gen": "peak_1e9", "n": 100, "code": 64, "P": 7, "g64_len": 7, "P_over_4N": 0.0175, "g64_over_4N": 0.0175, "ok": true}
+{"gen": "peak_1e9", "n": 1000, "code": 64, "P": 21, "g64_len": 21, "P_over_4N": 0.00525, "g64_over_4N": 0.00525, "ok": true}
+{"gen": "peak_1e9", "n": 1023, "code": 64, "P": 21, "g64_len": 21, "P_over_4N": 0.005131964809384164, "g64_over_4N": 0.005131964809384164, "ok": true}
+{"gen": "peak_1e9", "n": 1024, "code": 64, "P": 21, "g64_len": 21, "P_over_4N": 0.005126953125, "g64_over_4N": 0.005126953125, "ok": true}
+{"gen": "peak_1e9", "n": 1025, "code": 64, "P": 22, "g64_len": 22, "P_over_4N": 0.005365853658536586, "g64_over_4N": 0.005365853658536586, "ok": true}
+{"gen": "peak_1e9", "n": 4096, "code": 64, "P": 69, "g64_len": 69, "P_over_4N": 0.00421142578125, "g64_over_4N": 0.00421142578125, "ok": true}
+{"gen": "peak_1e9", "n": 8191, "code": 64, "P": 133, "g64_len": 133, "P_over_4N": 0.004059333414723477, "g64_over_4N": 0.004059333414723477, "ok": true}
+{"gen": "peak_1e9", "n": 8192, "code": 64, "P": 133, "g64_len": 133, "P_over_4N": 0.004058837890625, "g64_over_4N": 0.004058837890625, "ok": true}
+{"gen": "peak_1e9", "n": 16384, "code": 64, "P": 261, "g64_len": 261, "P_over_4N": 0.0039825439453125, "g64_over_4N": 0.0039825439453125, "ok": true}
+{"gen": "peak_1e9", "n": 65536, "code": 64, "P": 1029, "g64_len": 1029, "P_over_4N": 0.003925323486328125, "g64_over_4N": 0.003925323486328125, "ok": true}
+{"gen": "peak_u32max", "n": 1, "code": 4, "P": 4, "g64_len": 5, "P_over_4N": 1.0, "g64_over_4N": 1.25, "ok": true}
+{"gen": "peak_u32max", "n": 2, "code": 64, "P": 6, "g64_len": 6, "P_over_4N": 0.75, "g64_over_4N": 0.75, "ok": true}
+{"gen": "peak_u32max", "n": 63, "code": 64, "P": 6, "g64_len": 6, "P_over_4N": 0.023809523809523808, "g64_over_4N": 0.023809523809523808, "ok": true}
+{"gen": "peak_u32max", "n": 64, "code": 64, "P": 6, "g64_len": 6, "P_over_4N": 0.0234375, "g64_over_4N": 0.0234375, "ok": true}
+{"gen": "peak_u32max", "n": 65, "code": 64, "P": 6, "g64_len": 6, "P_over_4N": 0.023076923076923078, "g64_over_4N": 0.023076923076923078, "ok": true}
+{"gen": "peak_u32max", "n": 100, "code": 64, "P": 7, "g64_len": 7, "P_over_4N": 0.0175, "g64_over_4N": 0.0175, "ok": true}
+{"gen": "peak_u32max", "n": 1000, "code": 64, "P": 21, "g64_len": 21, "P_over_4N": 0.00525, "g64_over_4N": 0.00525, "ok": true}
+{"gen": "peak_u32max", "n": 1023, "code": 64, "P": 21, "g64_len": 21, "P_over_4N": 0.005131964809384164, "g64_over_4N": 0.005131964809384164, "ok": true}
+{"gen": "peak_u32max", "n": 1024, "code": 64, "P": 21, "g64_len": 21, "P_over_4N": 0.005126953125, "g64_over_4N": 0.005126953125, "ok": true}
+{"gen": "peak_u32max", "n": 1025, "code": 64, "P": 21, "g64_len": 21, "P_over_4N": 0.005121951219512195, "g64_over_4N": 0.005121951219512195, "ok": true}
+{"gen": "peak_u32max", "n": 4096, "code": 64, "P": 69, "g64_len": 69, "P_over_4N": 0.00421142578125, "g64_over_4N": 0.00421142578125, "ok": true}
+{"gen": "peak_u32max", "n": 8191, "code": 64, "P": 133, "g64_len": 133, "P_over_4N": 0.004059333414723477, "g64_over_4N": 0.004059333414723477, "ok": true}
+{"gen": "peak_u32max", "n": 8192, "code": 64, "P": 133, "g64_len": 133, "P_over_4N": 0.004058837890625, "g64_over_4N": 0.004058837890625, "ok": true}
+{"gen": "peak_u32max", "n": 16384, "code": 64, "P": 261, "g64_len": 261, "P_over_4N": 0.0039825439453125, "g64_over_4N": 0.0039825439453125, "ok": true}
+{"gen": "peak_u32max", "n": 65536, "code": 64, "P": 1029, "g64_len": 1029, "P_over_4N": 0.003925323486328125, "g64_over_4N": 0.003925323486328125, "ok": true}
+{"gen": "uniform_u32", "n": 1, "code": 4, "P": 4, "g64_len": 5, "P_over_4N": 1.0, "g64_over_4N": 1.25, "ok": true}
+{"gen": "uniform_u32", "n": 2, "code": 4, "P": 8, "g64_len": 9, "P_over_4N": 1.0, "g64_over_4N": 1.125, "ok": true}
+{"gen": "uniform_u32", "n": 63, "code": 4, "P": 252, "g64_len": 253, "P_over_4N": 1.0, "g64_over_4N": 1.003968253968254, "ok": true}
+{"gen": "uniform_u32", "n": 64, "code": 4, "P": 256, "g64_len": 257, "P_over_4N": 1.0, "g64_over_4N": 1.00390625, "ok": true}
+{"gen": "uniform_u32", "n": 65, "code": 4, "P": 260, "g64_len": 262, "P_over_4N": 1.0, "g64_over_4N": 1.0076923076923077, "ok": true}
+{"gen": "uniform_u32", "n": 100, "code": 4, "P": 400, "g64_len": 402, "P_over_4N": 1.0, "g64_over_4N": 1.005, "ok": true}
+{"gen": "uniform_u32", "n": 1000, "code": 4, "P": 4000, "g64_len": 4016, "P_over_4N": 1.0, "g64_over_4N": 1.004, "ok": true}
+{"gen": "uniform_u32", "n": 1023, "code": 4, "P": 4092, "g64_len": 4108, "P_over_4N": 1.0, "g64_over_4N": 1.0039100684261975, "ok": true}
+{"gen": "uniform_u32", "n": 1024, "code": 4, "P": 4096, "g64_len": 4112, "P_over_4N": 1.0, "g64_over_4N": 1.00390625, "ok": true}
+{"gen": "uniform_u32", "n": 1025, "code": 4, "P": 4100, "g64_len": 4117, "P_over_4N": 1.0, "g64_over_4N": 1.0041463414634146, "ok": true}
+{"gen": "uniform_u32", "n": 4096, "code": 4, "P": 16384, "g64_len": 16448, "P_over_4N": 1.0, "g64_over_4N": 1.00390625, "ok": true}
+{"gen": "uniform_u32", "n": 8191, "code": 4, "P": 32764, "g64_len": 32892, "P_over_4N": 1.0, "g64_over_4N": 1.003906726895373, "ok": true}
+{"gen": "uniform_u32", "n": 8192, "code": 4, "P": 32768, "g64_len": 32896, "P_over_4N": 1.0, "g64_over_4N": 1.00390625, "ok": true}
+{"gen": "uniform_u32", "n": 16384, "code": 4, "P": 65536, "g64_len": 65792, "P_over_4N": 1.0, "g64_over_4N": 1.00390625, "ok": true}
+{"gen": "uniform_u32", "n": 65536, "code": 4, "P": 262144, "g64_len": 263168, "P_over_4N": 1.0, "g64_over_4N": 1.00390625, "ok": true}
+{"gen": "uniform_u16", "n": 1, "code": 2, "P": 2, "g64_len": 3, "P_over_4N": 0.5, "g64_over_4N": 0.75, "ok": true}
+{"gen": "uniform_u16", "n": 2, "code": 2, "P": 4, "g64_len": 5, "P_over_4N": 0.5, "g64_over_4N": 0.625, "ok": true}
+{"gen": "uniform_u16", "n": 63, "code": 2, "P": 126, "g64_len": 127, "P_over_4N": 0.5, "g64_over_4N": 0.503968253968254, "ok": true}
+{"gen": "uniform_u16", "n": 64, "code": 2, "P": 128, "g64_len": 129, "P_over_4N": 0.5, "g64_over_4N": 0.50390625, "ok": true}
+{"gen": "uniform_u16", "n": 65, "code": 2, "P": 130, "g64_len": 132, "P_over_4N": 0.5, "g64_over_4N": 0.5076923076923077, "ok": true}
+{"gen": "uniform_u16", "n": 100, "code": 2, "P": 200, "g64_len": 202, "P_over_4N": 0.5, "g64_over_4N": 0.505, "ok": true}
+{"gen": "uniform_u16", "n": 1000, "code": 2, "P": 2000, "g64_len": 2016, "P_over_4N": 0.5, "g64_over_4N": 0.504, "ok": true}
+{"gen": "uniform_u16", "n": 1023, "code": 2, "P": 2046, "g64_len": 2062, "P_over_4N": 0.5, "g64_over_4N": 0.5039100684261975, "ok": true}
+{"gen": "uniform_u16", "n": 1024, "code": 2, "P": 2048, "g64_len": 2064, "P_over_4N": 0.5, "g64_over_4N": 0.50390625, "ok": true}
+{"gen": "uniform_u16", "n": 1025, "code": 2, "P": 2050, "g64_len": 2067, "P_over_4N": 0.5, "g64_over_4N": 0.5041463414634146, "ok": true}
+{"gen": "uniform_u16", "n": 4096, "code": 2, "P": 8192, "g64_len": 8256, "P_over_4N": 0.5, "g64_over_4N": 0.50390625, "ok": true}
+{"gen": "uniform_u16", "n": 8191, "code": 2, "P": 16382, "g64_len": 16510, "P_over_4N": 0.5, "g64_over_4N": 0.503906726895373, "ok": true}
+{"gen": "uniform_u16", "n": 8192, "code": 2, "P": 16384, "g64_len": 16512, "P_over_4N": 0.5, "g64_over_4N": 0.50390625, "ok": true}
+{"gen": "uniform_u16", "n": 16384, "code": 2, "P": 32768, "g64_len": 33024, "P_over_4N": 0.5, "g64_over_4N": 0.50390625, "ok": true}
+{"gen": "uniform_u16", "n": 65536, "code": 2, "P": 131072, "g64_len": 132096, "P_over_4N": 0.5, "g64_over_4N": 0.50390625, "ok": true}
+{"gen": "noise_mean3", "n": 1, "code": 1, "P": 1, "g64_len": 2, "P_over_4N": 0.25, "g64_over_4N": 0.5, "ok": true}
+{"gen": "noise_mean3", "n": 2, "code": 1, "P": 2, "g64_len": 2, "P_over_4N": 0.25, "g64_over_4N": 0.25, "ok": true}
+{"gen": "noise_mean3", "n": 63, "code": 64, "P": 33, "g64_len": 33, "P_over_4N": 0.13095238095238096, "g64_over_4N": 0.13095238095238096, "ok": true}
+{"gen": "noise_mean3", "n": 64, "code": 64, "P": 33, "g64_len": 33, "P_over_4N": 0.12890625, "g64_over_4N": 0.12890625, "ok": true}
+{"gen": "noise_mean3", "n": 65, "code": 64, "P": 35, "g64_len": 35, "P_over_4N": 0.1346153846153846, "g64_over_4N": 0.1346153846153846, "ok": true}
+{"gen": "noise_mean3", "n": 100, "code": 64, "P": 52, "g64_len": 52, "P_over_4N": 0.13, "g64_over_4N": 0.13, "ok": true}
+{"gen": "noise_mean3", "n": 1000, "code": 64, "P": 516, "g64_len": 516, "P_over_4N": 0.129, "g64_over_4N": 0.129, "ok": true}
+{"gen": "noise_mean3", "n": 1023, "code": 64, "P": 528, "g64_len": 528, "P_over_4N": 0.12903225806451613, "g64_over_4N": 0.12903225806451613, "ok": true}
+{"gen": "noise_mean3", "n": 1024, "code": 64, "P": 528, "g64_len": 528, "P_over_4N": 0.12890625, "g64_over_4N": 0.12890625, "ok": true}
+{"gen": "noise_mean3", "n": 1025, "code": 64, "P": 530, "g64_len": 530, "P_over_4N": 0.12926829268292683, "g64_over_4N": 0.12926829268292683, "ok": true}
+{"gen": "noise_mean3", "n": 4096, "code": 64, "P": 2112, "g64_len": 2112, "P_over_4N": 0.12890625, "g64_over_4N": 0.12890625, "ok": true}
+{"gen": "noise_mean3", "n": 8191, "code": 64, "P": 4224, "g64_len": 4224, "P_over_4N": 0.12892198754730802, "g64_over_4N": 0.12892198754730802, "ok": true}
+{"gen": "noise_mean3", "n": 8192, "code": 64, "P": 4224, "g64_len": 4224, "P_over_4N": 0.12890625, "g64_over_4N": 0.12890625, "ok": true}
+{"gen": "noise_mean3", "n": 16384, "code": 64, "P": 8448, "g64_len": 8448, "P_over_4N": 0.12890625, "g64_over_4N": 0.12890625, "ok": true}
+{"gen": "noise_mean3", "n": 65536, "code": 64, "P": 33792, "g64_len": 33792, "P_over_4N": 0.12890625, "g64_over_4N": 0.12890625, "ok": true}
+{"gen": "sparse_1pct", "n": 1, "code": 0, "P": 0, "g64_len": 1, "P_over_4N": 0.0, "g64_over_4N": 0.25, "ok": true}
+{"gen": "sparse_1pct", "n": 2, "code": 0, "P": 0, "g64_len": 1, "P_over_4N": 0.0, "g64_over_4N": 0.125, "ok": true}
+{"gen": "sparse_1pct", "n": 63, "code": 0, "P": 0, "g64_len": 1, "P_over_4N": 0.0, "g64_over_4N": 0.003968253968253968, "ok": true}
+{"gen": "sparse_1pct", "n": 64, "code": 64, "P": 6, "g64_len": 6, "P_over_4N": 0.0234375, "g64_over_4N": 0.0234375, "ok": true}
+{"gen": "sparse_1pct", "n": 65, "code": 64, "P": 7, "g64_len": 7, "P_over_4N": 0.026923076923076925, "g64_over_4N": 0.026923076923076925, "ok": true}
+{"gen": "sparse_1pct", "n": 100, "code": 0, "P": 0, "g64_len": 2, "P_over_4N": 0.0, "g64_over_4N": 0.005, "ok": true}
+{"gen": "sparse_1pct", "n": 1000, "code": 64, "P": 52, "g64_len": 52, "P_over_4N": 0.013, "g64_over_4N": 0.013, "ok": true}
+{"gen": "sparse_1pct", "n": 1023, "code": 64, "P": 81, "g64_len": 81, "P_over_4N": 0.019794721407624633, "g64_over_4N": 0.019794721407624633, "ok": true}
+{"gen": "sparse_1pct", "n": 1024, "code": 64, "P": 61, "g64_len": 61, "P_over_4N": 0.014892578125, "g64_over_4N": 0.014892578125, "ok": true}
+{"gen": "sparse_1pct", "n": 1025, "code": 64, "P": 43, "g64_len": 43, "P_over_4N": 0.010487804878048781, "g64_over_4N": 0.010487804878048781, "ok": true}
+{"gen": "sparse_1pct", "n": 4096, "code": 64, "P": 345, "g64_len": 345, "P_over_4N": 0.02105712890625, "g64_over_4N": 0.02105712890625, "ok": true}
+{"gen": "sparse_1pct", "n": 8191, "code": 64, "P": 549, "g64_len": 549, "P_over_4N": 0.01675619582468563, "g64_over_4N": 0.01675619582468563, "ok": true}
+{"gen": "sparse_1pct", "n": 8192, "code": 64, "P": 539, "g64_len": 539, "P_over_4N": 0.016448974609375, "g64_over_4N": 0.016448974609375, "ok": true}
+{"gen": "sparse_1pct", "n": 16384, "code": 64, "P": 1042, "g64_len": 1042, "P_over_4N": 0.015899658203125, "g64_over_4N": 0.015899658203125, "ok": true}
+{"gen": "sparse_1pct", "n": 65536, "code": 64, "P": 4255, "g64_len": 4255, "P_over_4N": 0.016231536865234375, "g64_over_4N": 0.016231536865234375, "ok": true}
+{"gen": "alt_0_big", "n": 1, "code": 4, "P": 4, "g64_len": 5, "P_over_4N": 1.0, "g64_over_4N": 1.25, "ok": true}
+{"gen": "alt_0_big", "n": 2, "code": 64, "P": 6, "g64_len": 6, "P_over_4N": 0.75, "g64_over_4N": 0.75, "ok": true}
+{"gen": "alt_0_big", "n": 63, "code": 64, "P": 161, "g64_len": 161, "P_over_4N": 0.6388888888888888, "g64_over_4N": 0.6388888888888888, "ok": true}
+{"gen": "alt_0_big", "n": 64, "code": 64, "P": 161, "g64_len": 161, "P_over_4N": 0.62890625, "g64_over_4N": 0.62890625, "ok": true}
+{"gen": "alt_0_big", "n": 65, "code": 64, "P": 166, "g64_len": 166, "P_over_4N": 0.6384615384615384, "g64_over_4N": 0.6384615384615384, "ok": true}
+{"gen": "alt_0_big", "n": 100, "code": 64, "P": 252, "g64_len": 252, "P_over_4N": 0.63, "g64_over_4N": 0.63, "ok": true}
+{"gen": "alt_0_big", "n": 1000, "code": 64, "P": 2516, "g64_len": 2516, "P_over_4N": 0.629, "g64_over_4N": 0.629, "ok": true}
+{"gen": "alt_0_big", "n": 1023, "code": 64, "P": 2576, "g64_len": 2576, "P_over_4N": 0.6295210166177908, "g64_over_4N": 0.6295210166177908, "ok": true}
+{"gen": "alt_0_big", "n": 1024, "code": 64, "P": 2576, "g64_len": 2576, "P_over_4N": 0.62890625, "g64_over_4N": 0.62890625, "ok": true}
+{"gen": "alt_0_big", "n": 1025, "code": 64, "P": 2581, "g64_len": 2581, "P_over_4N": 0.6295121951219512, "g64_over_4N": 0.6295121951219512, "ok": true}
+{"gen": "alt_0_big", "n": 4096, "code": 64, "P": 10304, "g64_len": 10304, "P_over_4N": 0.62890625, "g64_over_4N": 0.62890625, "ok": true}
+{"gen": "alt_0_big", "n": 8191, "code": 64, "P": 20608, "g64_len": 20608, "P_over_4N": 0.6289830301550482, "g64_over_4N": 0.6289830301550482, "ok": true}
+{"gen": "alt_0_big", "n": 8192, "code": 64, "P": 20608, "g64_len": 20608, "P_over_4N": 0.62890625, "g64_over_4N": 0.62890625, "ok": true}
+{"gen": "alt_0_big", "n": 16384, "code": 64, "P": 41216, "g64_len": 41216, "P_over_4N": 0.62890625, "g64_over_4N": 0.62890625, "ok": true}
+{"gen": "alt_0_big", "n": 65536, "code": 64, "P": 164864, "g64_len": 164864, "P_over_4N": 0.62890625, "g64_over_4N": 0.62890625, "ok": true}
+{"gen": "boundary", "n": 1, "code": 0, "P": 0, "g64_len": 1, "P_over_4N": 0.0, "g64_over_4N": 0.25, "ok": true}
+{"gen": "boundary", "n": 2, "code": 1, "P": 2, "g64_len": 2, "P_over_4N": 0.25, "g64_over_4N": 0.25, "ok": true}
+{"gen": "boundary", "n": 63, "code": 64, "P": 231, "g64_len": 231, "P_over_4N": 0.9166666666666666, "g64_over_4N": 0.9166666666666666, "ok": true}
+{"gen": "boundary", "n": 64, "code": 64, "P": 236, "g64_len": 236, "P_over_4N": 0.921875, "g64_over_4N": 0.921875, "ok": true}
+{"gen": "boundary", "n": 65, "code": 64, "P": 241, "g64_len": 241, "P_over_4N": 0.926923076923077, "g64_over_4N": 0.926923076923077, "ok": true}
+{"gen": "boundary", "n": 100, "code": 64, "P": 366, "g64_len": 366, "P_over_4N": 0.915, "g64_over_4N": 0.915, "ok": true}
+{"gen": "boundary", "n": 1000, "code": 64, "P": 3707, "g64_len": 3707, "P_over_4N": 0.92675, "g64_over_4N": 0.92675, "ok": true}
+{"gen": "boundary", "n": 1023, "code": 64, "P": 3788, "g64_len": 3788, "P_over_4N": 0.9257086999022482, "g64_over_4N": 0.9257086999022482, "ok": true}
+{"gen": "boundary", "n": 1024, "code": 64, "P": 3793, "g64_len": 3793, "P_over_4N": 0.926025390625, "g64_over_4N": 0.926025390625, "ok": true}
+{"gen": "boundary", "n": 1025, "code": 64, "P": 3798, "g64_len": 3798, "P_over_4N": 0.9263414634146342, "g64_over_4N": 0.9263414634146342, "ok": true}
+{"gen": "boundary", "n": 4096, "code": 64, "P": 15184, "g64_len": 15184, "P_over_4N": 0.9267578125, "g64_over_4N": 0.9267578125, "ok": true}
+{"gen": "boundary", "n": 8191, "code": 64, "P": 30368, "g64_len": 30368, "P_over_4N": 0.9268709559272372, "g64_over_4N": 0.9268709559272372, "ok": true}
+{"gen": "boundary", "n": 8192, "code": 64, "P": 30369, "g64_len": 30369, "P_over_4N": 0.926788330078125, "g64_over_4N": 0.926788330078125, "ok": true}
+{"gen": "boundary", "n": 16384, "code": 64, "P": 60739, "g64_len": 60739, "P_over_4N": 0.9268035888671875, "g64_over_4N": 0.9268035888671875, "ok": true}
+{"gen": "boundary", "n": 65536, "code": 64, "P": 242994, "g64_len": 242994, "P_over_4N": 0.9269485473632812, "g64_over_4N": 0.9269485473632812, "ok": true}
+REJECT [-1] (ValueError: value out of range)
+REJECT [1.5] (ValueError: value must be int)
+REJECT [4294967296] (ValueError: value out of range)
+REJECT [True] (ValueError: value must be int)
+REJECT [1, None] (ValueError: value must be int)
+encode([1,0,3,4,0]) -> code=64, payload=04014300
+expected 04014300: match=True
+decode(64, 830082c304000000, 5) -> [1, 0, 3, 4, 0]
+fuzz: ValueError=19281, success=719, other=0, non_canonical=0
+
+── Year-long accumulation ──
+rows_per_second=1: rows_year=31536000, index_bytes=252288000, fixed_row_overhead=1766016000
+rows_per_second=0.1: rows_year=3153600, index_bytes=25228800, fixed_row_overhead=176601600
+rows_per_second=0.016666666666666666: rows_year=525600, index_bytes=4204800, fixed_row_overhead=29433600
+
+cps=1: year_counts=31536000.00, >2**31-1: False, >2**32-1: False
+cps=10: year_counts=315360000.00, >2**31-1: False, >2**32-1: False
+cps=68.1: year_counts=2147601600.00, >2**31-1: True, >2**32-1: False
+cps=100: year_counts=3153600000.00, >2**31-1: True, >2**32-1: False
+cps=1000: year_counts=31536000000.00, >2**31-1: True, >2**32-1: True

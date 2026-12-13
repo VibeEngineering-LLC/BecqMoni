@@ -1,0 +1,57 @@
+F 167 d7fc9c3c0801c62541b16dfe25a0299008df6905b1abec06ad849ed9c34c9174
+major=7 minor=0 J=35 N0raw=5 B=0 z15=0 mask=0x00000000 z20=0x00000000 crcL=0x00000000 H=0xac0b34db N0=5
+{"kind":"export","source":"native"}
+baseline=None
+z4=0x00000000 R=1 I=119 z32=0x00000000
+r=0 code=64 grid=0 N=5 P=4 X=0 t=-1 d=1500000 sess=1 seq=0 sum_c=8 tlv=[] e300=None cal=None
+TOTAL 8 []
+F 8410 6a73807e12fc4828effbe1d5822773a121a1af5269454f5d7c7aa98ba5639970
+major=7 minor=1 J=220 N0raw=1024 B=1 z15=0 mask=0x00000001 z20=0x00000000 crcL=0x3019283a H=0xe46eba6d N0=1024
+{"kind":"export","source":"native","title":"ASWF 7 demo","calibration":[0,3],"grids":{"1":{"channels":65,"calibration":[0.25,45]},"2":{"channels":1024,"calibration":[1,2.9]}},"fields":{"16384":"org.example.humidity.v1"}}
+baseline first5=[17, 0, 0, 0, 0] sum=17
+z4=0x00000000 R=16 I=8242 z32=0x00000000
+r=0 code=0 grid=0 N=1024 P=0 X=14 t=17000000012500000 d=1250000 sess=7 seq=0 sum_c=0 tlv=[('0x3', 4), ('0x4000', 2)] e300=900 cal=[0, 3]
+  TLV[3]: 20.0
+  TLV[16384]: 0x1388
+r=1 code=1 grid=1 N=65 P=65 X=14 t=17000000025000000 d=1250000 sess=7 seq=1 sum_c=10400 tlv=[('0x3', 4), ('0x4000', 2)] e300=None cal=[0.25, 45]
+  TLV[3]: 20.25
+  TLV[16384]: 0x1389
+r=2 code=2 grid=1 N=65 P=130 X=14 t=17000000037500000 d=1250000 sess=7 seq=2 sum_c=67080 tlv=[('0x3', 4), ('0x4000', 2)] e300=None cal=[0.25, 45]
+  TLV[3]: 20.5
+  TLV[16384]: 0x138a
+r=3 code=4 grid=1 N=65 P=260 X=14 t=17000000050000000 d=1250000 sess=7 seq=3 sum_c=195000002080 tlv=[('0x3', 4), ('0x4000', 2)] e300=None cal=[0.25, 45]
+  TLV[3]: 20.75
+  TLV[16384]: 0x138b
+r=4 code=64 grid=0 N=1024 P=25 X=14 t=17000000062500000 d=1250000 sess=7 seq=4 sum_c=70011 tlv=[('0x3', 4), ('0x4000', 2)] e300=900 cal=[0, 3]
+  TLV[3]: 21.0
+  TLV[16384]: 0x138c
+  r4 c[295:306]=[0, 0, 0, 0, 0, 70004, 0, 0, 0, 0, 0]
+r=5 code=64 grid=2 N=1024 P=272 X=74 t=17000000075000000 d=1250000 sess=7 seq=5 sum_c=1536 tlv=[('0x3', 4), ('0x8', 56), ('0x4000', 2)] e300=871.0 cal=[1, 2.9]
+  TLV[3]: 21.25
+  TLV[8]: {"org.example.pressure.v1":{"value":101325,"unit":"Pa"}}
+  TLV[16384]: 0x138d
+FAIL <BecqMoni@004aad3a>/aswf/samples/demo.aswf AssertionError row 6: missing TLV tag 0x8009
+F 528007 d84998a24a560114c9fac8bdad84e6ce40e01cf3405ae55223ac013e87eef1a5
+major=7 minor=1 J=289 N0raw=0 B=2 z15=0 mask=0x00000001 z20=0x00000000 crcL=0x75660aac H=0xa7fcd18d N0=65536
+{"kind":"export","source":"native","calibration":[0,0.05],"grids":{"1":{"channels":65,"calibration":[0,50]},"2":{"channels":8192,"calibration":[0,0.375]},"3":{"channels":8192,"calibration":[1,0.374]},"4":{"channels":1},"254":{"channels":1001}},"fields":{"16384":"org.example.humidity.v1"}}
+baseline first5=[0.0, 0.0, 0.0, 0.0, 0.0] sum=0.0
+z4=0x00000000 R=10 I=527887 z32=0x00000000
+r=0 code=64 grid=1 N=65 P=3 X=0 t=10000000 d=1000000 sess=1 seq=0 sum_c=1 tlv=[] e300=None cal=[0, 50]
+r=1 code=64 grid=0 N=65536 P=1025 X=12 t=20000000 d=1000000 sess=1 seq=1 sum_c=2 tlv=[('0x4', 8)] e300=15.0 cal=[0, 0.05]
+  TLV[4]: 1 65535 0
+r=2 code=1 grid=4 N=1 P=1 X=0 t=30000000 d=1000000 sess=1 seq=2 sum_c=3 tlv=[] e300=None cal=None
+r=3 code=64 grid=2 N=8192 P=133 X=6 t=40000000 d=1000000 sess=1 seq=3 sum_c=4 tlv=[('0x4000', 2)] e300=112.5 cal=[0, 0.375]
+  TLV[16384]: 0x157c
+r=4 code=64 grid=3 N=8192 P=133 X=60 t=50000000 d=1000000 sess=1 seq=4 sum_c=5 tlv=[('0x8', 56)] e300=113.2 cal=[1, 0.374]
+  TLV[8]: {"org.example.pressure.v1":{"value":101325,"unit":"Pa"}}
+  r4 c[295:306]=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+FAIL <BecqMoni@004aad3a>/aswf/samples/mixed.aswf AssertionError row 5: missing TLV tag 0x8009
+F 489 4d7526e66397bfa4b228f06b8daf18a890d238d182bdb023ee9dd49d18d3ee3b
+major=7 minor=1 J=122 N0raw=5 B=1 z15=0 mask=0x00000001 z20=0x00000000 crcL=0x8a740bee H=0xafabf024 N0=5
+{"kind":"export","source":"native","title":"SDK","calibration":[0,3],"grids":{"1":{"channels":3,"calibration":[1.0,2.5]}}}
+baseline first5=[17, 0, 0, 0, 0] sum=17
+z4=0x00000000 R=3 I=425 z32=0x00000000
+r=0 code=64 grid=0 N=5 P=4 X=8 t=10000000 d=1000000 sess=7 seq=0 sum_c=8 tlv=[('0x3', 4)] e300=None cal=[0, 3]
+  TLV[3]: 21.5
+r=1 code=64 grid=1 N=3 P=7 X=0 t=20000000 d=1000000 sess=7 seq=1 sum_c=4294967297 tlv=[] e300=None cal=[1.0, 2.5]
+FAIL <BecqMoni@004aad3a>/aswf/samples/sdk.aswf AssertionError row 2: missing TLV tag 0x8009
