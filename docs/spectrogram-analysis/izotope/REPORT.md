@@ -1,106 +1,131 @@
-# iZotope: карта публичной линейки и перенос на меняющиеся матрицы
+# Анализ средств iZotope для исследования изменяющихся матриц
 
-Срез исследования: 20.12.2026; ревизия2 (исправленный транспорт Nectar5/TBC3); автор — izotope_catalog; статус: исследование, исследовательская записка. Здесь рассматриваются общие time×feature массивы, без привязки к радону. Код продуктов, БМ и viewer не запускался и не изменялся.
+## Реферат
 
-## Граница охвата и конфликт актуальности
+Каталог iZotope сопоставлен с задачей анализа матриц «время × канал». В 73 позиции вошли продукты, редакции, комплекты и предыдущие выпуски; сведения каталога, страниц загрузок и руководств разграничены по версиям. Цель обзора — определить, какие документированные операции пригодны как образцы организации измерительного анализа. В RX рассмотрены фиксируемый профиль Learn, обновляемый Adaptive, поиск похожих областей Find Similar и восстановление Spectral Repair. В Ozone и Neutron сопоставлены независимые профили Match EQ, коррекция к целевой форме Stabilizer и усреднение Sculptor. Insight связывает спектральный срез с историей, а Moments в Nectar 5 — аннотации с участками записи. Эти механизмы обосновывают раздельное представление наблюдений, эталона, поправки и восстановленных значений. Их перенос ограничен природой данных: слуховые пороги, музыкальные цели и обученные звуковые классы не определяют модель неотрицательных отсчётов. Для измерений требуются время накопления, сопоставимая сетка, сохранение абсолютного уровня рядом с нормированной формой и явная обработка пропусков. Закрытые алгоритмы и эффективность на измерительных матрицах не установлены; практический результат обзора — условия проектирования проверяемого исследовательского инструмента.
 
-[Каталог](https://www.izotope.com/collections/all) и [страница 2](https://www.izotope.com/collections/all?page=2) показывают 35 позиций, включая редакции и bundles. Это исторически отстающий снимок: [актуальная страница Nectar](https://izotope.com/products/nectar) уже показывает Nectar5, [Photon](https://izotope.com/products/photon) — новую отдельную линию, а [Product Downloads](https://izotope.com/pages/product-downloads) — Music Production Suite10, RX Post Production Suite10, Elements Suite13. COVERAGE.csv сохраняет исходные35 и дополнительные обнаруженные строки, без подмены одного источника другим.
+**Ключевые слова:** спектрограмма; измерительные данные; эталонный профиль; обработка сигнала; форма спектра; временное накопление; неопределённость; восстановление данных.
 
-Версии со страницы Downloads: RX12.1.1; Ozone12.2.0; Neutron5.3.0; Nectar5.0.0; Insight2.7.0; TBC3.4.0; Relay1.8.0; Neoverb1.5.0; Aurora/Cascadia/Equinox/Plasma1.2.0; Velvet/FXEQ1.1.0; Trash/Lite1.4.0; StutterEdit2.1.0; Vinyl1.13.0; VocalDoubler1.4.0; VocalSynth2.8.0; Imager2.3.0. Photon отображён как2027.0.12: это буквально метка страницы, не доказательство даты выпуска. Ни installed versions, ни последние сборки независимо не установлены. Manuals могут быть старше продукта.
+## Введение
 
-[Реестр руководств](https://support.izotope.com/hc/en-us/articles/47669710903309-iZotope-Product-Manuals-Documentation) содержит Nectar4 и TBC2, хотя owning pages уже ведут к новым поколениям. [Legacy](https://izotope.com/pages/legacy-products) включает Audiolens, VEA, Dialogue Match и старые редакции других семейств. Поэтому слово legacy относится к конкретной строке/версии, а не автоматически ко всему одноимённому семейству. Даты Released в legacy выглядят ненадёжно (Audiolens обозначен2016); они не использованы для хронологии.
+## Состав каталога и различия версий
 
-## Что переносится
+Каталог на 20.12.2026 включает 73 позиции. В их число входят 35 исходных строк, дополнительные продукты и редакции, комплекты и предыдущие выпуски. Это не 73 самостоятельных действующих алгоритма. Каталог и его вторая страница ещё содержат Nectar 4 и прежние комплекты, тогда как страницы продуктов и загрузок указывают Nectar 5, Music Production Suite 10, RX Post Production Suite 10 и Elements Suite 13. Эти расхождения сохранены в COVERAGE.csv, а не сведены к одному перечню.
 
-Это инженерная интерпретация, не заявленные возможности iZotope: полезны контроль обучения/фиксации/адаптации базы, раздельные временные и межпризнаковые масштабы, выделение областей, история превышений, совместный показ исходного/базы/остатка/модели, библиотека эталонов и поиск похожих событий. Аудио FFT, phase, stereo, LUFS/phons, частоты формант и обученные классы речи/музыки не являются готовыми моделями произвольных counts.
+На странице загрузок указаны RX 12.1.1, Ozone 12.2.0, Neutron 5.3.0, Nectar 5.0.0, Insight 2.7.0, TBC 3.4.0, Relay 1.8.0, Neoverb 1.5.0, Aurora/Cascadia/Equinox/Plasma1.2.0, Velvet/FXEQ1.1.0, Trash/Lite1.4.0, StutterEdit2.1.0, Vinyl1.13.0, VocalDoubler1.4.0, VocalSynth2.8.0 и Imager2.3.0. Обозначение Photon 2027.0.12 воспроизводит метку страницы и не устанавливает дату выпуска. Установленные версии и последние сборки независимо не определялись. Реестр руководств содержит Nectar 4 и TBC 2, хотя соответствующие страницы ведут к новым поколениям. Раздел Legacy включает Audiolens, VEA, Dialogue Match и старые редакции; этот статус относится к конкретной позиции. Ненадёжная дата Audiolens 2016 не использована для хронологии.
 
-### Insight и связанный UI
+## Представление данных и обработка в RX
 
-Переиспользована ранее проверенная карта: ../waterfall-origin/MANUAL-MAP.md, руководство Insight2.3.0. Семь аналитических глав: Levels, Loudness, Spectrum, Spectrogram, Sound Field, Intelligibility, History. Пик/усреднение/hold, несколько временных окон, связанные спектр и история, до8 Relay-источников, курсор и экспорт — применимые интерфейсные образцы. Функции громкости и разборчивости зависят от слуха; экранная детализация не должна заменять точность анализа. Версия текущего продукта2.7.0 не означает повторную проверку всего поведения новой сборки. [Manual](https://s3.amazonaws.com/izotopedownloads/docs/insight200/en/index.html).
+Семь разделов Insight 2.3.0 — Levels, Loudness, Spectrum, Spectrogram, Sound Field, Intelligibility и History — показывают срезы, историю, усреднение, удержание максимума, несколько временных оценок, курсор и экспорт, до восьми источников Relay. Это интерфейсный образец; версия продукта 2.7.0 не означает проверки всех изменений. Слуховые величины, фаза, стереофония, LUFS и фоны не рассматриваются как модели произвольных счётных данных.
 
-### RX12: первичные находки переданы отдельному исполнителю
+RX 12 различает фиксированный Learn и Adaptive, причём Learning Time использует последующие отсчёты. Spectral De-noise раздельно регулирует тональную и шумовую составляющие, кривую ослабления и артефакты; режимD синтезирует высокочастотные детали и не рекомендован для работы в реальном времени. Voice De-noise описывает 64 психоакустические полосы, ручное обучение и адаптивные пороги с заявленной нулевой задержкой. Dialogue Isolate, Music Rebalance и Scene Rebalance выделяют известные речевые, музыкальные и сценические классы; их архитектура не раскрыта. De-bleed использует инструментальные классы, а Classic — прежний RX 11 алгоритм связи отдельного источника и смеси. Deconstruct различает тональную, шумовую и кратковременную составляющие; это не доказательство NMF/ICA.
 
-[De-noise](https://docs.izotope.com/rx12/en/spectral-de-noise.html): manually learned profile фиксируется на обработку; Adaptive меняется по входу, Learning Time — lookahead. Есть раздельные noisy/tonal threshold/reduction, subtraction↔gating, reduction-curve smoothing и отдельно artifact smoothing; это разные значения слова smoothing. РежимD синтезирует скрытые высокочастотные детали и не рекомендован real-time. Для матрицы переносима архитектура оценки базы и контролируемого остатка, не аудиопараметры/синтез.
+Ambience Match обучает и синтезирует среду Static/Complex; повторная обработка Complex может дать другую реализацию. De-reverb оценивает соотношение прямого и реверберирующего звука и затухание по частоте. Spectral Repair уменьшает отличие области от окружения, интерполирует или использует похожий фрагмент и синтез; восстановленное значение требуется отделять от наблюдения. Find Similar ищет совпадения с выделенным образцом, но не даёт статистической значимости. Spectrum Analyzer показывает текущий и усреднённый спектр и поиск пиков. Waveform Statistics учитывает всю полосу даже при частотном выделении, что ограничивает смысл такой выборки. Подробные различия режимов и первичные главы приведены в разделе RX.
 
-[Voice De-noise](https://docs.izotope.com/rx12/en/voice-de-noise.html): документированы64 психоакустические полосы как multiband gate, manual Learn и adaptive thresholds, zero latency. [Dialogue Isolate](https://docs.izotope.com/rx12/en/dialogue-isolate.html): обученные voice/noise/reverb компоненты; Good real-time, Best offline. [Music Rebalance](https://docs.izotope.com/rx12/en/music-rebalance.html): Voice/Bass/Drums/Other. [Scene Rebalance](https://docs.izotope.com/rx12/en/scene-rebalance.html): Voice/Music/Effects, AudioSuite/offline. Эти классы не универсальны и архитектура ML не раскрыта.
+## Спектральная цель и библиотека профилей
 
-[De-bleed](https://docs.izotope.com/rx12/en/de-bleed.html): новый ML по инструментальным классам; Classic — отдельно RX11-алгоритм с обучением отношения между bleed-source и active-track. [Deconstruct](https://docs.izotope.com/rx12/en/deconstruct.html): tonal/noisy/optional transient, gain, classification balance, artifact smoothing; это документированные компоненты, не доказательство NMF/ICA.
+Match EQ независимо сохраняет Reference и Apply To, регулирует степень и гладкость коррекции и диапазон. Stabilizer изменяет поправку к цели, Clarity — целевой наклон и временную реакцию; Spectral Shaper — ослабление в обученной области. Sculptor использует до 32 полос с внешней либо собственной усреднённой целью. Unmask сравнивает два известных звуковых потока в 32 полосах. Masking Meter оценивает потерю воспринимаемой громкости в фонах и историю превышений в критических полосах за 400 мс,3000 мс или весь период. Это звуковые цели и слуховые оценки, а не статистический тест аномальности измерений.
 
-[Ambience Match](https://docs.izotope.com/rx12/en/ambience-match.html) обучает и генерирует среду: Static/Complex, threshold/movement/randomness; повторный Complex render даёт новую реализацию. Это моделирование/синтез, не оценка достоверного измеренного фона. [De-reverb](https://docs.izotope.com/rx12/en/de-reverb.html) учит frequency-dependent wet/dry и decay; физический аналог переноса требует модели импульсного отклика.
+TBC 3 формирует цели по жанру, файлу, усреднению папки или текущему сигналу; Target Blender смешивает две цели с весом 0–100 %. Выбор меняет полосу допустимых отклонений и диапазоны трёх дополнительных индикаторов. Main Meter сочетает спектр, целевую полосу и постоянные/динамические узлы EQ. Options задаёт Average Time и шкалы FLAT LOG/EXTENDED LOG/PIANO ROLL; Alt-Solo Q — ширину выделения. Extra Meters используют разделение вокала, PSR и корреляцию стереоканалов. Целевая полоса не установлена как доверительный интервал. Смешение измерительных эталонов предполагает сопоставимые единицы, сетки и определённый смысл смеси.
 
-[Spectral Repair](https://docs.izotope.com/rx12/en/spectral-repair.html): Attenuate сопоставляет magnitudes с окружением, Replace интерполирует, Pattern ищет похожую область, Partials+Noise имеет отдельный режим; bands, surrounding length, before/after weighting, horizontal/vertical/2D, multiresolution. Для научных данных восстановленное показывать отдельным слоем; не заменять им observations. [Find Similar](https://docs.izotope.com/rx12/en/find-similar.html) — seed selection и similarity threshold, поиск next/previous/all. [Spectrum Analyzer](https://docs.izotope.com/rx12/en/spectrum-analyzer.html) — мгновенный/усреднённый/online спектр и peak finding. [Waveform Statistics](https://docs.izotope.com/rx12/en/waveform-statistics.html) считает полную полосу даже при frequency selection: важная ловушка семантики выделения.
+Audiolens 1.3.0 характеризует системный звук, не записывая аудио: громкость, частоты, динамику и стереоширину, захват до 3,5 мин, именованные эталоны, четыре частотные области и совместное отображение входа и цели. Продукт включён в предыдущие выпуски. Для измерений представляет интерес хранение условий получения эталона; слуховые полосы не задают группы отсчётов.
 
-### Ozone/Neutron: передано spectral-исполнителю
+## Обучение и аннотации в Nectar
 
-[Match EQ](https://docs.izotope.com/ozone12/en/match-eq.html) захватывает и фиксирует Reference/Apply-To snapshots; amount, smoothing и область действия. [Stabilizer](https://docs.izotope.com/ozone12/en/stabilizer.html) adaptive target EQ, Shape/Cut, speed, smoothing, sensitivity. [Clarity](https://docs.izotope.com/ozone12/en/clarity.html) — сотни полос, target tilt и attack/release; [Spectral Shaper](https://docs.izotope.com/ozone12/en/spectral-shaper.html) — attenuation, Learn границ, amount/tone/time constants. Это изменение сигнала под целевое звучание, не статистический тест аномальности.
+Для Nectar 4 рассмотрены Assistant, Auto-Level, Vocal Unmask, Global Controls и EQ. Начальный анализ настраивает RMS, спектральную коррекцию, свистящие составляющие и сжатие; Relearn повторяет обучение. Auto-Level задаёт целевой RMS, Tame Noise исключает участки без пения. Vocal Unmask требует известного отдельного потока через IPC. Bypass Match выравнивает уровни для сравнения исходного и обработанного звука. Выравнивание уровня способно скрыть общий рост, поэтому исходный уровень измерений сохраняется отдельно.
 
-[Neutron Sculptor](https://docs.izotope.com/neutron5/en/sculptor.html) описан как до32 полос компрессии к target/own time-average; [Unmask](https://docs.izotope.com/neutron5/en/unmask.html) —32 полосы dynamic attenuation между входом и sidechain. [Masking Meter](https://docs.izotope.com/neutron5/en/masking-meter.html) документирует разницу perceived loudness и partial loudness в phons; histogram считает collisions выше порога в critical bands с окнами400ms/3000ms/Infinite. Переносима история пороговых событий; сама метрика основана на слухе.
+В Nectar 5 исходная документация охватывает оглавление и 17 глав; Assistant, Stabilizer и Moments прочитаны полностью, остальные — по относящимся к анализу абзацам. Путь nectar5-help ведёт к /nectar5/docs/, в отличие от недоступного /nectar5/en/index-en.html. Vocal Assistant использует 8 с в One-Click либо 4–30 с либо 1–32 такта в Custom Listen Time. Учитываются Singing/Rap/Speaking, регистр, тональность, изолированный голос, Intensity и Space. Цепочка включает EQ, De-esser, Serial Compressor с FET/Opto/Limiter, Vocal Stabilizer и пространственные эффекты; для Speaking последние выключены. Тональность применяется автоматически лишь при уверенном определении. Это начальная настройка, а не универсальный непрерывный классификатор.
 
-### TBC3 и Audiolens
+Vocal Stabilizer имеет четыре цели High/Low Singing/Rap, Shape с усилением/ослаблением и приблизительным сохранением уровня, Cut только с ослаблением. Speed относится ко времени, Smoothing — к объединению соседних частот, Sensitivity — к готовности уменьшать превышения; доступны три полосы, их границы и Amount. Карта Correction показывает знаковую поправку. Внутренняя формула и задержка не раскрыты. Auto-Level обучает средний уровень примерно 5 с; Blend смешивает фиксированную цель со следованием известному потоку. Serial Compressor за 5 с обучает компенсационное усиление по RMS, а не профиль шума; повышенная частота дискретизации ограничителя добавляет задержку. Compressor использует Peak/RMS и отдельный след ослабления, поскольку автоматическая компенсация может скрывать обработку на изображении сигнала.
 
-[TBC3 Target Library](https://docs.izotope.com/tbc3/en/target-library.html): цели из жанров, файла, папки (усреднение), live capture и blending; выбранная цель одновременно меняет tolerance band и три дополнительных meter ranges. Target Blender интерполирует две цели по весу0–100%; это UI для смешения эталонов, не разделение неизвестных источников. Для матриц применимо лишь при сопоставимых units/calibration и явно заданном смысле смешения.
+Vocal Unmask анализирует две известные дорожки, различает отсутствие значимого маскирования и чрезмерное маскирование и корректирует маскирующий поток, а не вокал. Постоянная коррекция, Dynamic и отдельное управление Sidechain различаются. Gate имеет Open/Close для гистерезиса и параметры времени. EQ изменяет усиление при пересечении порога, а отслеживание гармоник отдельно перемещает полосу вслед за высотой голоса. Pitch предлагает три вероятные тональности; Register и калибровка влияют на слежение. Breath Control классифицирует вдохи и регулирует их уровень; De-esser задаёт границу, порог и прослушивание. Эти классы зависят от звука.
 
-[Main Meter](https://docs.izotope.com/tbc3/en/main-meter-and-eq.html): realtime spectrum+target band+EQ, static/dynamic nodes, threshold, gain change; Leveled View упоминается product page, в ревизии2 оригинальный Options прочитан: Average Time управляет временем усреднения spectrum; frequency scale FLAT LOG/EXTENDED LOG/PIANO ROLL, Alt-Solo Q — шириной полосы выделения. [Extra Meters](https://docs.izotope.com/tbc3/en/extra-meters.html): vocal balance через real-time source separation, PSR dynamics, broadband phase correlation stereo width. Tolerance band — целевой музыкальный диапазон, не автоматически доверительный интервал и не порог ложной тревоги.
+Moments через ARA читает весь фрагмент, локально распознаёт текст, связывает слова, поиск и повторения с позицией воспроизведения и выделением звуковой формы. Исправления слов сохраняются до повторного распознавания, эффекты — и после него. Это пример связи смысловой аннотации с исходными данными; распознанный текст остаётся оценкой модели. Backer обучает собственный голос по первой минуте, регистр — по первым секундам. Voices строит музыкальные гармонии по тональности, регистру или MIDI, а не разделяет неизвестные источники. Архитектуры этих моделей не раскрыты.
 
-[Audiolens1.3.0](https://docs.izotope.com/audiolens/en/application/index.html) снимает характеристики system audio (loudness/frequency/dynamics/stereo width), не записывает аудио; capture до3.5min, именуемые reference targets, четыре частотные области и overlay live input/target. Теперь отдельно помещён в legacy. Общий принцип — сохранять параметры эталонной выборки с provenance; аудиобанд/психоакустики для counts нет.
+## Остальные семейства и опубликованные механизмы
 
-### Nectar4/5
+Photon описан как отдельная программа и средство ARA с локальным графическим процессором, контекстом всего фрагмента, сохранением результатов и несколькими моделями. Страница противоречиво указывает 13 и 12 моделей; гитара и фортепиано одновременно перечислены и обещаны в будущем. Причина расхождения не установлена, руководство не найдено. Сведения ограничены страницей продукта и не определяют алгоритм произвольной матрицы.
 
-Текущий Nectar5 подтверждён [owning page](https://izotope.com/products/nectar): Vocal Stabilizer adaptive EQ, Serial Compressor, Custom Flow, Moments по словам транскрипта; Moments ARA работает с материалом timeline. В первоначальном web-маршруте owning help был недоступен. В ревизии2 прямой разрешённый HTTP GET подтвердил redirect https://www.izotope.com/nectar5-help → https://docs.izotope.com/nectar5/docs/ (HTTP200). Неправильный путь /nectar5/en/index-en.html возвращает403. Далее приведены уже прочитанные оригиналы5; описание4 ниже сохранено только исторически.
+Relay измеряет и управляет известной дорожкой или шиной через IPC: усиление, панорама, ширина, задержка, инверсия фазы, монофония, перестановка и фильтрация. Версия 1.8.0 подтверждена загрузками, отдельное руководство не найдено. Visual Mixer управляет панорамой и громкостью положением узлов, шириной — отдельными элементами; сохраняет состояния смеси и показывает активность. Эти координаты не являются обученным представлением PCA/UMAP.
 
-Прочитанные [Nectar4 Assistant](https://docs.izotope.com/nectar4/en/assistant/index.html), [Auto-Level](https://docs.izotope.com/nectar4/en/alm/index.html), [Vocal Unmask](https://docs.izotope.com/nectar4/en/unmask/index.html), Global Controls, EQ: analysis pass задаёт RMS/character EQ/subtractive bands/sibilance/compression; Relearn; target library/Audiolens. Auto-Level Learn задаёт RMS target, Tame Noise исключает unsung content, имеются range/strength/sidechain. Vocal Unmask требует отдельно доступного IPC source, не выделяет его из неизвестной матрицы. Bypass Match выравнивает уровень для сравнения обработанного и исходного. Переносимы контролируемое сравнение до/после и независимые magnitude/shape diagnostics; RMS нормализация может скрыть изменение общего уровня, поэтому исходный уровень сохранять отдельно.
+Aurora, Cascadia и Equinox ослабляют реверберирующую составляющую по отношению к прямой с раздельными степенью, чувствительностью, временем и разностью. Aurora/Cascadia прямо связывают порог со слухом и усилением входа; задержка не установлена. Neoverb 1.2 после прослушивания предлагает Auto Cut и EQ Unmask либо сообщает об отсутствии значимого маскирования; Assistant работает в реальном времени. Это не тождественно непрерывному изменению ослабления. Plasma усиливает спектральные составляющие перед нелинейной ламповой обработкой; сохранение отсчётов не является её задачей. Velvet разделяет свистящие и тональные составляющие, Lift/Tame направлены к восьми звуковым целям; классификатор не раскрыт.
 
+Vinyl, Vocal Doubler, VocalSynth2, Trash/Lite, StutterEdit2, FXEQ, Ozone EQ и Ozone Imager рассмотрены по каталогу и сведениям загрузок, без подробного изучения эффектов. VEA описывает улучшение голоса и включён в предыдущие выпуски; самостоятельная формальная модель не установлена. Комплекты и подписки не считаются отдельными алгоритмами.
 
-#### Nectar5: подтверждение оригинальным manual (ревизия2)
+Статья Nercessian/Lukin,DAFx2019, описывает амплитуды STFT и двунаправленную рекуррентную оценку маски речи со сравнением со спектральным вычитанием; будущий контекст требует полной записи, но это не доказательство архитектуры RX 12. Sarroff/Michaels,DAFx2020, рассматривает предсказание параметров генератора реверберации по обработанному эталону. Историческая статья Dialogue Match связывает сеть с параметрами ExponentialAudio; Mix Assistant2019 — с группировкой уже отдельных дорожек и предложением усиления, не с разделением неизвестных источников текущего Neutron 5. FitzGerald,DAFx2010, использует направленные медианные фильтры и маски; для матриц это гипотеза разделения длительных узких и кратких широких структур с риском смешения пересечений, а не установленная реализация Deconstruct. Полный текст AES141,paper53 и DAFx26 не проверен; патенты не служат доказательством текущего кода.
 
-[Руководство5](https://docs.izotope.com/nectar5/docs/) имеет новый маршрут, отличный от /en/index-en.html. Сохранены index и17 аналитических/связанных глав, оригинальные HTML и извлечённый main-text. Чтение Assistant/Stabilizer/Moments — полное; прочие главы — целевые аналитические абзацы, отмеченные в SOURCES.json. Это не чтение всех creative effects.
+## Заключение
 
-[Vocal Assistant](https://docs.izotope.com/nectar5/docs/vocal-assistant/): One-Click слушает8s; Custom Listen Time4–30s либо1–32bars. Auto или ручные style(Singing/Rap/Speaking)/register/key, reference isolated acapella, module switches, Intensity и Space. Цепочка EQ→De-esser→Serial Compressor(FET,Opto,Limiter)→Vocal Stabilizer→Dimension/Delay/Reverb; для Speaking пространственные эффекты выключаются. Key применяется автоматически только при уверенном определении. Это начальная настройка после analysis pass; не online classifier произвольных матриц.
+Перенос обоснован на уровне организации анализа: неизменяемые наблюдения, независимые эталоны, история обучения, временная поддержка, раздельные абсолютный уровень и форма, знаковая разность и отдельное восстановление. Для проверки нужны модель отсчётов, время накопления, сопоставимая сетка, пропуски, заранее разделённые данные и контролируемые изменения. Полные тексты всех версий и закрытые алгоритмы не исследованы; эффективность на измерительных матрицах здесь не установлена. Подробные механизмы сведены в разделах RX, Ozone/Neutron и Insight; их описание не является готовой реализацией БМ.
 
-[Vocal Stabilizer](https://docs.izotope.com/nectar5/docs/vocal-stabilizer/): continuous adaptive EQ, четыре targets High/Low Singing/Rap; Shape boost/cut с приблизительным сохранением общего уровня, Cut только уменьшает. Speed — временная реакция; Smoothing в Shape объединяет соседние частоты, Sensitivity в Cut определяет готовность срезать превышения. Три bands с enable/amount и crossovers. Correction display показывает signed gain по частоте. Точная latency и внутренняя формула не раскрыты. Общий перенос — раздельные временной масштаб/ширина по признакам/порог с live correction map; audio target нельзя переносить на counts.
+## Использование искусственного интеллекта
 
-[Auto-Level](https://docs.izotope.com/nectar5/docs/auto-level/): Learn около5s задаёт target среднего уровня; sidechain Blend смешивает fixed-target и следование отдельно известному потоку. [Serial Compressor](https://docs.izotope.com/nectar5/docs/serial-compressor/): Learn5s устанавливает makeup по RMS для сравнения с входом, а не noise profile; oversampled clipper добавляет latency. [Compressor](https://docs.izotope.com/nectar5/docs/compressor/): Peak/RMS measurement; auto-gain способен скрыть обработку на overlay waveform, потому предусмотрен gain-reduction trace.
+Средства искусственного интеллекта применялись для сопоставления документации и литературной редакции. Новые экспериментальные данные при редактировании не получены.
 
-[Vocal Unmask](https://docs.izotope.com/nectar5/docs/vocal-unmask/): analysis двух известных tracks через IPC; no-significant-masking и too-much-masking — разные outcomes. EQ применяется к masker, не к vocal. По умолчанию static; Dynamic включает изменение с уровнем masker, отдельный Sidechain может включать cuts по vocal. Это важно отличать от unconditional continuously adaptive separation. [Gate](https://docs.izotope.com/nectar5/docs/gate/): отдельные Open/Close thresholds дают hysteresis, плюс attack/release. Для детектора общей матрицы это проверяемый образец уменьшения дребезга состояния, не готовые значения порога.
+## Литература и документация
 
-[EQ](https://docs.izotope.com/nectar5/docs/eq/): dynamic gain по crossing threshold; harmonic tracking отдельно двигает band за harmonic vocal pitch. [Pitch](https://docs.izotope.com/nectar5/docs/pitch/): Detect предлагает три наиболее вероятные тональности; Register и tuning calibration влияют на слежение. [Breath Control](https://docs.izotope.com/nectar5/docs/breath-control/): classifier breaths, sensitivity, target-level либо fixed-gain attenuation, breaths-only audition. [De-esser](https://docs.izotope.com/nectar5/docs/de-esser/): cutoff/threshold/listen. Эти audio-specific решения не являются общими научными классификаторами.
-
-[Moments](https://docs.izotope.com/nectar5/docs/moments/): ARA читает целый clip, локально транскрибирует, связывает слова/поиск/повторные совпадения с playhead и waveform handles; правки слов сохраняются до re-transcribe, effects при повторной транскрипции сохраняются. Это полезный пример semantic annotation↔raw data navigation и corrections/provenance. Наличие текста — результат inference, не исходное измерение. Речь/lyrics и musical harmony непереносимы без доменной модели.
-
-[Backer](https://docs.izotope.com/nectar5/docs/backer/): custom voice обучается до первой минуты файла, register из первых секунд. [Voices](https://docs.izotope.com/nectar5/docs/voices/): музыкальные harmonies по key/register или MIDI, не blind-source separation. Внутреннюю архитектуру этих моделей manual не раскрывает.
-
-### Photon
-
-[Официальная страница](https://izotope.com/products/photon) описывает standalone/ARA, GPU local, whole-clip context и cached results, multiple models/model manager. Музыкальные/сценические/драм/спикерные классы; denoise/voice restore — обученные задачи. Нет публичной спецификации модели для произвольной матрицы. Предлагаемый перенос — отдельные model outputs/residuals, версии моделей, выбор/сравнение гипотез и контекстный offline режим; не прямое использование audioML.
-
-Страница внутренне противоречива: верх13 моделей/Music6 с guitar+piano, низ12 и FAQ обещает guitar/piano в будущем. Это похоже на частичное обновление маркетинга, но причина не доказана. Не утверждать точное число актуальных моделей как установленный факт. Manual не найден; выводы product-level, не алгоритмическая спецификация.
-
-### Relay и Visual Mixer
-
-[Relay description](https://izotope.com/community/blog/why-upgrade-to-insight-2): meter tap/IPC для отдельного известного track/bus, gain/pan/width, delay offset, phase invert, mono/swap/high-pass. Это транспорт и управление известными потоками. [Visual Mixer](https://docs.izotope.com/neutron5/en/visual-mixer.html): node position контролирует pan/volume, handles — width, mix snapshots и activity metering. Произвольная раскладка узлов здесь не learned embedding/PCA/UMAP. Для матриц применимы видимость/группировка/снимки настроек, но координаты должны иметь объявленную семантику. Точная standalone Relay manual не обнаружена, версия1.8.0 подтверждается downloads.
-
-### Reverb/creative и остальные товары
-
-[Aurora](https://docs.izotope.com/aurora/en/unmask-controls.html), [Cascadia](https://docs.izotope.com/cascadia/en/unmask-controls.html), [Equinox](https://docs.izotope.com/equinox/en/unmask.html): динамическое частотное ducking wet относительно dry; amount/sensitivity/attack/release/delta. Aurora/Cascadia прямо называют psychoacoustic threshold и input-gain dependence. Переносимы раздельные времена реакции/возврата, live delta и контроль масштаба; нельзя переносить слуховую маску как вероятность аномалии. Точная latency не установлена.
-
-[Neoverb1.2 manual](https://s3.amazonaws.com/izotopedownloads/docs/neoverb/en/eq/index.html): Auto Cut предлагает pre-EQ после listening; Unmask после анализа даёт EQ либо сообщает отсутствие значимой masking; отдельные dry/wet и IPC views. [Assistant](https://s3.amazonaws.com/izotopedownloads/docs/neoverb/en/reverb-assistant/index.html) работает real-time. Это отличается от continuously adaptive ducking новых эффектов.
-
-[Plasma](https://docs.izotope.com/plasma/en/index-en.html): Flux Saturation, уровень по spectral bins определяет boost, дальше tube saturation; tuning profiles. Для научного анализа это модельное преобразование, не сохранение counts. [Velvet](https://docs.izotope.com/velvet/en/tonal-channel-controls.html): split sibilance/tonal, адаптивные Lift/Tame к8 audio targets, lows/mids/high amounts, mouth declick. Сам классификатор не раскрыт; он зависит от аудио.
-
-Vinyl, Vocal Doubler, VocalSynth2, Trash/Lite, StutterEdit2, FXEQ, Ozone EQ и Ozone Imager включены по каталогу и download metadata. Глубокое чтение эффектов не выполнено: основной результат — creative distortion/doubling/synthesis/stutter/EQ/stereo processing, специфичная модель динамической научной матрицы из catalog description не следует. Это явный предел, не доказательство отсутствия полезных внутренних механизмов. VEA — voice enhancement (shape/boost/clean), теперь legacy; самостоятельная формальная модель не установлена. Bundles и subscriptions не посчитаны как независимые алгоритмы.
-
-## Технические публикации и уровни доказательств
-
-Производитель: [Nercessian/Lukin DAFx2019](https://www.dafx.de/paper-archive/2019/DAFx2019_paper_11.pdf), abstract/intro/§2: STFT magnitude, bidirectional recurrent mask estimation для речи и baseline spectral subtraction. Будущий контекст требует offline; статья не доказывает архитектуру актуального RX12. [Sarroff/Michaels DAFx2020](https://dafx2020.mdw.ac.at/proceedings/papers/DAFx2020_paper_5.pdf), abstract/intro: inference parameters/preset reverb generator из wet reference, не noise subtraction. [Dialogue Match technical blog](https://www.izotope.com/community/blog/the-technology-behind-the-reverb-module), Under the hood: NN предсказывает параметры ExponentialAudio; продукт retired, статья историческая. [Mix Assistant blog2019](https://www.izotope.com/community/blog/behind-the-technology-of-mix-assistant) описывает группировку уже отдельных tracks и gain suggestions; не blind separation текущего Neutron5.
-
-Независимый механизм: [FitzGerald DAFx2010](https://dafx.de/paper-archive/2010/DAFx10/DerryFitzGerald_DAFx10_P15.pdf), abstract/§2: directional median filters по time/frequency, далее masks. Для общей матрицы это проверяемая идея разделить длительные узкие структуры и краткие широкие события; требуется масштаб/шумовая модель, пересечения могут смешиваться. Статья НЕ является доказательством реализации Deconstruct. AES141 paper53 связан manual Masking Meter, но endpoint недоступен; ограничиться формулой/описанием самого manual. Патентные доказательства текущего кода не заявлены. DAFx26 keynote найден в поиске, owning article недоступен; не использован как доказательство деталей.
-
-## Как воспроизводимо проверять перенос (предложение)
-
-Сохранять сырую матрицу, units/exposure/calibration, masks пропусков и версии pipeline. Отдельно сравнивать frozen baseline и causal adaptive baseline; offline/lookahead оценивать отдельно. На синтетических и размеченных данных варьировать baseline drift, короткий широкополосный всплеск, узкую стабильную линию, медленно движущуюся линию, пересечения и пропуски. Метрики: false alarms на время наблюдения, detection delay, сохранение слабых событий, bias/ошибка интегрального уровня и shape residual; для восстановления — error только в скрытых контрольных областях. Показывать raw/base/signed residual/mask/model и affected region. Нормализацию общего gain и коррекцию формы проверять раздельно, иначе реальное изменение масштаба будет скрыто.
-
-Ничто здесь не является готовой реализацией для БМ. До выбора метода нужны природа осей, смысл значения (counts/power/magnitude), экспозиция, допустимая задержка, наличие эталона/разметки и цель: обнаружить/описать/разделить/восстановить. Восстановление и separation не должны молча менять исходные наблюдения.
-
-## Пробелы и завершение
-
-Охват конечный: union двух страниц каталога, текущих owning pages, downloads, manual directory, legacy index; selected analysis chapters. Полный текст всех руководств/всех версий не прочитан. Глубокие RX и Ozone/Neutron продолжены независимыми исполнителями в rx/ и spectral/. Photon manual, AES paper и точные задержки ряда эффектов остаются пробелами. Сеть urllib timeout; web позволил читать публичные документы. Ревизия1 сохраняла только webtool snapshots; ревизия2 через разрешённый escalated network GET получила originalHTML Nectar5 index+17глав и TBC3 index+6глав. Их SHA и происхождение есть в SOURCES.json и snapshots/followup-fetch.json. PDF не скачивались. Для передачи в Библиотеку доступны HTML+извлечённые тексты Nectar5/TBC3; прочие документы пока только ссылки/receipts. OriginalHTML и rendered toolreceipt не смешаны. Ничего не удалено/перенесено; TEMP-INVENTORY.md содержит оставшиеся материалы.
+- <https://dafx.de/paper-archive/2010/DAFx10/DerryFitzGerald_DAFx10_P15.pdf>
+- <https://dafx2020.mdw.ac.at/proceedings/papers/DAFx2020_paper_5.pdf>
+- <https://docs.izotope.com/audiolens/en/application/index.html>
+- <https://docs.izotope.com/aurora/en/unmask-controls.html>
+- <https://docs.izotope.com/cascadia/en/unmask-controls.html>
+- <https://docs.izotope.com/equinox/en/unmask.html>
+- <https://docs.izotope.com/nectar4/en/alm/index.html>
+- <https://docs.izotope.com/nectar4/en/assistant/index.html>
+- <https://docs.izotope.com/nectar4/en/unmask/index.html>
+- <https://docs.izotope.com/nectar5/docs/>
+- <https://docs.izotope.com/nectar5/docs/auto-level/>
+- <https://docs.izotope.com/nectar5/docs/backer/>
+- <https://docs.izotope.com/nectar5/docs/breath-control/>
+- <https://docs.izotope.com/nectar5/docs/compressor/>
+- <https://docs.izotope.com/nectar5/docs/de-esser/>
+- <https://docs.izotope.com/nectar5/docs/eq/>
+- <https://docs.izotope.com/nectar5/docs/gate/>
+- <https://docs.izotope.com/nectar5/docs/moments/>
+- <https://docs.izotope.com/nectar5/docs/pitch/>
+- <https://docs.izotope.com/nectar5/docs/serial-compressor/>
+- <https://docs.izotope.com/nectar5/docs/vocal-assistant/>
+- <https://docs.izotope.com/nectar5/docs/vocal-stabilizer/>
+- <https://docs.izotope.com/nectar5/docs/vocal-unmask/>
+- <https://docs.izotope.com/nectar5/docs/voices/>
+- <https://docs.izotope.com/neutron5/en/masking-meter.html>
+- <https://docs.izotope.com/neutron5/en/sculptor.html>
+- <https://docs.izotope.com/neutron5/en/unmask.html>
+- <https://docs.izotope.com/neutron5/en/visual-mixer.html>
+- <https://docs.izotope.com/ozone12/en/clarity.html>
+- <https://docs.izotope.com/ozone12/en/match-eq.html>
+- <https://docs.izotope.com/ozone12/en/spectral-shaper.html>
+- <https://docs.izotope.com/ozone12/en/stabilizer.html>
+- <https://docs.izotope.com/plasma/en/index-en.html>
+- <https://docs.izotope.com/rx12/en/ambience-match.html>
+- <https://docs.izotope.com/rx12/en/de-bleed.html>
+- <https://docs.izotope.com/rx12/en/de-reverb.html>
+- <https://docs.izotope.com/rx12/en/deconstruct.html>
+- <https://docs.izotope.com/rx12/en/dialogue-isolate.html>
+- <https://docs.izotope.com/rx12/en/find-similar.html>
+- <https://docs.izotope.com/rx12/en/music-rebalance.html>
+- <https://docs.izotope.com/rx12/en/scene-rebalance.html>
+- <https://docs.izotope.com/rx12/en/spectral-de-noise.html>
+- <https://docs.izotope.com/rx12/en/spectral-repair.html>
+- <https://docs.izotope.com/rx12/en/spectrum-analyzer.html>
+- <https://docs.izotope.com/rx12/en/voice-de-noise.html>
+- <https://docs.izotope.com/rx12/en/waveform-statistics.html>
+- <https://docs.izotope.com/tbc3/en/extra-meters.html>
+- <https://docs.izotope.com/tbc3/en/main-meter-and-eq.html>
+- <https://docs.izotope.com/tbc3/en/target-library.html>
+- <https://docs.izotope.com/velvet/en/tonal-channel-controls.html>
+- <https://izotope.com/community/blog/why-upgrade-to-insight-2>
+- <https://izotope.com/pages/legacy-products>
+- <https://izotope.com/pages/product-downloads>
+- <https://izotope.com/products/nectar>
+- <https://izotope.com/products/photon>
+- <https://s3.amazonaws.com/izotopedownloads/docs/insight200/en/index.html>
+- <https://s3.amazonaws.com/izotopedownloads/docs/neoverb/en/eq/index.html>
+- <https://s3.amazonaws.com/izotopedownloads/docs/neoverb/en/reverb-assistant/index.html>
+- <https://support.izotope.com/hc/en-us/articles/47669710903309-iZotope-Product-Manuals-Documentation>
+- <https://www.dafx.de/paper-archive/2019/DAFx2019_paper_11.pdf>
+- <https://www.izotope.com/collections/all>
+- <https://www.izotope.com/collections/all?page=2>
+- <https://www.izotope.com/community/blog/behind-the-technology-of-mix-assistant>
+- <https://www.izotope.com/community/blog/the-technology-behind-the-reverb-module>
+- <https://www.izotope.com/nectar5-help>

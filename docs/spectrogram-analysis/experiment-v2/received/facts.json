@@ -113,5 +113,5 @@
   },
   "note": "local metadata.json/full-read.json retain private source resolution; do not publish them",
   "local_evidence_sha256": "4a34869e5e7ea48774c3d6e0024ff911f3417116129930cdfe4a65bb7cd20876",
-  "overview_sha256": "7ae0a94a3b42c9bfdd17a25231da06d883771e6701de733cc849ab8eb4c39a75"
+  "overview_sha256": "488df5241a1f438145e3b41d06a9f8d01bbcb0d1cea91610cefd17ddbe644eb6"
 }

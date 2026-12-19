@@ -1,4 +1,4 @@
-# Карта источников
+# Источники и документация исследования
 
 Идентификаторы соответствуют исследовательским запискам. Ссылки относятся к версиям и разделам, доступным при исследовании. Суждения о переносе методов приведены в [концепции](experiment-v2/CONCEPT.md).
 
@@ -62,12 +62,12 @@
 - S026 · Neutron Sculptor · <https://docs.izotope.com/neutron5/en/sculptor.html>
 - S027 · Unmask · <https://docs.izotope.com/neutron5/en/unmask.html>
 - S028 · Masking Meter · <https://docs.izotope.com/neutron5/en/masking-meter.html>
-- S029 · TBC3 Target Library · <https://docs.izotope.com/tbc3/en/target-library.html>
+- S029 · TBC 3 Target Library · <https://docs.izotope.com/tbc3/en/target-library.html>
 - S030 · Main Meter · <https://docs.izotope.com/tbc3/en/main-meter-and-eq.html>
 - S031 · Extra Meters · <https://docs.izotope.com/tbc3/en/extra-meters.html>
-- S032 · Audiolens1.3.0 · <https://docs.izotope.com/audiolens/en/application/index.html>
+- S032 · Audiolens 1.3.0 · <https://docs.izotope.com/audiolens/en/application/index.html>
 - S033 · owning page · <https://izotope.com/products/nectar>
-- S034 · Nectar4 Assistant · <https://docs.izotope.com/nectar4/en/assistant/index.html>
+- S034 · Nectar 4 Assistant · <https://docs.izotope.com/nectar4/en/assistant/index.html>
 - S035 · Auto-Level · <https://docs.izotope.com/nectar4/en/alm/index.html>
 - S036 · Vocal Unmask · <https://docs.izotope.com/nectar4/en/unmask/index.html>
 - S037 · Официальная страница · <https://izotope.com/products/photon>
@@ -76,7 +76,7 @@
 - S040 · Aurora · <https://docs.izotope.com/aurora/en/unmask-controls.html>
 - S041 · Cascadia · <https://docs.izotope.com/cascadia/en/unmask-controls.html>
 - S042 · Equinox · <https://docs.izotope.com/equinox/en/unmask.html>
-- S043 · Neoverb1.2 manual · <https://s3.amazonaws.com/izotopedownloads/docs/neoverb/en/eq/index.html>
+- S043 · Neoverb 1.2 manual · <https://s3.amazonaws.com/izotopedownloads/docs/neoverb/en/eq/index.html>
 - S044 · Assistant · <https://s3.amazonaws.com/izotopedownloads/docs/neoverb/en/reverb-assistant/index.html>
 - S045 · Plasma · <https://docs.izotope.com/plasma/en/index-en.html>
 - S046 · Velvet · <https://docs.izotope.com/velvet/en/tonal-channel-controls.html>
