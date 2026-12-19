@@ -1,0 +1,44 @@
+{
+  "real_holdout": {
+    "fast": {
+      "valid_blocks": 5424,
+      "rate_rmse": 0.12150531573831921,
+      "mean_poisson_deviance": 1.0548076781099813
+    },
+    "slow": {
+      "valid_blocks": 5424,
+      "rate_rmse": 0.12398410747455739,
+      "mean_poisson_deviance": 1.0651624399488113
+    },
+    "gated": {
+      "valid_blocks": 5424,
+      "rate_rmse": 0.12153394482213875,
+      "mean_poisson_deviance": 1.055430591957894
+    }
+  },
+  "selected_group": 8,
+  "shape_transfer_destination": 16,
+  "train": 1828,
+  "holdout": 5484,
+  "real_segments": 13,
+  "real_internal_splits": 0,
+  "real_threshold_episodes": {
+    "fast": {
+      "episodes": 7,
+      "truth": "unknown; not false alarm count"
+    },
+    "slow": {
+      "episodes": 18,
+      "truth": "unknown; not false alarm count"
+    },
+    "gated": {
+      "episodes": 8,
+      "truth": "unknown; not false alarm count"
+    }
+  },
+  "causal_gap_policy": "30 observed-block relearn; previous profile retained, no predictions during learning",
+  "seconds": 19.086381100001745,
+  "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+  "numpy": "2.5.0",
+  "offline_segmentation_not_forecast": true
+}

@@ -1,0 +1,200 @@
+{
+  "version": "experiment-v2-v1",
+  "units": {
+    "counts": "counts per grouped channel",
+    "exposure": "live seconds",
+    "wall_seconds": "seconds from first input row end bucket",
+    "prediction": "counts/live second"
+  },
+  "channel_mapping": "256 zero-based groups; group g=sum original channels32g..32g+31; not keV",
+  "arrays": {
+    "counts": {
+      "shape": [
+        7312,
+        256
+      ],
+      "dtype": "int64"
+    },
+    "exposure": {
+      "shape": [
+        7312
+      ],
+      "dtype": "float64"
+    },
+    "wall_seconds": {
+      "shape": [
+        7312
+      ],
+      "dtype": "int64"
+    },
+    "valid": {
+      "shape": [
+        7312
+      ],
+      "dtype": "bool"
+    },
+    "train": {
+      "shape": [],
+      "dtype": "int64"
+    },
+    "group": {
+      "shape": [],
+      "dtype": "int64"
+    },
+    "frozen_reference": {
+      "shape": [
+        256
+      ],
+      "dtype": "float64"
+    },
+    "scale_total_rate": {
+      "shape": [
+        3,
+        7312
+      ],
+      "dtype": "float64"
+    },
+    "scale_shape_l1": {
+      "shape": [
+        3,
+        7312
+      ],
+      "dtype": "float64"
+    },
+    "scale_support_start": {
+      "shape": [
+        3,
+        7312
+      ],
+      "dtype": "int64"
+    },
+    "profile_bounds": {
+      "shape": [
+        2,
+        2
+      ],
+      "dtype": "int64"
+    },
+    "profile_counts": {
+      "shape": [
+        2,
+        256
+      ],
+      "dtype": "int64"
+    },
+    "profile_exposure": {
+      "shape": [
+        2
+      ],
+      "dtype": "float64"
+    },
+    "boundaries": {
+      "shape": [
+        13,
+        2
+      ],
+      "dtype": "int64"
+    },
+    "status": {
+      "shape": [
+        7312
+      ],
+      "dtype": "int8"
+    },
+    "before_gap_reference": {
+      "shape": [
+        7312,
+        256
+      ],
+      "dtype": "float64"
+    },
+    "prediction_fast": {
+      "shape": [
+        7312,
+        256
+      ],
+      "dtype": "float64"
+    },
+    "prediction_slow": {
+      "shape": [
+        7312,
+        256
+      ],
+      "dtype": "float64"
+    },
+    "prediction_gated": {
+      "shape": [
+        7312,
+        256
+      ],
+      "dtype": "float64"
+    }
+  },
+  "display_case": "permanent_step:p0:s101:a0.1",
+  "display_array_shapes": {
+    "counts_original": [
+      720,
+      256
+    ],
+    "counts_modified": [
+      720,
+      256
+    ],
+    "delta_counts": [
+      720,
+      256
+    ],
+    "exposure": [
+      720
+    ],
+    "wall_seconds": [
+      720
+    ],
+    "support": [
+      720
+    ],
+    "initial_reference": [
+      256
+    ],
+    "boundaries_original": [
+      1,
+      2
+    ],
+    "boundaries_modified": [
+      1,
+      2
+    ],
+    "prediction_original_fast": [
+      720,
+      256
+    ],
+    "prediction_modified_fast": [
+      720,
+      256
+    ],
+    "prediction_original_slow": [
+      720,
+      256
+    ],
+    "prediction_modified_slow": [
+      720,
+      256
+    ],
+    "prediction_original_gated": [
+      720,
+      256
+    ],
+    "prediction_modified_gated": [
+      720,
+      256
+    ]
+  },
+  "status": "0=learning or invalid;1=prediction ready; cleanliness unknown",
+  "scales": [
+    1,
+    5,
+    15
+  ],
+  "gaps": "No zero filling. Trailing scale support=-1 on gap-crossing or incomplete windows.",
+  "note": "Full causal forecast starts after60 observed blocks; reference preserved separately; source is live snapshot."
+}

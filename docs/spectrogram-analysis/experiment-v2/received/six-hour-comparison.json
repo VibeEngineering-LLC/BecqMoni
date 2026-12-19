@@ -1,0 +1,36 @@
+{
+  "source_file": "spectrogram_31-10-2026.aswf",
+  "channel_count": 8192,
+  "windows": [
+    {
+      "bounds": [
+        0,
+        36
+      ],
+      "rows": 36,
+      "counts": 3802709,
+      "recorded_duration_seconds": 21600.0,
+      "rate_counts_per_second": 176.0513425925926,
+      "timestamp_coordinate_hours": [
+        0.0,
+        5.8325
+      ]
+    },
+    {
+      "bounds": [
+        964,
+        1000
+      ],
+      "rows": 36,
+      "counts": 3702840,
+      "recorded_duration_seconds": 21600.0,
+      "rate_counts_per_second": 171.42777777777778,
+      "timestamp_coordinate_hours": [
+        160.6638888888889,
+        166.4963888888889
+      ]
+    }
+  ],
+  "percent_rate_change": -2.626259332491654,
+  "meaning": "36 original rows per interval; 6h recorded duration each, not an exact continuous-calendar split; descriptive comparison, no event attribution"
+}

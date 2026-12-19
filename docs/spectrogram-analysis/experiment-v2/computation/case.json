@@ -1,0 +1,76 @@
+{
+  "id": "permanent_step:p0:s101:a0.1",
+  "family": "permanent_step",
+  "position": 0,
+  "seed": 101,
+  "amplitude": 0.1,
+  "gap_control": false,
+  "original_absolute_bounds": [
+    1828,
+    2548
+  ],
+  "blocks": 720,
+  "support_blocks": 540,
+  "delta_total_counts": 34646,
+  "row_totals_preserved": false,
+  "methods": {
+    "fast": {
+      "projection_absorbed": 0.8713924999886931,
+      "positive_added_counts_absorbed": 0.8864559088030004,
+      "tail_tracking_delta_rate_rmse": 0.008694062224771211,
+      "recovery_prediction_delta_rate_rmse": null,
+      "mean_effective_alpha": 0.016513254526130037,
+      "incremental_response_delay_s": null,
+      "incremental_exceed_blocks": 0,
+      "already_original_exceed_blocks": 0,
+      "forecast": {
+        "valid_blocks": 660,
+        "rate_rmse": 0.12258861765067057,
+        "mean_poisson_deviance": 1.0544159658195331
+      },
+      "warmup_blocks": 60
+    },
+    "slow": {
+      "projection_absorbed": 0.19102993396913526,
+      "positive_added_counts_absorbed": 0.19389246222193338,
+      "tail_tracking_delta_rate_rmse": 0.04599888377148273,
+      "recovery_prediction_delta_rate_rmse": null,
+      "mean_effective_alpha": 0.0008322121954370391,
+      "incremental_response_delay_s": null,
+      "incremental_exceed_blocks": 0,
+      "already_original_exceed_blocks": 1,
+      "forecast": {
+        "valid_blocks": 660,
+        "rate_rmse": 0.1331086084887063,
+        "mean_poisson_deviance": 1.074612070112392
+      },
+      "warmup_blocks": 60
+    },
+    "gated": {
+      "projection_absorbed": 0.833221959819661,
+      "positive_added_counts_absorbed": 0.8476883657341416,
+      "tail_tracking_delta_rate_rmse": 0.008731989845540392,
+      "recovery_prediction_delta_rate_rmse": null,
+      "mean_effective_alpha": 0.016427888504345328,
+      "incremental_response_delay_s": null,
+      "incremental_exceed_blocks": 0,
+      "already_original_exceed_blocks": 1,
+      "forecast": {
+        "valid_blocks": 660,
+        "rate_rmse": 0.12305547238566389,
+        "mean_poisson_deviance": 1.0554408981661703
+      },
+      "warmup_blocks": 60
+    }
+  },
+  "segmentation": {
+    "original_splits": 0,
+    "modified_splits": 0,
+    "paired_extra_splits": 0,
+    "nearest_intervention_boundary_distance_s": [
+      null
+    ],
+    "splits_during_rise": null,
+    "mode": "offline_response_not_causal_latency"
+  }
+}

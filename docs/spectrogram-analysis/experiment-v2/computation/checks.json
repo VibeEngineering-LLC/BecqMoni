@@ -1,0 +1,232 @@
+{
+  "none_identity": [
+    {
+      "id": "none:p0:s101:a0.0",
+      "bitwise_identity": true
+    },
+    {
+      "id": "none:p0:s202:a0.0",
+      "bitwise_identity": true
+    },
+    {
+      "id": "none:p0:s303:a0.0",
+      "bitwise_identity": true
+    },
+    {
+      "id": "none:p2000:s101:a0.0",
+      "bitwise_identity": true
+    },
+    {
+      "id": "none:p2000:s202:a0.0",
+      "bitwise_identity": true
+    },
+    {
+      "id": "none:p2000:s303:a0.0",
+      "bitwise_identity": true
+    },
+    {
+      "id": "none:p4000:s101:a0.0",
+      "bitwise_identity": true
+    },
+    {
+      "id": "none:p4000:s202:a0.0",
+      "bitwise_identity": true
+    },
+    {
+      "id": "none:p4000:s303:a0.0",
+      "bitwise_identity": true
+    }
+  ],
+  "causal_prefix_real": [
+    {
+      "method": "fast",
+      "cut": 30,
+      "bitwise_equal": true
+    },
+    {
+      "method": "slow",
+      "cut": 30,
+      "bitwise_equal": true
+    },
+    {
+      "method": "gated",
+      "cut": 30,
+      "bitwise_equal": true
+    },
+    {
+      "method": "fast",
+      "cut": 60,
+      "bitwise_equal": true
+    },
+    {
+      "method": "slow",
+      "cut": 60,
+      "bitwise_equal": true
+    },
+    {
+      "method": "gated",
+      "cut": 60,
+      "bitwise_equal": true
+    },
+    {
+      "method": "fast",
+      "cut": 200,
+      "bitwise_equal": true
+    },
+    {
+      "method": "slow",
+      "cut": 200,
+      "bitwise_equal": true
+    },
+    {
+      "method": "gated",
+      "cut": 200,
+      "bitwise_equal": true
+    },
+    {
+      "method": "fast",
+      "cut": 1828,
+      "bitwise_equal": true
+    },
+    {
+      "method": "slow",
+      "cut": 1828,
+      "bitwise_equal": true
+    },
+    {
+      "method": "gated",
+      "cut": 1828,
+      "bitwise_equal": true
+    },
+    {
+      "method": "fast",
+      "cut": 4000,
+      "bitwise_equal": true
+    },
+    {
+      "method": "slow",
+      "cut": 4000,
+      "bitwise_equal": true
+    },
+    {
+      "method": "gated",
+      "cut": 4000,
+      "bitwise_equal": true
+    }
+  ],
+  "causal_prefix_display": [
+    {
+      "method": "fast",
+      "cut": 60,
+      "bitwise_equal": true
+    },
+    {
+      "method": "slow",
+      "cut": 60,
+      "bitwise_equal": true
+    },
+    {
+      "method": "gated",
+      "cut": 60,
+      "bitwise_equal": true
+    },
+    {
+      "method": "fast",
+      "cut": 180,
+      "bitwise_equal": true
+    },
+    {
+      "method": "slow",
+      "cut": 180,
+      "bitwise_equal": true
+    },
+    {
+      "method": "gated",
+      "cut": 180,
+      "bitwise_equal": true
+    },
+    {
+      "method": "fast",
+      "cut": 400,
+      "bitwise_equal": true
+    },
+    {
+      "method": "slow",
+      "cut": 400,
+      "bitwise_equal": true
+    },
+    {
+      "method": "gated",
+      "cut": 400,
+      "bitwise_equal": true
+    }
+  ],
+  "causal_prefix_explicit_gap": [
+    {
+      "method": "fast",
+      "cut": 165,
+      "bitwise_equal": true
+    },
+    {
+      "method": "slow",
+      "cut": 165,
+      "bitwise_equal": true
+    },
+    {
+      "method": "gated",
+      "cut": 165,
+      "bitwise_equal": true
+    },
+    {
+      "method": "fast",
+      "cut": 180,
+      "bitwise_equal": true
+    },
+    {
+      "method": "slow",
+      "cut": 180,
+      "bitwise_equal": true
+    },
+    {
+      "method": "gated",
+      "cut": 180,
+      "bitwise_equal": true
+    },
+    {
+      "method": "fast",
+      "cut": 195,
+      "bitwise_equal": true
+    },
+    {
+      "method": "slow",
+      "cut": 195,
+      "bitwise_equal": true
+    },
+    {
+      "method": "gated",
+      "cut": 195,
+      "bitwise_equal": true
+    },
+    {
+      "method": "fast",
+      "cut": 300,
+      "bitwise_equal": true
+    },
+    {
+      "method": "slow",
+      "cut": 300,
+      "bitwise_equal": true
+    },
+    {
+      "method": "gated",
+      "cut": 300,
+      "bitwise_equal": true
+    }
+  ],
+  "shape_shift_mass_conservation": true,
+  "total_scenario_records_including_null": 165,
+  "counts_sum": 96357047,
+  "exposure_sum": 437629.085024,
+  "seeded_display_repeated_bitwise": true,
+  "input_hashes_unchanged_after": true
+}

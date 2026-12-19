@@ -1,0 +1,534 @@
+{
+  "model": "independent stationary Poisson conditional on train rate and actual exposure/time; not real negative truth",
+  "thresholds": {
+    "fast": 6.5,
+    "slow": 6,
+    "gated": 6.5
+  },
+  "summary": {
+    "fast": {
+      "threshold": 6.5,
+      "status": "empirical_calibration_only",
+      "calibration_grid": [
+        {
+          "threshold": 3,
+          "episodes": 409,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 12.393939393939394
+        },
+        {
+          "threshold": 3.5,
+          "episodes": 420,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 12.727272727272727
+        },
+        {
+          "threshold": 4,
+          "episodes": 216,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 6.545454545454546
+        },
+        {
+          "threshold": 4.5,
+          "episodes": 81,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 2.4545454545454546
+        },
+        {
+          "threshold": 5,
+          "episodes": 32,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.9696969696969697
+        },
+        {
+          "threshold": 5.5,
+          "episodes": 11,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.3333333333333333
+        },
+        {
+          "threshold": 6,
+          "episodes": 5,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.15151515151515152
+        },
+        {
+          "threshold": 6.5,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 7,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 7.5,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 8,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 8.5,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 9,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 9.5,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 10,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 10.5,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 11,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 11.5,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 12,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        }
+      ]
+    },
+    "slow": {
+      "threshold": 6,
+      "status": "empirical_calibration_only",
+      "calibration_grid": [
+        {
+          "threshold": 3,
+          "episodes": 410,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 12.424242424242424
+        },
+        {
+          "threshold": 3.5,
+          "episodes": 431,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 13.06060606060606
+        },
+        {
+          "threshold": 4,
+          "episodes": 215,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 6.515151515151516
+        },
+        {
+          "threshold": 4.5,
+          "episodes": 89,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 2.696969696969697
+        },
+        {
+          "threshold": 5,
+          "episodes": 37,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 1.121212121212121
+        },
+        {
+          "threshold": 5.5,
+          "episodes": 16,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.48484848484848486
+        },
+        {
+          "threshold": 6,
+          "episodes": 2,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.06060606060606061
+        },
+        {
+          "threshold": 6.5,
+          "episodes": 1,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.030303030303030304
+        },
+        {
+          "threshold": 7,
+          "episodes": 1,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.030303030303030304
+        },
+        {
+          "threshold": 7.5,
+          "episodes": 1,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.030303030303030304
+        },
+        {
+          "threshold": 8,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 8.5,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 9,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 9.5,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 10,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 10.5,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 11,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 11.5,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 12,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        }
+      ]
+    },
+    "gated": {
+      "threshold": 6.5,
+      "status": "empirical_calibration_only",
+      "calibration_grid": [
+        {
+          "threshold": 3,
+          "episodes": 378,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 11.454545454545455
+        },
+        {
+          "threshold": 3.5,
+          "episodes": 431,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 13.06060606060606
+        },
+        {
+          "threshold": 4,
+          "episodes": 237,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 7.181818181818182
+        },
+        {
+          "threshold": 4.5,
+          "episodes": 91,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 2.757575757575758
+        },
+        {
+          "threshold": 5,
+          "episodes": 38,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 1.1515151515151516
+        },
+        {
+          "threshold": 5.5,
+          "episodes": 14,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.42424242424242425
+        },
+        {
+          "threshold": 6,
+          "episodes": 5,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.15151515151515152
+        },
+        {
+          "threshold": 6.5,
+          "episodes": 1,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.030303030303030304
+        },
+        {
+          "threshold": 7,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 7.5,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 8,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 8.5,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 9,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 9.5,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 10,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 10.5,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 11,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 11.5,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        },
+        {
+          "threshold": 12,
+          "episodes": 0,
+          "observed_bucket_hours": 33.0,
+          "rate_per_hour": 0.0
+        }
+      ]
+    }
+  },
+  "records": [
+    {
+      "kind": "calibration",
+      "seed": 811,
+      "bounds": [
+        [
+          0,
+          720
+        ]
+      ],
+      "methods": {
+        "fast": {
+          "episodes": 0,
+          "observed_bucket_hours": 11.0,
+          "episodes_per_hour": 0.0
+        },
+        "slow": {
+          "episodes": 2,
+          "observed_bucket_hours": 11.0,
+          "episodes_per_hour": 0.18181818181818182
+        },
+        "gated": {
+          "episodes": 1,
+          "observed_bucket_hours": 11.0,
+          "episodes_per_hour": 0.09090909090909091
+        }
+      }
+    },
+    {
+      "kind": "calibration",
+      "seed": 812,
+      "bounds": [
+        [
+          0,
+          720
+        ]
+      ],
+      "methods": {
+        "fast": {
+          "episodes": 0,
+          "observed_bucket_hours": 11.0,
+          "episodes_per_hour": 0.0
+        },
+        "slow": {
+          "episodes": 0,
+          "observed_bucket_hours": 11.0,
+          "episodes_per_hour": 0.0
+        },
+        "gated": {
+          "episodes": 0,
+          "observed_bucket_hours": 11.0,
+          "episodes_per_hour": 0.0
+        }
+      }
+    },
+    {
+      "kind": "calibration",
+      "seed": 813,
+      "bounds": [
+        [
+          0,
+          720
+        ]
+      ],
+      "methods": {
+        "fast": {
+          "episodes": 0,
+          "observed_bucket_hours": 11.0,
+          "episodes_per_hour": 0.0
+        },
+        "slow": {
+          "episodes": 0,
+          "observed_bucket_hours": 11.0,
+          "episodes_per_hour": 0.0
+        },
+        "gated": {
+          "episodes": 0,
+          "observed_bucket_hours": 11.0,
+          "episodes_per_hour": 0.0
+        }
+      }
+    },
+    {
+      "kind": "evaluation",
+      "seed": 921,
+      "bounds": [
+        [
+          0,
+          720
+        ]
+      ],
+      "methods": {
+        "fast": {
+          "episodes": 1,
+          "observed_bucket_hours": 11.0,
+          "episodes_per_hour": 0.09090909090909091
+        },
+        "slow": {
+          "episodes": 1,
+          "observed_bucket_hours": 11.0,
+          "episodes_per_hour": 0.09090909090909091
+        },
+        "gated": {
+          "episodes": 1,
+          "observed_bucket_hours": 11.0,
+          "episodes_per_hour": 0.09090909090909091
+        }
+      }
+    },
+    {
+      "kind": "evaluation",
+      "seed": 922,
+      "bounds": [
+        [
+          0,
+          720
+        ]
+      ],
+      "methods": {
+        "fast": {
+          "episodes": 0,
+          "observed_bucket_hours": 11.0,
+          "episodes_per_hour": 0.0
+        },
+        "slow": {
+          "episodes": 0,
+          "observed_bucket_hours": 11.0,
+          "episodes_per_hour": 0.0
+        },
+        "gated": {
+          "episodes": 0,
+          "observed_bucket_hours": 11.0,
+          "episodes_per_hour": 0.0
+        }
+      }
+    },
+    {
+      "kind": "evaluation",
+      "seed": 923,
+      "bounds": [
+        [
+          0,
+          720
+        ]
+      ],
+      "methods": {
+        "fast": {
+          "episodes": 0,
+          "observed_bucket_hours": 11.0,
+          "episodes_per_hour": 0.0
+        },
+        "slow": {
+          "episodes": 0,
+          "observed_bucket_hours": 11.0,
+          "episodes_per_hour": 0.0
+        },
+        "gated": {
+          "episodes": 0,
+          "observed_bucket_hours": 11.0,
+          "episodes_per_hour": 0.0
+        }
+      }
+    }
+  ]
+}

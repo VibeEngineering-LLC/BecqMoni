@@ -1,0 +1,74 @@
+catalog_position,product,class,depth,gap
+1,Vinyl,product_or_edition,catalog+download metadata,effects detail excluded: lower relevance to matrix analysis
+2,Ozone Imager,product_or_edition,catalog+download metadata,effects detail excluded: lower relevance to matrix analysis
+3,Vocal Doubler,product_or_edition,catalog+download metadata,effects detail excluded: lower relevance to matrix analysis
+4,Trash,product_or_edition,catalog+download metadata,effects detail excluded: lower relevance to matrix analysis
+5,VocalSynth 2,product_or_edition,catalog+download metadata,effects detail excluded: lower relevance to matrix analysis
+6,Ozone 12 Advanced,product_or_edition,selected spectral manual chapters; deep follow-up in spectral/,full manual and installed code not verified
+7,Nectar 4 Advanced,product_or_edition,Nectar4 selected analysis chapters; newer5 product page,full manual and installed code not verified
+8,Neutron 5,product_or_edition,selected spectral/manual chapters; deep follow-up in spectral/,full manual and installed code not verified
+9,VEA,product_or_edition,catalog+download metadata,legacy index now lists VEA; only product/tutorial-level mechanism
+10,Ozone 12 Standard,product_or_edition,selected spectral manual chapters; deep follow-up in spectral/,full manual and installed code not verified
+11,Stutter Edit 2,product_or_edition,catalog+download metadata,effects detail excluded: lower relevance to matrix analysis
+12,Aurora,product_or_edition,manual intro+Unmask controls,full manual and installed code not verified
+13,Nectar 4 Elements,product_or_edition,Nectar4 selected analysis chapters; newer5 product page,full manual and installed code not verified
+14,Insight 2,product_or_edition,reuse Insight2.3.0 seven-chapter map,full manual and installed code not verified
+15,Neoverb,product_or_edition,manual intro/Assistant/EQ,full manual and installed code not verified
+16,Ozone 12 Elements,product_or_edition,selected spectral manual chapters; deep follow-up in spectral/,full manual and installed code not verified
+17,Trash Lite,product_or_edition,catalog+download metadata,effects detail excluded: lower relevance to matrix analysis
+18,Nectar 4 Standard,product_or_edition,Nectar4 selected analysis chapters; newer5 product page,full manual and installed code not verified
+19,Equinox,product_or_edition,manual intro+Unmask controls,full manual and installed code not verified
+20,Plasma,product_or_edition,manual intro,full manual and installed code not verified
+21,RX 12 Standard,product_or_edition,selected analysis manual chapters; deep follow-up in rx/,full manual and installed code not verified
+22,Velvet,product_or_edition,manual intro+tonal channel,full manual and installed code not verified
+23,Tonal Balance Control 3,product_or_edition,"REV2 original index+6 chapters, including Options",installed code and exact internal statistical model not verified
+24,Ozone EQ,product_or_edition,catalog+download metadata,effects detail excluded: lower relevance to matrix analysis
+25,RX 12 Advanced,product_or_edition,selected analysis manual chapters; deep follow-up in rx/,full manual and installed code not verified
+26,Neutron 5 Elements,product_or_edition,selected spectral/manual chapters; deep follow-up in spectral/,full manual and installed code not verified
+27,RX 12 Elements,product_or_edition,selected analysis manual chapters; deep follow-up in rx/,full manual and installed code not verified
+28,FXEQ,product_or_edition,catalog+download metadata,effects detail excluded: lower relevance to matrix analysis
+29,Cascadia,product_or_edition,manual intro+Unmask controls,full manual and installed code not verified
+30,Music Production Suite 9,bundle,catalog metadata,"bundle, not independent algorithm"
+31,Mix & Master Bundle Advanced,bundle,catalog metadata,"bundle, not independent algorithm"
+32,Elements Suite 12,bundle,catalog metadata,"bundle, not independent algorithm"
+33,Mix & Master Bundle Standard,bundle,catalog metadata,"bundle, not independent algorithm"
+34,Everything Bundle,bundle,catalog metadata,"bundle, not independent algorithm"
+35,RX Post Production Suite 9,bundle,catalog metadata,"bundle, not independent algorithm"
+extra,Nectar 5 / Elements,additional family/edition,"REV2 original Nectar5 index+17 chapters; full Assistant/Stabilizer/Moments, targeted other analytical sections",creative effects not exhaustively read; model architecture/latency unspecified
+extra,Photon,additional family/edition,owning product page; download version2027.0.12,13 vs12 models conflict; manual not located
+extra,Relay,additional family/edition,downloads1.8.0 and official IPC description,standalone manual not located
+extra,Visual Mixer,additional family/edition,Neutron5 Visual Mixer manual body,not dimensionality reduction
+extra,Audiolens,additional family/edition,legacy; manual1.3.0 intro/application,not current catalog; reference capture
+extra,Music Production Suite 10,bundle,download metadata,bundle
+extra,RX Post Production Suite 10,bundle,download metadata,bundle
+extra,Elements Suite 13,bundle,download metadata,bundle
+legacy,Alloy,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,BreakTweaker,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,DDLY,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,Dialogue Match,legacy family/edition,legacy index metadata; technical article read,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,Excalibur,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,iDrum,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,Insight old / Pro,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,Iris / Iris2,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,M7 Control,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,Mobius Filter,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,Music & Speech Cleaner,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,Music Production Bundle,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,Nectar old,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,Neoverb Pro,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,Neutron old,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,NIMBUS,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,Ozone old,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,pHATmatik PRO,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,PhoenixVerb,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,R2/R4,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,RX old,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,RX Post Production Suite old,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,Spectron,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,Stratus/Symphony,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,Stutter Edit old,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,T-Pain Effect,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,Tonal Balance Control Pro,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,Trash old,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,Vinyl old,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded
+legacy,VocalSynth old,legacy family/edition,legacy index metadata,historical algorithms not exhaustively studied; no binaries downloaded

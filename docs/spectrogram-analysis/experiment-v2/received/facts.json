@@ -1,0 +1,117 @@
+{
+  "files": [
+    {
+      "source_file": "spectrogram 30-09-2026.aswf",
+      "source_sha256": "570e85287043acca3742aca7d881d753462f0fb8a2a7359daf7b4ff1b0dbf4b3",
+      "rows": 17957,
+      "channels": 8192,
+      "total_counts": 14588197,
+      "recorded_duration_sum_seconds": 89786.0,
+      "timestamp_span_seconds": 89779.0,
+      "gap_heuristic_count": 281,
+      "gap_heuristic_seconds": 1176.0,
+      "crc": {
+        "algo": "crc32",
+        "checked": 17957,
+        "ok": 17957,
+        "bad": 0,
+        "bad_rows": [],
+        "status": "ok",
+        "version": 5,
+        "seg_seq": 718,
+        "total_at_open": 1682290
+      },
+      "last_channel_counts": 55069,
+      "counts_excluding_last_channel": 14533128,
+      "aggregate_file": "legacy-1-overview.npz",
+      "aggregate_sha256": "b96747bf5dc3d18edbfc446d0561d662d081e8cc58bc24b963b6a73d2068f275"
+    },
+    {
+      "source_file": "spectrogram_31-10-2026.aswf",
+      "source_sha256": "cadc0a3300331dbe2ab231cc45cce2e4798173e74b3a19ea5eaedb834451485d",
+      "rows": 1000,
+      "channels": 8192,
+      "total_counts": 104745112,
+      "recorded_duration_sum_seconds": 600000.0,
+      "timestamp_span_seconds": 599387.0,
+      "gap_heuristic_count": 0,
+      "gap_heuristic_seconds": 0,
+      "crc": {
+        "algo": "crc32",
+        "checked": 1000,
+        "ok": 1000,
+        "bad": 0,
+        "bad_rows": [],
+        "status": "ok",
+        "version": 5,
+        "seg_seq": 1338,
+        "total_at_open": 105437
+      },
+      "last_channel_counts": 380009,
+      "counts_excluding_last_channel": 104365103,
+      "aggregate_file": "legacy-2-overview.npz",
+      "aggregate_sha256": "a0e4594963020cf925b93363b1a654c458c346ed845d9dc8a66a3441155280ce"
+    }
+  ],
+  "reader_fingerprints": [
+    {
+      "path": "source/waterfall-viewer/awf/io/aswf_loader.py",
+      "sha256": "7321c95f76e6009cdb10889aeb6ef0ee6e75473c26adcc7386523324d4fb8ff8"
+    },
+    {
+      "path": "source/waterfall-viewer/awf/model/spectrogram.py",
+      "sha256": "e6ec8709aec3fd5339a9a55aa923f65918253710e8db3c83f34291ae7dfd2ce1"
+    },
+    {
+      "path": "source/waterfall-viewer/awf/__init__.py",
+      "sha256": "2d5028d58bdd0d6547c86d044a4a7369ebf746962b4920c9d11fb87d7f115aea"
+    },
+    {
+      "path": "source/waterfall-viewer/awf/io/__init__.py",
+      "sha256": "c7ea05a320983d5b8e9c2f771fcc4b9a54dab36048c8f7477833d585b8004fab"
+    },
+    {
+      "path": "source/waterfall-viewer/awf/model/__init__.py",
+      "sha256": "c0c835f183b15b91798d13237d8d8bcd72dc71d91ca2db41c00eb6a79d42a57f"
+    }
+  ],
+  "six_hour_comparison": {
+    "source_file": "spectrogram_31-10-2026.aswf",
+    "channel_count": 8192,
+    "windows": [
+      {
+        "bounds": [
+          0,
+          36
+        ],
+        "rows": 36,
+        "counts": 3802709,
+        "recorded_duration_seconds": 21600.0,
+        "rate_counts_per_second": 176.0513425925926,
+        "timestamp_coordinate_hours": [
+          0.0,
+          5.8325
+        ]
+      },
+      {
+        "bounds": [
+          964,
+          1000
+        ],
+        "rows": 36,
+        "counts": 3702840,
+        "recorded_duration_seconds": 21600.0,
+        "rate_counts_per_second": 171.42777777777778,
+        "timestamp_coordinate_hours": [
+          160.6638888888889,
+          166.4963888888889
+        ]
+      }
+    ],
+    "percent_rate_change": -2.626259332491654,
+    "meaning": "36 original rows per interval; 6h recorded duration each, not an exact continuous-calendar split; descriptive comparison, no event attribution"
+  },
+  "note": "local metadata.json/full-read.json retain private source resolution; do not publish them",
+  "local_evidence_sha256": "4a34869e5e7ea48774c3d6e0024ff911f3417116129930cdfe4a65bb7cd20876",
+  "overview_sha256": "7ae0a94a3b42c9bfdd17a25231da06d883771e6701de733cc849ab8eb4c39a75"
+}

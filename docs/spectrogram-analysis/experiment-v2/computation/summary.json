@@ -1,0 +1,3299 @@
+{
+  "source_sha256": "781e711e728fc1f748f32d06e9b3efab32bbe29cde2bed4dcfcc4a97b78860f4",
+  "kind": "descriptive medians of predeclared finite scenario set; no confidence intervals or population generalization",
+  "groups": [
+    {
+      "family": "short",
+      "amplitude": 0.1,
+      "n": 9,
+      "methods": {
+        "fast": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.07035626353771546,
+            "min": 0.06896893066619751,
+            "max": 0.07061028328400598
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.070586380705465,
+            "min": 0.06892783831842286,
+            "max": 0.0739269301400537
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.06476636153052932,
+            "min": 0.059980542632143655,
+            "max": 0.06782325249134552
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.007007652590350449,
+            "min": 0.0065408615251572955,
+            "max": 0.007318086610143741
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01651909326933925,
+            "min": 0.016513254526130037,
+            "max": 0.01652363135898625
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "slow": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.003694512174239155,
+            "min": 0.003627626524549563,
+            "max": 0.00371132272470622
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.003706727290834655,
+            "min": 0.003619264580609021,
+            "max": 0.0038862074423906524
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.06928639722640176,
+            "min": 0.06422085944877914,
+            "max": 0.07250858330266383
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.0005576404437238617,
+            "min": 0.0005197347198520473,
+            "max": 0.0005813144729832818
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.0008325064508769633,
+            "min": 0.0008322121954370391,
+            "max": 0.0008327365452996711
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "gated": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.05373915731869825,
+            "min": 0.02865883767043273,
+            "max": 0.07053152596657093
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.052965162922806015,
+            "min": 0.030586584257749853,
+            "max": 0.070586380705465
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.06638183088388873,
+            "min": 0.059980542632143655,
+            "max": 0.06918431296280401
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.005224862040561045,
+            "min": 0.0030887124792738784,
+            "max": 0.006719636974074476
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01643412545640186,
+            "min": 0.016428907402207368,
+            "max": 0.016437228503266826
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        }
+      },
+      "segmentation": {
+        "cases_with_internal_split": 0,
+        "splitcount": {
+          "n": 9,
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "onset_distance_seconds": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "onset_within_15_minutes": 0,
+        "splits_during_rise": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "family": "short",
+      "amplitude": 0.5,
+      "n": 9,
+      "methods": {
+        "fast": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.07097134690139378,
+            "min": 0.07068799227035456,
+            "max": 0.07103728212265957
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.07102589649031002,
+            "min": 0.0699033344517886,
+            "max": 0.07192813193913629
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.3111480625662558,
+            "min": 0.30381226258795696,
+            "max": 0.3216903008198059
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.03398881675668009,
+            "min": 0.0331976895236028,
+            "max": 0.03518232299596309
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01651909326933925,
+            "min": 0.016513254526130037,
+            "max": 0.01652363135898625
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 9,
+          "delay_seconds_responding_only": {
+            "n": 9,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "slow": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.003729010658966015,
+            "min": 0.003715685598063984,
+            "max": 0.0037318618599679726
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.003730341492949615,
+            "min": 0.0036712193434044298,
+            "max": 0.0037811095993575904
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.3332309689243114,
+            "min": 0.3254339096482425,
+            "max": 0.3446007450746994
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.0027006707177707717,
+            "min": 0.002642224995054355,
+            "max": 0.0027975868701711425
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.0008325064508769633,
+            "min": 0.0008322121954370391,
+            "max": 0.0008327365452996711
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 9,
+          "delay_seconds_responding_only": {
+            "n": 9,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "gated": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.004591252669206486,
+            "min": 0.002318828337629388,
+            "max": 0.005105595443269352
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.0045203490110644505,
+            "min": 0.002349793612763599,
+            "max": 0.0051298166034292585
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.33286763350867826,
+            "min": 0.3258949599270769,
+            "max": 0.3450605811203273
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.0024412764671483166,
+            "min": 0.0008782801750960239,
+            "max": 0.0025494192725336808
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01643319638963796,
+            "min": 0.01642816415209964,
+            "max": 0.016436578158641687
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 9,
+          "delay_seconds_responding_only": {
+            "n": 9,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        }
+      },
+      "segmentation": {
+        "cases_with_internal_split": 0,
+        "splitcount": {
+          "n": 9,
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "onset_distance_seconds": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "onset_within_15_minutes": 0,
+        "splits_during_rise": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "family": "return_step",
+      "amplitude": 0.1,
+      "n": 9,
+      "methods": {
+        "fast": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.6694462553885154,
+            "min": 0.6668109877126025,
+            "max": 0.6720539446010272
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.6813268006061758,
+            "min": 0.6791289216989574,
+            "max": 0.6829805339006277
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.010639883085785192,
+            "min": 0.009760384199789009,
+            "max": 0.01134812632566045
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.0422402977199423,
+            "min": 0.041302372985536344,
+            "max": 0.04306053726626646
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01651909326933925,
+            "min": 0.016513254526130037,
+            "max": 0.01652363135898625
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "slow": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.0698453061660226,
+            "min": 0.06964500190322588,
+            "max": 0.07008278761585433
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.07117735775989306,
+            "min": 0.07065553327902813,
+            "max": 0.07144206886203767
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.05948773441162529,
+            "min": 0.057986867123566606,
+            "max": 0.061606478000317884
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.00915933859586622,
+            "min": 0.008977837073757383,
+            "max": 0.00927793881143955
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.0008325064508769633,
+            "min": 0.0008322121954370391,
+            "max": 0.0008327365452996711
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "gated": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.5597834880614444,
+            "min": 0.52730635652173,
+            "max": 0.6009774750427084
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.5712761136037666,
+            "min": 0.5392000687225882,
+            "max": 0.6128894471767661
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.013192978556641075,
+            "min": 0.011263712607924714,
+            "max": 0.014425945292887923
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.04413678892034582,
+            "min": 0.04218588054262234,
+            "max": 0.04531211896196837
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.016432731859031623,
+            "min": 0.01642648262487421,
+            "max": 0.016435556190121617
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        }
+      },
+      "segmentation": {
+        "cases_with_internal_split": 0,
+        "splitcount": {
+          "n": 9,
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "onset_distance_seconds": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "onset_within_15_minutes": 0,
+        "splits_during_rise": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "family": "return_step",
+      "amplitude": 0.5,
+      "n": 9,
+      "methods": {
+        "fast": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.678302311032268,
+            "min": 0.6767507396491018,
+            "max": 0.6792312380874298
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.6806566137375304,
+            "min": 0.6793986927717719,
+            "max": 0.6818091587342722
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.03523826324655344,
+            "min": 0.030788974962679738,
+            "max": 0.03749161422258364
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.21013035349513262,
+            "min": 0.20945558275940976,
+            "max": 0.21136685397256133
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01651909326933925,
+            "min": 0.016513254526130037,
+            "max": 0.01652363135898625
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 9,
+          "delay_seconds_responding_only": {
+            "n": 9,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "slow": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.07075763881687779,
+            "min": 0.07068862572180835,
+            "max": 0.07078191118878337
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.07102652779371306,
+            "min": 0.0709026813987022,
+            "max": 0.07114938287018326
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.2947006342985643,
+            "min": 0.29216154420545504,
+            "max": 0.29829776620999676
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.045287527775002084,
+            "min": 0.045219318684195806,
+            "max": 0.045636496078921535
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.0008325064508769633,
+            "min": 0.0008322121954370391,
+            "max": 0.0008327365452996711
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 9,
+          "delay_seconds_responding_only": {
+            "n": 9,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "gated": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.060988091740883654,
+            "min": 0.05534198804882718,
+            "max": 0.06494483079054636
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.0613478330747559,
+            "min": 0.05545932009461248,
+            "max": 0.06516936565806151
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.29894751738527237,
+            "min": 0.295524454224975,
+            "max": 0.3036921088482795
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.026903740222621462,
+            "min": 0.026761049502599787,
+            "max": 0.03305248423243782
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01641741770050821,
+            "min": 0.016411992320274793,
+            "max": 0.016420784087898495
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 9,
+          "delay_seconds_responding_only": {
+            "n": 9,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        }
+      },
+      "segmentation": {
+        "cases_with_internal_split": 9,
+        "splitcount": {
+          "n": 9,
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "onset_distance_seconds": {
+          "n": 9,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 60.0
+        },
+        "onset_within_15_minutes": 9,
+        "splits_during_rise": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "family": "permanent_step",
+      "amplitude": 0.1,
+      "n": 9,
+      "methods": {
+        "fast": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.8747289377905624,
+            "min": 0.8713924999886931,
+            "max": 0.876766830795334
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.8887224025520465,
+            "min": 0.8864559088030004,
+            "max": 0.8897512568128499
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.008346738956905377,
+            "min": 0.007042519585456461,
+            "max": 0.008694062224771211
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01651909326933925,
+            "min": 0.016513254526130037,
+            "max": 0.01652363135898625
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "slow": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.19133852373841845,
+            "min": 0.19102993396913526,
+            "max": 0.1914953169191775
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.19441781401889185,
+            "min": 0.19371932835428451,
+            "max": 0.19552619981383562
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.04357431505763397,
+            "min": 0.042637568494289665,
+            "max": 0.04599888377148273
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.0008325064508769633,
+            "min": 0.0008322121954370391,
+            "max": 0.0008327365452996711
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "gated": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.8407260610306541,
+            "min": 0.8280278610966942,
+            "max": 0.8594744429973641
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.8541449396764346,
+            "min": 0.8419584943500427,
+            "max": 0.8717553090163047
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.008265947855453629,
+            "min": 0.006923180635757864,
+            "max": 0.008731989845540392
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01643310348545179,
+            "min": 0.016427609784094355,
+            "max": 0.016436392347189594
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        }
+      },
+      "segmentation": {
+        "cases_with_internal_split": 3,
+        "splitcount": {
+          "n": 9,
+          "median": 0,
+          "min": 0,
+          "max": 1
+        },
+        "onset_distance_seconds": {
+          "n": 3,
+          "median": 300.0,
+          "min": 300.0,
+          "max": 300.0
+        },
+        "onset_within_15_minutes": 3,
+        "splits_during_rise": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "family": "permanent_step",
+      "amplitude": 0.5,
+      "n": 9,
+      "methods": {
+        "fast": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.8852786089944565,
+            "min": 0.8844604975066084,
+            "max": 0.8866859287568121
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.8879932037100318,
+            "min": 0.8873740321694319,
+            "max": 0.8884676471190879
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.01850194009357475,
+            "min": 0.015863289788507554,
+            "max": 0.01957862477471387
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01651909326933925,
+            "min": 0.016513254526130037,
+            "max": 0.01652363135898625
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 9,
+          "delay_seconds_responding_only": {
+            "n": 9,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "slow": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.1937267283015991,
+            "min": 0.19356622073221105,
+            "max": 0.19381476618981738
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.19433947845047705,
+            "min": 0.19384914159785077,
+            "max": 0.19450340597062332
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.21881311380452714,
+            "min": 0.21782206431726936,
+            "max": 0.22074027002761085
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.0008325064508769633,
+            "min": 0.0008322121954370391,
+            "max": 0.0008327365452996711
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 9,
+          "delay_seconds_responding_only": {
+            "n": 9,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "gated": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.181631053271364,
+            "min": 0.17898808845422495,
+            "max": 0.19313669024706007
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.18222552838698858,
+            "min": 0.17939178093867747,
+            "max": 0.19392599407475045
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.2191747445646189,
+            "min": 0.2144393337093716,
+            "max": 0.22196803029358642
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01638406430647104,
+            "min": 0.016379151200434688,
+            "max": 0.016387523651783805
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 9,
+          "delay_seconds_responding_only": {
+            "n": 9,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        }
+      },
+      "segmentation": {
+        "cases_with_internal_split": 9,
+        "splitcount": {
+          "n": 9,
+          "median": 1,
+          "min": 1,
+          "max": 1
+        },
+        "onset_distance_seconds": {
+          "n": 9,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "onset_within_15_minutes": 9,
+        "splits_during_rise": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "family": "ramp",
+      "amplitude": 0.1,
+      "n": 9,
+      "methods": {
+        "fast": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.8818093410496167,
+            "min": 0.8796836088054985,
+            "max": 0.8829248133912202
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.8656715144483126,
+            "min": 0.8640379064192648,
+            "max": 0.8678816049160113
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.00798931018170695,
+            "min": 0.007262412371276579,
+            "max": 0.00925292833350628
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01651909326933925,
+            "min": 0.016513254526130037,
+            "max": 0.01652363135898625
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "slow": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.1739261662924854,
+            "min": 0.17341053904169185,
+            "max": 0.17407681618039547
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.16739664102912793,
+            "min": 0.166528922893188,
+            "max": 0.16780473410735242
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.04767243637543587,
+            "min": 0.04607961681729267,
+            "max": 0.04914465808549931
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.0008325064508769633,
+            "min": 0.0008322121954370391,
+            "max": 0.0008327365452996711
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "gated": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.875901186101832,
+            "min": 0.863967059080624,
+            "max": 0.880962808839032
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.8598793285003005,
+            "min": 0.8489469999173533,
+            "max": 0.8646171215181522
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.008005497136957158,
+            "min": 0.007432465180784998,
+            "max": 0.00925197588484089
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.016433566485429443,
+            "min": 0.016428724661359032,
+            "max": 0.016437507221974082
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        }
+      },
+      "segmentation": {
+        "cases_with_internal_split": 3,
+        "splitcount": {
+          "n": 9,
+          "median": 0,
+          "min": 0,
+          "max": 1
+        },
+        "onset_distance_seconds": {
+          "n": 3,
+          "median": 1500.0,
+          "min": 1500.0,
+          "max": 1500.0
+        },
+        "onset_within_15_minutes": 0,
+        "splits_during_rise": {
+          "n": 9,
+          "median": 0,
+          "min": 0,
+          "max": 1
+        }
+      }
+    },
+    {
+      "family": "ramp",
+      "amplitude": 0.5,
+      "n": 9,
+      "methods": {
+        "fast": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.8923123296611368,
+            "min": 0.8912036951348884,
+            "max": 0.8930293795473795
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.8657992622965731,
+            "min": 0.8643027406542729,
+            "max": 0.8666437351861124
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.017488948653087154,
+            "min": 0.016982838620741614,
+            "max": 0.02136720490007653
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01651909326933925,
+            "min": 0.016513254526130037,
+            "max": 0.01652363135898625
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 2,
+          "delay_seconds_responding_only": {
+            "n": 2,
+            "median": 9810.0,
+            "min": 9420.0,
+            "max": 10200.0
+          }
+        },
+        "slow": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.17617601519517775,
+            "min": 0.17592709196627107,
+            "max": 0.1763854918039425
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.16733844470418405,
+            "min": 0.16690474795634846,
+            "max": 0.16779467840185855
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.2361855938103631,
+            "min": 0.23255340811339406,
+            "max": 0.2417320117823422
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.0008325064508769633,
+            "min": 0.0008322121954370391,
+            "max": 0.0008327365452996711
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 9,
+          "delay_seconds_responding_only": {
+            "n": 9,
+            "median": 3300.0,
+            "min": 2460.0,
+            "max": 4080.0
+          }
+        },
+        "gated": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.24122817362538282,
+            "min": 0.2297570487640084,
+            "max": 0.25921382243601143
+          },
+          "positive_added_counts_absorbed": {
+            "n": 9,
+            "median": 0.23770944261673937,
+            "min": 0.2260244143505616,
+            "max": 0.2549829566635665
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.21546448386921077,
+            "min": 0.20764007849966862,
+            "max": 0.22141248218382145
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01638869271493068,
+            "min": 0.01638388942257005,
+            "max": 0.016392540598543233
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 9,
+          "delay_seconds_responding_only": {
+            "n": 9,
+            "median": 5220.0,
+            "min": 4080.0,
+            "max": 5700.0
+          }
+        }
+      },
+      "segmentation": {
+        "cases_with_internal_split": 9,
+        "splitcount": {
+          "n": 9,
+          "median": 1,
+          "min": 1,
+          "max": 1
+        },
+        "onset_distance_seconds": {
+          "n": 9,
+          "median": 4260.0,
+          "min": 3900.0,
+          "max": 4860.0
+        },
+        "onset_within_15_minutes": 0,
+        "splits_during_rise": {
+          "n": 9,
+          "median": 1,
+          "min": 1,
+          "max": 1
+        }
+      }
+    },
+    {
+      "family": "shape",
+      "amplitude": 0.1,
+      "n": 9,
+      "methods": {
+        "fast": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.6705605045704802,
+            "min": 0.6679981764431802,
+            "max": 0.6730397001594005
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.01458366936041277,
+            "min": 0.012795218103504705,
+            "max": 0.016936297742165072
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.05978295335873865,
+            "min": 0.05890836565516104,
+            "max": 0.060077413404460205
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01651909326933925,
+            "min": 0.016513254526130037,
+            "max": 0.01652363135898625
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "slow": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.06982939968839175,
+            "min": 0.06971979923345924,
+            "max": 0.07002925196954933
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.08398605724529837,
+            "min": 0.0819911808024837,
+            "max": 0.08618903807178756
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.01288710376633426,
+            "min": 0.012720153921043965,
+            "max": 0.013056126569147175
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.0008325064508769633,
+            "min": 0.0008322121954370391,
+            "max": 0.0008327365452996711
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 8,
+          "delay_seconds_responding_only": {
+            "n": 8,
+            "median": 4470.0,
+            "min": 2220.0,
+            "max": 8220.0
+          }
+        },
+        "gated": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.5735082337132889,
+            "min": 0.5414793465929391,
+            "max": 0.6137832034887568
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.01804647081042063,
+            "min": 0.014804709245360677,
+            "max": 0.02348581972071352
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.0649426473064779,
+            "min": 0.0625834926506745,
+            "max": 0.0681075288710576
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.016427526034239415,
+            "min": 0.016423701571755715,
+            "max": 0.01643295481264713
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        }
+      },
+      "segmentation": {
+        "cases_with_internal_split": 0,
+        "splitcount": {
+          "n": 9,
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "onset_distance_seconds": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "onset_within_15_minutes": 0,
+        "splits_during_rise": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "family": "shape",
+      "amplitude": 0.5,
+      "n": 9,
+      "methods": {
+        "fast": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.6785842793699018,
+            "min": 0.6781564137750589,
+            "max": 0.6793236797368667
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.04952657000698169,
+            "min": 0.046411824547938435,
+            "max": 0.052635406135706664
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.2986341166168738,
+            "min": 0.2969878110499135,
+            "max": 0.30429446233683755
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01651909326933925,
+            "min": 0.016513254526130037,
+            "max": 0.01652363135898625
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 9,
+          "delay_seconds_responding_only": {
+            "n": 9,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "slow": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.0707476518189082,
+            "min": 0.0706819780267205,
+            "max": 0.07079112360834254
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.42012920993427566,
+            "min": 0.4154943462740336,
+            "max": 0.42711850637108045
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.0646503467032466,
+            "min": 0.06411044062150313,
+            "max": 0.06550870859235956
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.0008325064508769633,
+            "min": 0.0008322121954370391,
+            "max": 0.0008327365452996711
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 9,
+          "delay_seconds_responding_only": {
+            "n": 9,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "gated": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.07493573683780119,
+            "min": 0.06724902815163153,
+            "max": 0.07584081664808405
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.4217776283207948,
+            "min": 0.4150392010765135,
+            "max": 0.4257049494702549
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.04493174214975026,
+            "min": 0.0435268459809651,
+            "max": 0.04866431314878912
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.016400152507398194,
+            "min": 0.016395089522290823,
+            "max": 0.016403224798782496
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 9,
+          "delay_seconds_responding_only": {
+            "n": 9,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        }
+      },
+      "segmentation": {
+        "cases_with_internal_split": 9,
+        "splitcount": {
+          "n": 9,
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "onset_distance_seconds": {
+          "n": 9,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "onset_within_15_minutes": 9,
+        "splits_during_rise": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "family": "startup_contamination",
+      "amplitude": 0.1,
+      "n": 9,
+      "methods": {
+        "fast": {
+          "projection_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.04491587711987469,
+            "min": 0.04335450026310195,
+            "max": 0.0452888661960146
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.033842179527156985,
+            "min": 0.03266606220983062,
+            "max": 0.034123528108606936
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01651909326933925,
+            "min": 0.016513254526130037,
+            "max": 0.01652363135898625
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "slow": {
+          "projection_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.06611443638990669,
+            "min": 0.06381014955554908,
+            "max": 0.0666572524799534
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.06452288989125629,
+            "min": 0.062274007635966,
+            "max": 0.06505256689208176
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.0008325064508769633,
+            "min": 0.0008322121954370391,
+            "max": 0.0008327365452996711
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "gated": {
+          "projection_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.05038129753230964,
+            "min": 0.04956933747286435,
+            "max": 0.052404255024744974
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.03875117040386359,
+            "min": 0.037858026295497844,
+            "max": 0.040756176945336904
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.016433382203169842,
+            "min": 0.016428164150511383,
+            "max": 0.0164369497812064
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        }
+      },
+      "segmentation": {
+        "cases_with_internal_split": 0,
+        "splitcount": {
+          "n": 9,
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "onset_distance_seconds": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "onset_within_15_minutes": 0,
+        "splits_during_rise": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "family": "startup_contamination",
+      "amplitude": 0.5,
+      "n": 9,
+      "methods": {
+        "fast": {
+          "projection_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.22156193096300858,
+            "min": 0.22000835170637384,
+            "max": 0.22440703881204016
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.1669389281306133,
+            "min": 0.165766820406284,
+            "max": 0.16908266144626286
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01651909326933925,
+            "min": 0.016513254526130037,
+            "max": 0.01652363135898625
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "slow": {
+          "projection_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.326100227553213,
+            "min": 0.3238437966004451,
+            "max": 0.33028743546840483
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.318249793941152,
+            "min": 0.31604803384827634,
+            "max": 0.3223362180105478
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.0008325064508769633,
+            "min": 0.0008322121954370391,
+            "max": 0.0008327365452996711
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "gated": {
+          "projection_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.3255829187970851,
+            "min": 0.3232542578613181,
+            "max": 0.3304818866235077
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.31703123041355186,
+            "min": 0.3135011967863209,
+            "max": 0.32149269997366775
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.016372915502589378,
+            "min": 0.016368188256037607,
+            "max": 0.016376467777077207
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        }
+      },
+      "segmentation": {
+        "cases_with_internal_split": 9,
+        "splitcount": {
+          "n": 9,
+          "median": 1,
+          "min": 1,
+          "max": 1
+        },
+        "onset_distance_seconds": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "onset_within_15_minutes": 0,
+        "splits_during_rise": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "family": "bounded_shift",
+      "amplitude": 0.1,
+      "n": 9,
+      "methods": {
+        "fast": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.1876331276857849,
+            "min": 0.18374250990030258,
+            "max": 0.1918870822128219
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.05410316092759008,
+            "min": 0.051002662776265945,
+            "max": 0.05511747609425005
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.021027779662390406,
+            "min": 0.020611202226114966,
+            "max": 0.021399355444470584
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01651909326933925,
+            "min": 0.016513254526130037,
+            "max": 0.01652363135898625
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "slow": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.019519076754530473,
+            "min": 0.01915301525205487,
+            "max": 0.019977119964575074
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.061190065731198555,
+            "min": 0.05845367097328956,
+            "max": 0.06181942861199395
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.004529844960777655,
+            "min": 0.0044616975272386864,
+            "max": 0.004543078109974668
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.0008325064508769633,
+            "min": 0.0008322121954370391,
+            "max": 0.0008327365452996711
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 1,
+          "delay_seconds_responding_only": {
+            "n": 1,
+            "median": 10620.0,
+            "min": 10620.0,
+            "max": 10620.0
+          }
+        },
+        "gated": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.18389470417913403,
+            "min": 0.17762569773496034,
+            "max": 0.19102581683535763
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.054182730061869334,
+            "min": 0.051014956354295586,
+            "max": 0.05519915744170691
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.021160162798511926,
+            "min": 0.020452621696857177,
+            "max": 0.021848390502732757
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.016433735375879686,
+            "min": 0.016429557742896717,
+            "max": 0.016438250474915796
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        }
+      },
+      "segmentation": {
+        "cases_with_internal_split": 2,
+        "splitcount": {
+          "n": 9,
+          "median": 0,
+          "min": 0,
+          "max": 1
+        },
+        "onset_distance_seconds": {
+          "n": 2,
+          "median": 120.0,
+          "min": 120.0,
+          "max": 120.0
+        },
+        "onset_within_15_minutes": 2,
+        "splits_during_rise": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "family": "bounded_shift",
+      "amplitude": 0.5,
+      "n": 9,
+      "methods": {
+        "fast": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.44562876319622663,
+            "min": 0.4435798394428069,
+            "max": 0.4515874661188853
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.12106782559729169,
+            "min": 0.12052940179607975,
+            "max": 0.12293154425465229
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.10387480073007581,
+            "min": 0.1031482731479244,
+            "max": 0.10559146116197247
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01651909326933925,
+            "min": 0.016513254526130037,
+            "max": 0.01652363135898625
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 1,
+          "delay_seconds_responding_only": {
+            "n": 1,
+            "median": 1620.0,
+            "min": 1620.0,
+            "max": 1620.0
+          }
+        },
+        "slow": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.04647858836429562,
+            "min": 0.04616414813954897,
+            "max": 0.04708232154526914
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.18905303114009547,
+            "min": 0.1870100661623995,
+            "max": 0.18952072385775465
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.022540820646205023,
+            "min": 0.02231927220879606,
+            "max": 0.02271983086624444
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.0008325064508769633,
+            "min": 0.0008322121954370391,
+            "max": 0.0008327365452996711
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 9,
+          "delay_seconds_responding_only": {
+            "n": 9,
+            "median": 240.0,
+            "min": 60.0,
+            "max": 1560.0
+          }
+        },
+        "gated": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.3100806871882011,
+            "min": 0.22526659736081212,
+            "max": 0.3303466123474863
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.13558238192700342,
+            "min": 0.13266330736826934,
+            "max": 0.14811236664776203
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.10625266250119807,
+            "min": 0.08532650594721562,
+            "max": 0.11544174547191073
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.016394262546508543,
+            "min": 0.016390117059098326,
+            "max": 0.016399322740333882
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 8,
+          "delay_seconds_responding_only": {
+            "n": 8,
+            "median": 1590.0,
+            "min": 420.0,
+            "max": 9480.0
+          }
+        }
+      },
+      "segmentation": {
+        "cases_with_internal_split": 9,
+        "splitcount": {
+          "n": 9,
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "onset_distance_seconds": {
+          "n": 9,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 60.0
+        },
+        "onset_within_15_minutes": 9,
+        "splits_during_rise": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "family": "mixed",
+      "amplitude": 0.1,
+      "n": 9,
+      "methods": {
+        "fast": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.5364625129712471,
+            "min": 0.5300381512344239,
+            "max": 0.5460114336545465
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.055863700081191306,
+            "min": 0.055013965179149575,
+            "max": 0.057372563197695965
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.06655933401466324,
+            "min": 0.06498217420783152,
+            "max": 0.06832138916796379
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01651909326933925,
+            "min": 0.016513254526130037,
+            "max": 0.01652363135898625
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 1,
+          "delay_seconds_responding_only": {
+            "n": 1,
+            "median": 1080.0,
+            "min": 1080.0,
+            "max": 1080.0
+          }
+        },
+        "slow": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.05579972150880735,
+            "min": 0.055524449327594816,
+            "max": 0.056766754740950276
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.10765373217427866,
+            "min": 0.10483270920731974,
+            "max": 0.11119121009912812
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.014385743939883733,
+            "min": 0.014104767326882293,
+            "max": 0.014553624222728693
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.0008325064508769633,
+            "min": 0.0008322121954370391,
+            "max": 0.0008327365452996711
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 9,
+          "delay_seconds_responding_only": {
+            "n": 9,
+            "median": 1500.0,
+            "min": 300.0,
+            "max": 5100.0
+          }
+        },
+        "gated": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.45470905973536757,
+            "min": 0.4058295146701035,
+            "max": 0.4700219003582886
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.05786063537575234,
+            "min": 0.05646630284513766,
+            "max": 0.06324509966199514
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.07215156605751982,
+            "min": 0.06793481301558021,
+            "max": 0.07486735922312716
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.016425463708010724,
+            "min": 0.01642381283696406,
+            "max": 0.01643249028557521
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 1,
+          "delay_seconds_responding_only": {
+            "n": 1,
+            "median": 1080.0,
+            "min": 1080.0,
+            "max": 1080.0
+          }
+        }
+      },
+      "segmentation": {
+        "cases_with_internal_split": 3,
+        "splitcount": {
+          "n": 9,
+          "median": 0,
+          "min": 0,
+          "max": 1
+        },
+        "onset_distance_seconds": {
+          "n": 3,
+          "median": 120.0,
+          "min": 120.0,
+          "max": 120.0
+        },
+        "onset_within_15_minutes": 3,
+        "splits_during_rise": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "family": "mixed",
+      "amplitude": 0.5,
+      "n": 9,
+      "methods": {
+        "fast": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.6438843269217267,
+            "min": 0.643009619498288,
+            "max": 0.6449937118780537
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.13277079063204397,
+            "min": 0.13067408711825293,
+            "max": 0.13390280562209808
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.3259062968719314,
+            "min": 0.32049269880336406,
+            "max": 0.3281312527657573
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01651909326933925,
+            "min": 0.016513254526130037,
+            "max": 0.01652363135898625
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 9,
+          "delay_seconds_responding_only": {
+            "n": 9,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "slow": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.06718078990599827,
+            "min": 0.06697572476216483,
+            "max": 0.0672969052318785
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.4720493385308711,
+            "min": 0.46643313494234717,
+            "max": 0.47800526198009197
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.06991190725853144,
+            "min": 0.06950509915729411,
+            "max": 0.0703448325229972
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.0008325064508769633,
+            "min": 0.0008322121954370391,
+            "max": 0.0008327365452996711
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 9,
+          "delay_seconds_responding_only": {
+            "n": 9,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "gated": {
+          "projection_absorbed": {
+            "n": 9,
+            "median": 0.1081817849854338,
+            "min": 0.08965775685609492,
+            "max": 0.11375429594899837
+          },
+          "positive_added_counts_absorbed": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.4504827944860625,
+            "min": 0.4478533282273686,
+            "max": 0.46509966948322895
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 9,
+            "median": 0.11409925168414609,
+            "min": 0.09817592648485514,
+            "max": 0.12701611023452267
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 9,
+            "median": 0.01635996477116534,
+            "min": 0.016356486560898248,
+            "max": 0.01636498479707159
+          },
+          "warmup_blocks": {
+            "n": 9,
+            "median": 60,
+            "min": 60,
+            "max": 60
+          },
+          "incremental_response_cases": 9,
+          "delay_seconds_responding_only": {
+            "n": 9,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        }
+      },
+      "segmentation": {
+        "cases_with_internal_split": 9,
+        "splitcount": {
+          "n": 9,
+          "median": 2,
+          "min": 2,
+          "max": 2
+        },
+        "onset_distance_seconds": {
+          "n": 9,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "onset_within_15_minutes": 9,
+        "splits_during_rise": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "family": "gap_return_step",
+      "amplitude": 0.1,
+      "n": 3,
+      "methods": {
+        "fast": {
+          "projection_absorbed": {
+            "n": 3,
+            "median": 0.9896102536335111,
+            "min": 0.9868802916121683,
+            "max": 0.9935176049215082
+          },
+          "positive_added_counts_absorbed": {
+            "n": 3,
+            "median": 0.8212694739989738,
+            "min": 0.820548084298184,
+            "max": 0.8233739438726061
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 3,
+            "median": 0.009420052863158657,
+            "min": 0.007385496305967959,
+            "max": 0.009671997998744195
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 3,
+            "median": 0.04430240800416677,
+            "min": 0.043514842313626775,
+            "max": 0.0446813652423668
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 3,
+            "median": 0.016512216709479003,
+            "min": 0.016512216709479003,
+            "max": 0.016512216709479003
+          },
+          "warmup_blocks": {
+            "n": 3,
+            "median": 90,
+            "min": 90,
+            "max": 90
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "slow": {
+          "projection_absorbed": {
+            "n": 3,
+            "median": 0.9927967790434219,
+            "min": 0.9912520139432326,
+            "max": 1.0067468974674194
+          },
+          "positive_added_counts_absorbed": {
+            "n": 3,
+            "median": 0.8249841243978088,
+            "min": 0.8231384990774149,
+            "max": 0.8342509195138227
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 3,
+            "median": 0.009539719568769619,
+            "min": 0.007362154303663534,
+            "max": 0.009725262411256944
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 3,
+            "median": 0.06598756716080394,
+            "min": 0.06548019867271919,
+            "max": 0.0663796984159348
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 3,
+            "median": 0.0008321597536761188,
+            "min": 0.0008321597536761188,
+            "max": 0.0008321597536761188
+          },
+          "warmup_blocks": {
+            "n": 3,
+            "median": 90,
+            "min": 90,
+            "max": 90
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "gated": {
+          "projection_absorbed": {
+            "n": 3,
+            "median": 0.9868802916121683,
+            "min": 0.9858095736100769,
+            "max": 0.9896102536335111
+          },
+          "positive_added_counts_absorbed": {
+            "n": 3,
+            "median": 0.820548084298184,
+            "min": 0.8170631678402402,
+            "max": 0.8212694739989738
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 3,
+            "median": 0.009388608960717157,
+            "min": 0.007385496305967959,
+            "max": 0.009671997998744195
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 3,
+            "median": 0.04998526302749113,
+            "min": 0.04900928234997534,
+            "max": 0.051191230266997366
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 3,
+            "median": 0.016428213671514567,
+            "min": 0.01642821367127971,
+            "max": 0.01642831586854061
+          },
+          "warmup_blocks": {
+            "n": 3,
+            "median": 90,
+            "min": 90,
+            "max": 90
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        }
+      },
+      "segmentation": {
+        "cases_with_internal_split": 0,
+        "splitcount": {
+          "n": 3,
+          "median": 0,
+          "min": 0,
+          "max": 0
+        },
+        "onset_distance_seconds": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        },
+        "onset_within_15_minutes": 0,
+        "splits_during_rise": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    {
+      "family": "gap_return_step",
+      "amplitude": 0.5,
+      "n": 3,
+      "methods": {
+        "fast": {
+          "projection_absorbed": {
+            "n": 3,
+            "median": 0.9993571370180961,
+            "min": 0.9971009737441545,
+            "max": 1.0032986834990136
+          },
+          "positive_added_counts_absorbed": {
+            "n": 3,
+            "median": 0.8192953711904367,
+            "min": 0.817848190785685,
+            "max": 0.8208253292461044
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 3,
+            "median": 0.019145285262331738,
+            "min": 0.0181406110909308,
+            "max": 0.019662412206127133
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 3,
+            "median": 0.22236217729098978,
+            "min": 0.22066979215583304,
+            "max": 0.22239494130554996
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 3,
+            "median": 0.016512216709479003,
+            "min": 0.016512216709479003,
+            "max": 0.016512216709479003
+          },
+          "warmup_blocks": {
+            "n": 3,
+            "median": 90,
+            "min": 90,
+            "max": 90
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "slow": {
+          "projection_absorbed": {
+            "n": 3,
+            "median": 1.003933546431833,
+            "min": 0.9992180765231314,
+            "max": 1.0130662532812813
+          },
+          "positive_added_counts_absorbed": {
+            "n": 3,
+            "median": 0.823029011211478,
+            "min": 0.8195711650285292,
+            "max": 0.8288030957536799
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 3,
+            "median": 0.018939606241848976,
+            "min": 0.018561740994557506,
+            "max": 0.01959934545193207
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 3,
+            "median": 0.3273870166717321,
+            "min": 0.32668925712719565,
+            "max": 0.3315174020438484
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 3,
+            "median": 0.0008321597536761188,
+            "min": 0.0008321597536761188,
+            "max": 0.0008321597536761188
+          },
+          "warmup_blocks": {
+            "n": 3,
+            "median": 90,
+            "min": 90,
+            "max": 90
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        },
+        "gated": {
+          "projection_absorbed": {
+            "n": 3,
+            "median": 0.9993571370180961,
+            "min": 0.9971009737441545,
+            "max": 1.0032986834990136
+          },
+          "positive_added_counts_absorbed": {
+            "n": 3,
+            "median": 0.8192953711904367,
+            "min": 0.817848190785685,
+            "max": 0.8208253292461044
+          },
+          "tail_tracking_delta_rate_rmse": {
+            "n": 3,
+            "median": 0.019145285262331738,
+            "min": 0.0181406110909308,
+            "max": 0.019662412206127133
+          },
+          "recovery_prediction_delta_rate_rmse": {
+            "n": 3,
+            "median": 0.3285250112834839,
+            "min": 0.32603242660353615,
+            "max": 0.32857326689807387
+          },
+          "post_startup_prediction_delta_rate_rmse": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          },
+          "mean_effective_alpha": {
+            "n": 3,
+            "median": 0.016392807197079997,
+            "min": 0.016392807197079997,
+            "max": 0.016392807197079997
+          },
+          "warmup_blocks": {
+            "n": 3,
+            "median": 90,
+            "min": 90,
+            "max": 90
+          },
+          "incremental_response_cases": 0,
+          "delay_seconds_responding_only": {
+            "n": 0,
+            "median": null,
+            "min": null,
+            "max": null
+          }
+        }
+      },
+      "segmentation": {
+        "cases_with_internal_split": 3,
+        "splitcount": {
+          "n": 3,
+          "median": 1,
+          "min": 1,
+          "max": 1
+        },
+        "onset_distance_seconds": {
+          "n": 3,
+          "median": 10800.0,
+          "min": 10800.0,
+          "max": 10800.0
+        },
+        "onset_within_15_minutes": 0,
+        "splits_during_rise": {
+          "n": 0,
+          "median": null,
+          "min": null,
+          "max": null
+        }
+      }
+    }
+  ],
+  "null_evaluation": {
+    "fast": {
+      "episodes": 1,
+      "observed_bucket_hours": 33.0,
+      "episodes_per_hour": 0.030303030303030304
+    },
+    "slow": {
+      "episodes": 1,
+      "observed_bucket_hours": 33.0,
+      "episodes_per_hour": 0.030303030303030304
+    },
+    "gated": {
+      "episodes": 1,
+      "observed_bucket_hours": 33.0,
+      "episodes_per_hour": 0.030303030303030304
+    }
+  }
+}
