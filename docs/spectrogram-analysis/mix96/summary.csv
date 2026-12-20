@@ -1,0 +1,1027 @@
+mode,truth,area,method,archive,n,exact,extra,miss
+blank,none,0,single,oct,19,19,0,0
+blank,none,0,single,sep,6,6,0,0
+blank,none,0,sum,oct,19,19,0,0
+blank,none,0,sum,sep,6,6,0,0
+blank,none,0,time,oct,19,19,0,0
+blank,none,0,time,sep,6,6,0,0
+mismatch,I-131 + I-133,1200,single,oct,304,185,12,119
+mismatch,I-131 + I-133,1200,single,sep,96,40,13,43
+mismatch,I-131 + I-133,1200,sum,oct,304,188,15,115
+mismatch,I-131 + I-133,1200,sum,sep,96,48,0,48
+mismatch,I-131 + I-133,1200,time,oct,304,257,39,13
+mismatch,I-131 + I-133,1200,time,sep,96,92,2,2
+mismatch,I-131 + I-133,2400,single,oct,304,285,19,0
+mismatch,I-131 + I-133,2400,single,sep,96,86,10,0
+mismatch,I-131 + I-133,2400,sum,oct,304,284,16,4
+mismatch,I-131 + I-133,2400,sum,sep,96,96,0,0
+mismatch,I-131 + I-133,2400,time,oct,304,264,40,0
+mismatch,I-131 + I-133,2400,time,sep,96,94,2,0
+mismatch,I-131 + I-133,4800,single,oct,304,194,110,0
+mismatch,I-131 + I-133,4800,single,sep,96,66,30,0
+mismatch,I-131 + I-133,4800,sum,oct,304,273,31,0
+mismatch,I-131 + I-133,4800,sum,sep,96,96,0,0
+mismatch,I-131 + I-133,4800,time,oct,304,243,61,0
+mismatch,I-131 + I-133,4800,time,sep,96,80,16,0
+mismatch,I-131 + I-133,600,single,oct,304,39,10,265
+mismatch,I-131 + I-133,600,single,sep,96,0,2,96
+mismatch,I-131 + I-133,600,sum,oct,304,19,16,285
+mismatch,I-131 + I-133,600,sum,sep,96,0,0,96
+mismatch,I-131 + I-133,600,time,oct,304,109,36,171
+mismatch,I-131 + I-133,600,time,sep,96,25,0,71
+mismatch,Te-132 + I-132,1200,single,oct,304,0,304,272
+mismatch,Te-132 + I-132,1200,single,sep,96,0,96,96
+mismatch,Te-132 + I-132,1200,sum,oct,304,40,20,264
+mismatch,Te-132 + I-132,1200,sum,sep,96,0,8,96
+mismatch,Te-132 + I-132,1200,time,oct,304,212,81,20
+mismatch,Te-132 + I-132,1200,time,sep,96,60,27,15
+mismatch,Te-132 + I-132,2400,single,oct,304,0,304,0
+mismatch,Te-132 + I-132,2400,single,sep,96,0,96,17
+mismatch,Te-132 + I-132,2400,sum,oct,304,247,57,0
+mismatch,Te-132 + I-132,2400,sum,sep,96,27,56,13
+mismatch,Te-132 + I-132,2400,time,oct,304,79,225,0
+mismatch,Te-132 + I-132,2400,time,sep,96,14,82,0
+mismatch,Te-132 + I-132,4800,single,oct,304,0,304,0
+mismatch,Te-132 + I-132,4800,single,sep,96,0,96,0
+mismatch,Te-132 + I-132,4800,sum,oct,304,27,277,0
+mismatch,Te-132 + I-132,4800,sum,sep,96,10,86,0
+mismatch,Te-132 + I-132,4800,time,oct,304,0,304,0
+mismatch,Te-132 + I-132,4800,time,sep,96,0,96,0
+mismatch,Te-132 + I-132,600,single,oct,304,0,258,304
+mismatch,Te-132 + I-132,600,single,sep,96,0,96,96
+mismatch,Te-132 + I-132,600,sum,oct,304,0,15,304
+mismatch,Te-132 + I-132,600,sum,sep,96,0,0,96
+mismatch,Te-132 + I-132,600,time,oct,304,23,42,281
+mismatch,Te-132 + I-132,600,time,sep,96,6,6,90
+mismatch,Te-132 + Xe-135,1200,single,oct,304,79,6,225
+mismatch,Te-132 + Xe-135,1200,single,sep,96,14,2,80
+mismatch,Te-132 + Xe-135,1200,sum,oct,304,25,14,279
+mismatch,Te-132 + Xe-135,1200,sum,sep,96,0,0,96
+mismatch,Te-132 + Xe-135,1200,time,oct,304,227,34,48
+mismatch,Te-132 + Xe-135,1200,time,sep,96,69,0,27
+mismatch,Te-132 + Xe-135,2400,single,oct,304,280,8,16
+mismatch,Te-132 + Xe-135,2400,single,sep,96,91,5,0
+mismatch,Te-132 + Xe-135,2400,sum,oct,304,273,14,17
+mismatch,Te-132 + Xe-135,2400,sum,sep,96,80,0,16
+mismatch,Te-132 + Xe-135,2400,time,oct,304,266,38,0
+mismatch,Te-132 + Xe-135,2400,time,sep,96,96,0,0
+mismatch,Te-132 + Xe-135,4800,single,oct,304,295,9,0
+mismatch,Te-132 + Xe-135,4800,single,sep,96,91,5,0
+mismatch,Te-132 + Xe-135,4800,sum,oct,304,290,14,0
+mismatch,Te-132 + Xe-135,4800,sum,sep,96,96,0,0
+mismatch,Te-132 + Xe-135,4800,time,oct,304,265,39,0
+mismatch,Te-132 + Xe-135,4800,time,sep,96,96,0,0
+mismatch,Te-132 + Xe-135,600,single,oct,304,0,10,304
+mismatch,Te-132 + Xe-135,600,single,sep,96,0,1,96
+mismatch,Te-132 + Xe-135,600,sum,oct,304,0,15,304
+mismatch,Te-132 + Xe-135,600,sum,sep,96,0,0,96
+mismatch,Te-132 + Xe-135,600,time,oct,304,8,40,295
+mismatch,Te-132 + Xe-135,600,time,sep,96,0,0,96
+mismatch,I-132 + Cs-134,1200,single,oct,304,0,304,304
+mismatch,I-132 + Cs-134,1200,single,sep,96,0,96,96
+mismatch,I-132 + Cs-134,1200,sum,oct,304,97,70,199
+mismatch,I-132 + Cs-134,1200,sum,sep,96,17,64,75
+mismatch,I-132 + Cs-134,1200,time,oct,304,131,173,1
+mismatch,I-132 + Cs-134,1200,time,sep,96,23,73,0
+mismatch,I-132 + Cs-134,2400,single,oct,304,0,304,304
+mismatch,I-132 + Cs-134,2400,single,sep,96,0,96,96
+mismatch,I-132 + Cs-134,2400,sum,oct,304,16,288,0
+mismatch,I-132 + Cs-134,2400,sum,sep,96,5,91,0
+mismatch,I-132 + Cs-134,2400,time,oct,304,6,298,0
+mismatch,I-132 + Cs-134,2400,time,sep,96,1,95,0
+mismatch,I-132 + Cs-134,4800,single,oct,304,0,304,304
+mismatch,I-132 + Cs-134,4800,single,sep,96,0,96,96
+mismatch,I-132 + Cs-134,4800,sum,oct,304,0,304,0
+mismatch,I-132 + Cs-134,4800,sum,sep,96,0,96,0
+mismatch,I-132 + Cs-134,4800,time,oct,304,0,304,0
+mismatch,I-132 + Cs-134,4800,time,sep,96,0,96,0
+mismatch,I-132 + Cs-134,600,single,oct,304,0,253,304
+mismatch,I-132 + Cs-134,600,single,sep,96,0,96,96
+mismatch,I-132 + Cs-134,600,sum,oct,304,0,17,304
+mismatch,I-132 + Cs-134,600,sum,sep,96,0,19,96
+mismatch,I-132 + Cs-134,600,time,oct,304,152,55,130
+mismatch,I-132 + Cs-134,600,time,sep,96,33,32,53
+mismatch,I-132 + Cs-137,1200,single,oct,304,304,0,0
+mismatch,I-132 + Cs-137,1200,single,sep,96,96,0,0
+mismatch,I-132 + Cs-137,1200,sum,oct,304,282,0,22
+mismatch,I-132 + Cs-137,1200,sum,sep,96,93,0,3
+mismatch,I-132 + Cs-137,1200,time,oct,304,272,32,0
+mismatch,I-132 + Cs-137,1200,time,sep,96,96,0,0
+mismatch,I-132 + Cs-137,2400,single,oct,304,304,0,0
+mismatch,I-132 + Cs-137,2400,single,sep,96,96,0,0
+mismatch,I-132 + Cs-137,2400,sum,oct,304,285,19,0
+mismatch,I-132 + Cs-137,2400,sum,sep,96,90,6,0
+mismatch,I-132 + Cs-137,2400,time,oct,304,166,138,0
+mismatch,I-132 + Cs-137,2400,time,sep,96,47,49,0
+mismatch,I-132 + Cs-137,4800,single,oct,304,153,151,0
+mismatch,I-132 + Cs-137,4800,single,sep,96,64,32,0
+mismatch,I-132 + Cs-137,4800,sum,oct,304,204,100,0
+mismatch,I-132 + Cs-137,4800,sum,sep,96,49,47,0
+mismatch,I-132 + Cs-137,4800,time,oct,304,3,301,0
+mismatch,I-132 + Cs-137,4800,time,sep,96,0,96,0
+mismatch,I-132 + Cs-137,600,single,oct,304,304,0,0
+mismatch,I-132 + Cs-137,600,single,sep,96,96,0,0
+mismatch,I-132 + Cs-137,600,sum,oct,304,0,0,304
+mismatch,I-132 + Cs-137,600,sum,sep,96,0,0,96
+mismatch,I-132 + Cs-137,600,time,oct,304,142,12,159
+mismatch,I-132 + Cs-137,600,time,sep,96,39,0,57
+mismatch,I-131 + I-132 + Cs-137,1200,single,oct,304,191,0,113
+mismatch,I-131 + I-132 + Cs-137,1200,single,sep,96,56,0,40
+mismatch,I-131 + I-132 + Cs-137,1200,sum,oct,304,183,3,119
+mismatch,I-131 + I-132 + Cs-137,1200,sum,sep,96,45,0,51
+mismatch,I-131 + I-132 + Cs-137,1200,time,oct,304,257,24,24
+mismatch,I-131 + I-132 + Cs-137,1200,time,sep,96,88,7,1
+mismatch,I-131 + I-132 + Cs-137,2400,single,oct,304,304,0,0
+mismatch,I-131 + I-132 + Cs-137,2400,single,sep,96,96,0,0
+mismatch,I-131 + I-132 + Cs-137,2400,sum,oct,304,279,19,6
+mismatch,I-131 + I-132 + Cs-137,2400,sum,sep,96,92,4,0
+mismatch,I-131 + I-132 + Cs-137,2400,time,oct,304,183,121,0
+mismatch,I-131 + I-132 + Cs-137,2400,time,sep,96,53,43,0
+mismatch,I-131 + I-132 + Cs-137,4800,single,oct,304,166,138,0
+mismatch,I-131 + I-132 + Cs-137,4800,single,sep,96,64,32,0
+mismatch,I-131 + I-132 + Cs-137,4800,sum,oct,304,184,120,0
+mismatch,I-131 + I-132 + Cs-137,4800,sum,sep,96,52,44,0
+mismatch,I-131 + I-132 + Cs-137,4800,time,oct,304,1,303,0
+mismatch,I-131 + I-132 + Cs-137,4800,time,sep,96,0,96,0
+mismatch,I-131 + I-132 + Cs-137,600,single,oct,304,52,0,252
+mismatch,I-131 + I-132 + Cs-137,600,single,sep,96,0,0,96
+mismatch,I-131 + I-132 + Cs-137,600,sum,oct,304,0,0,304
+mismatch,I-131 + I-132 + Cs-137,600,sum,sep,96,0,0,96
+mismatch,I-131 + I-132 + Cs-137,600,time,oct,304,64,14,238
+mismatch,I-131 + I-132 + Cs-137,600,time,sep,96,16,0,80
+mismatch,Cs-134 + Cs-137,1200,single,oct,304,0,304,304
+mismatch,Cs-134 + Cs-137,1200,single,sep,96,0,96,96
+mismatch,Cs-134 + Cs-137,1200,sum,oct,304,304,0,0
+mismatch,Cs-134 + Cs-137,1200,sum,sep,96,96,0,0
+mismatch,Cs-134 + Cs-137,1200,time,oct,304,304,0,0
+mismatch,Cs-134 + Cs-137,1200,time,sep,96,96,0,0
+mismatch,Cs-134 + Cs-137,2400,single,oct,304,0,304,304
+mismatch,Cs-134 + Cs-137,2400,single,sep,96,0,96,96
+mismatch,Cs-134 + Cs-137,2400,sum,oct,304,304,0,0
+mismatch,Cs-134 + Cs-137,2400,sum,sep,96,96,0,0
+mismatch,Cs-134 + Cs-137,2400,time,oct,304,299,5,0
+mismatch,Cs-134 + Cs-137,2400,time,sep,96,93,3,0
+mismatch,Cs-134 + Cs-137,4800,single,oct,304,0,304,304
+mismatch,Cs-134 + Cs-137,4800,single,sep,96,0,96,96
+mismatch,Cs-134 + Cs-137,4800,sum,oct,304,304,0,0
+mismatch,Cs-134 + Cs-137,4800,sum,sep,96,96,0,0
+mismatch,Cs-134 + Cs-137,4800,time,oct,304,242,62,0
+mismatch,Cs-134 + Cs-137,4800,time,sep,96,78,18,0
+mismatch,Cs-134 + Cs-137,600,single,oct,304,0,232,304
+mismatch,Cs-134 + Cs-137,600,single,sep,96,0,96,96
+mismatch,Cs-134 + Cs-137,600,sum,oct,304,41,0,263
+mismatch,Cs-134 + Cs-137,600,sum,sep,96,41,0,55
+mismatch,Cs-134 + Cs-137,600,time,oct,304,218,0,86
+mismatch,Cs-134 + Cs-137,600,time,sep,96,87,0,9
+offset,I-131 + I-133,1200,single,oct,304,140,0,164
+offset,I-131 + I-133,1200,single,sep,96,31,0,65
+offset,I-131 + I-133,1200,sum,oct,304,109,0,195
+offset,I-131 + I-133,1200,sum,sep,96,1,0,95
+offset,I-131 + I-133,1200,time,oct,304,254,9,42
+offset,I-131 + I-133,1200,time,sep,96,90,0,6
+offset,I-131 + I-133,2400,single,oct,304,291,3,13
+offset,I-131 + I-133,2400,single,sep,96,96,0,0
+offset,I-131 + I-133,2400,sum,oct,304,271,0,33
+offset,I-131 + I-133,2400,sum,sep,96,96,0,0
+offset,I-131 + I-133,2400,time,oct,304,299,5,0
+offset,I-131 + I-133,2400,time,sep,96,96,0,0
+offset,I-131 + I-133,4800,single,oct,304,281,23,0
+offset,I-131 + I-133,4800,single,sep,96,96,0,0
+offset,I-131 + I-133,4800,sum,oct,304,304,0,0
+offset,I-131 + I-133,4800,sum,sep,96,96,0,0
+offset,I-131 + I-133,4800,time,oct,304,297,7,0
+offset,I-131 + I-133,4800,time,sep,96,96,0,0
+offset,I-131 + I-133,600,single,oct,304,13,0,291
+offset,I-131 + I-133,600,single,sep,96,0,0,96
+offset,I-131 + I-133,600,sum,oct,304,11,0,293
+offset,I-131 + I-133,600,sum,sep,96,0,0,96
+offset,I-131 + I-133,600,time,oct,304,78,3,225
+offset,I-131 + I-133,600,time,sep,96,6,0,90
+offset,Te-132 + I-132,1200,single,oct,304,0,304,272
+offset,Te-132 + I-132,1200,single,sep,96,0,96,96
+offset,Te-132 + I-132,1200,sum,oct,304,94,0,210
+offset,Te-132 + I-132,1200,sum,sep,96,26,0,70
+offset,Te-132 + I-132,1200,time,oct,304,291,7,6
+offset,Te-132 + I-132,1200,time,sep,96,88,0,8
+offset,Te-132 + I-132,2400,single,oct,304,0,304,0
+offset,Te-132 + I-132,2400,single,sep,96,0,96,16
+offset,Te-132 + I-132,2400,sum,oct,304,304,0,0
+offset,Te-132 + I-132,2400,sum,sep,96,96,0,0
+offset,Te-132 + I-132,2400,time,oct,304,299,5,0
+offset,Te-132 + I-132,2400,time,sep,96,96,0,0
+offset,Te-132 + I-132,4800,single,oct,304,0,304,0
+offset,Te-132 + I-132,4800,single,sep,96,0,96,0
+offset,Te-132 + I-132,4800,sum,oct,304,302,2,0
+offset,Te-132 + I-132,4800,sum,sep,96,96,0,0
+offset,Te-132 + I-132,4800,time,oct,304,294,10,0
+offset,Te-132 + I-132,4800,time,sep,96,94,2,0
+offset,Te-132 + I-132,600,single,oct,304,0,209,304
+offset,Te-132 + I-132,600,single,sep,96,0,84,96
+offset,Te-132 + I-132,600,sum,oct,304,0,0,304
+offset,Te-132 + I-132,600,sum,sep,96,0,0,96
+offset,Te-132 + I-132,600,time,oct,304,53,3,251
+offset,Te-132 + I-132,600,time,sep,96,19,0,77
+offset,Te-132 + Xe-135,1200,single,oct,304,78,0,226
+offset,Te-132 + Xe-135,1200,single,sep,96,1,0,95
+offset,Te-132 + Xe-135,1200,sum,oct,304,15,0,289
+offset,Te-132 + Xe-135,1200,sum,sep,96,0,0,96
+offset,Te-132 + Xe-135,1200,time,oct,304,272,3,29
+offset,Te-132 + Xe-135,1200,time,sep,96,74,0,22
+offset,Te-132 + Xe-135,2400,single,oct,304,288,0,16
+offset,Te-132 + Xe-135,2400,single,sep,96,96,0,0
+offset,Te-132 + Xe-135,2400,sum,oct,304,288,0,16
+offset,Te-132 + Xe-135,2400,sum,sep,96,96,0,0
+offset,Te-132 + Xe-135,2400,time,oct,304,304,0,0
+offset,Te-132 + Xe-135,2400,time,sep,96,96,0,0
+offset,Te-132 + Xe-135,4800,single,oct,304,304,0,0
+offset,Te-132 + Xe-135,4800,single,sep,96,96,0,0
+offset,Te-132 + Xe-135,4800,sum,oct,304,304,0,0
+offset,Te-132 + Xe-135,4800,sum,sep,96,96,0,0
+offset,Te-132 + Xe-135,4800,time,oct,304,302,2,0
+offset,Te-132 + Xe-135,4800,time,sep,96,96,0,0
+offset,Te-132 + Xe-135,600,single,oct,304,0,0,304
+offset,Te-132 + Xe-135,600,single,sep,96,0,0,96
+offset,Te-132 + Xe-135,600,sum,oct,304,0,0,304
+offset,Te-132 + Xe-135,600,sum,sep,96,0,0,96
+offset,Te-132 + Xe-135,600,time,oct,304,3,2,301
+offset,Te-132 + Xe-135,600,time,sep,96,1,0,95
+offset,I-132 + Cs-134,1200,single,oct,304,0,302,304
+offset,I-132 + Cs-134,1200,single,sep,96,0,96,96
+offset,I-132 + Cs-134,1200,sum,oct,304,295,0,9
+offset,I-132 + Cs-134,1200,sum,sep,96,96,0,0
+offset,I-132 + Cs-134,1200,time,oct,304,302,2,0
+offset,I-132 + Cs-134,1200,time,sep,96,96,0,0
+offset,I-132 + Cs-134,2400,single,oct,304,0,304,304
+offset,I-132 + Cs-134,2400,single,sep,96,0,96,96
+offset,I-132 + Cs-134,2400,sum,oct,304,304,0,0
+offset,I-132 + Cs-134,2400,sum,sep,96,96,0,0
+offset,I-132 + Cs-134,2400,time,oct,304,302,2,0
+offset,I-132 + Cs-134,2400,time,sep,96,96,0,0
+offset,I-132 + Cs-134,4800,single,oct,304,0,304,304
+offset,I-132 + Cs-134,4800,single,sep,96,0,96,96
+offset,I-132 + Cs-134,4800,sum,oct,304,302,2,0
+offset,I-132 + Cs-134,4800,sum,sep,96,96,0,0
+offset,I-132 + Cs-134,4800,time,oct,304,297,7,0
+offset,I-132 + Cs-134,4800,time,sep,96,95,1,0
+offset,I-132 + Cs-134,600,single,oct,304,0,138,304
+offset,I-132 + Cs-134,600,single,sep,96,0,65,96
+offset,I-132 + Cs-134,600,sum,oct,304,26,0,278
+offset,I-132 + Cs-134,600,sum,sep,96,0,0,96
+offset,I-132 + Cs-134,600,time,oct,304,270,3,34
+offset,I-132 + Cs-134,600,time,sep,96,87,0,9
+offset,I-132 + Cs-137,1200,single,oct,304,304,0,0
+offset,I-132 + Cs-137,1200,single,sep,96,96,0,0
+offset,I-132 + Cs-137,1200,sum,oct,304,221,0,83
+offset,I-132 + Cs-137,1200,sum,sep,96,78,0,18
+offset,I-132 + Cs-137,1200,time,oct,304,299,5,0
+offset,I-132 + Cs-137,1200,time,sep,96,96,0,0
+offset,I-132 + Cs-137,2400,single,oct,304,304,0,0
+offset,I-132 + Cs-137,2400,single,sep,96,96,0,0
+offset,I-132 + Cs-137,2400,sum,oct,304,304,0,0
+offset,I-132 + Cs-137,2400,sum,sep,96,96,0,0
+offset,I-132 + Cs-137,2400,time,oct,304,297,7,0
+offset,I-132 + Cs-137,2400,time,sep,96,96,0,0
+offset,I-132 + Cs-137,4800,single,oct,304,249,55,0
+offset,I-132 + Cs-137,4800,single,sep,96,73,23,0
+offset,I-132 + Cs-137,4800,sum,oct,304,304,0,0
+offset,I-132 + Cs-137,4800,sum,sep,96,96,0,0
+offset,I-132 + Cs-137,4800,time,oct,304,298,6,0
+offset,I-132 + Cs-137,4800,time,sep,96,96,0,0
+offset,I-132 + Cs-137,600,single,oct,304,304,0,0
+offset,I-132 + Cs-137,600,single,sep,96,96,0,0
+offset,I-132 + Cs-137,600,sum,oct,304,0,0,304
+offset,I-132 + Cs-137,600,sum,sep,96,0,0,96
+offset,I-132 + Cs-137,600,time,oct,304,174,1,130
+offset,I-132 + Cs-137,600,time,sep,96,66,0,30
+offset,I-131 + I-132 + Cs-137,1200,single,oct,304,143,0,161
+offset,I-131 + I-132 + Cs-137,1200,single,sep,96,32,0,64
+offset,I-131 + I-132 + Cs-137,1200,sum,oct,304,104,0,200
+offset,I-131 + I-132 + Cs-137,1200,sum,sep,96,1,0,95
+offset,I-131 + I-132 + Cs-137,1200,time,oct,304,244,9,51
+offset,I-131 + I-132 + Cs-137,1200,time,sep,96,81,0,15
+offset,I-131 + I-132 + Cs-137,2400,single,oct,304,291,0,13
+offset,I-131 + I-132 + Cs-137,2400,single,sep,96,96,0,0
+offset,I-131 + I-132 + Cs-137,2400,sum,oct,304,272,0,32
+offset,I-131 + I-132 + Cs-137,2400,sum,sep,96,96,0,0
+offset,I-131 + I-132 + Cs-137,2400,time,oct,304,293,11,0
+offset,I-131 + I-132 + Cs-137,2400,time,sep,96,96,0,0
+offset,I-131 + I-132 + Cs-137,4800,single,oct,304,270,34,0
+offset,I-131 + I-132 + Cs-137,4800,single,sep,96,78,18,0
+offset,I-131 + I-132 + Cs-137,4800,sum,oct,304,304,0,0
+offset,I-131 + I-132 + Cs-137,4800,sum,sep,96,96,0,0
+offset,I-131 + I-132 + Cs-137,4800,time,oct,304,292,12,0
+offset,I-131 + I-132 + Cs-137,4800,time,sep,96,96,0,0
+offset,I-131 + I-132 + Cs-137,600,single,oct,304,11,0,293
+offset,I-131 + I-132 + Cs-137,600,single,sep,96,0,0,96
+offset,I-131 + I-132 + Cs-137,600,sum,oct,304,0,0,304
+offset,I-131 + I-132 + Cs-137,600,sum,sep,96,0,0,96
+offset,I-131 + I-132 + Cs-137,600,time,oct,304,41,11,259
+offset,I-131 + I-132 + Cs-137,600,time,sep,96,5,0,91
+offset,Cs-134 + Cs-137,1200,single,oct,304,0,295,304
+offset,Cs-134 + Cs-137,1200,single,sep,96,0,96,96
+offset,Cs-134 + Cs-137,1200,sum,oct,304,224,0,80
+offset,Cs-134 + Cs-137,1200,sum,sep,96,79,0,17
+offset,Cs-134 + Cs-137,1200,time,oct,304,303,0,1
+offset,Cs-134 + Cs-137,1200,time,sep,96,96,0,0
+offset,Cs-134 + Cs-137,2400,single,oct,304,0,304,304
+offset,Cs-134 + Cs-137,2400,single,sep,96,0,96,96
+offset,Cs-134 + Cs-137,2400,sum,oct,304,304,0,0
+offset,Cs-134 + Cs-137,2400,sum,sep,96,96,0,0
+offset,Cs-134 + Cs-137,2400,time,oct,304,304,0,0
+offset,Cs-134 + Cs-137,2400,time,sep,96,96,0,0
+offset,Cs-134 + Cs-137,4800,single,oct,304,0,304,304
+offset,Cs-134 + Cs-137,4800,single,sep,96,0,96,96
+offset,Cs-134 + Cs-137,4800,sum,oct,304,304,0,0
+offset,Cs-134 + Cs-137,4800,sum,sep,96,96,0,0
+offset,Cs-134 + Cs-137,4800,time,oct,304,300,4,0
+offset,Cs-134 + Cs-137,4800,time,sep,96,96,0,0
+offset,Cs-134 + Cs-137,600,single,oct,304,0,155,304
+offset,Cs-134 + Cs-137,600,single,sep,96,0,57,96
+offset,Cs-134 + Cs-137,600,sum,oct,304,16,0,288
+offset,Cs-134 + Cs-137,600,sum,sep,96,9,0,87
+offset,Cs-134 + Cs-137,600,time,oct,304,201,0,103
+offset,Cs-134 + Cs-137,600,time,sep,96,77,0,19
+radon,none,1200,single,oct,304,304,0,0
+radon,none,1200,single,sep,96,96,0,0
+radon,none,1200,sum,oct,304,304,0,0
+radon,none,1200,sum,sep,96,96,0,0
+radon,none,1200,time,oct,304,292,12,0
+radon,none,1200,time,sep,96,96,0,0
+radon,none,2400,single,oct,304,304,0,0
+radon,none,2400,single,sep,96,96,0,0
+radon,none,2400,sum,oct,304,304,0,0
+radon,none,2400,sum,sep,96,96,0,0
+radon,none,2400,time,oct,304,293,11,0
+radon,none,2400,time,sep,96,96,0,0
+same,I-131 + I-133,1200,single,oct,304,142,0,162
+same,I-131 + I-133,1200,single,sep,96,31,0,65
+same,I-131 + I-133,1200,sum,oct,304,114,0,190
+same,I-131 + I-133,1200,sum,sep,96,2,0,94
+same,I-131 + I-133,1200,time,oct,304,263,1,40
+same,I-131 + I-133,1200,time,sep,96,88,0,8
+same,I-131 + I-133,2400,single,oct,304,289,5,13
+same,I-131 + I-133,2400,single,sep,96,96,0,0
+same,I-131 + I-133,2400,sum,oct,304,272,0,32
+same,I-131 + I-133,2400,sum,sep,96,96,0,0
+same,I-131 + I-133,2400,time,oct,304,302,2,0
+same,I-131 + I-133,2400,time,sep,96,96,0,0
+same,I-131 + I-133,4800,single,oct,304,278,26,0
+same,I-131 + I-133,4800,single,sep,96,96,0,0
+same,I-131 + I-133,4800,sum,oct,304,304,0,0
+same,I-131 + I-133,4800,sum,sep,96,96,0,0
+same,I-131 + I-133,4800,time,oct,304,299,5,0
+same,I-131 + I-133,4800,time,sep,96,96,0,0
+same,I-131 + I-133,600,single,oct,304,13,0,291
+same,I-131 + I-133,600,single,sep,96,0,0,96
+same,I-131 + I-133,600,sum,oct,304,11,0,293
+same,I-131 + I-133,600,sum,sep,96,0,0,96
+same,I-131 + I-133,600,time,oct,304,76,1,227
+same,I-131 + I-133,600,time,sep,96,9,0,87
+same,Te-132 + I-132,1200,single,oct,304,0,304,272
+same,Te-132 + I-132,1200,single,sep,96,0,96,96
+same,Te-132 + I-132,1200,sum,oct,304,99,0,205
+same,Te-132 + I-132,1200,sum,sep,96,26,0,70
+same,Te-132 + I-132,1200,time,oct,304,288,7,9
+same,Te-132 + I-132,1200,time,sep,96,85,0,11
+same,Te-132 + I-132,2400,single,oct,304,0,304,0
+same,Te-132 + I-132,2400,single,sep,96,0,96,16
+same,Te-132 + I-132,2400,sum,oct,304,303,1,0
+same,Te-132 + I-132,2400,sum,sep,96,96,0,0
+same,Te-132 + I-132,2400,time,oct,304,295,9,0
+same,Te-132 + I-132,2400,time,sep,96,96,0,0
+same,Te-132 + I-132,4800,single,oct,304,0,304,0
+same,Te-132 + I-132,4800,single,sep,96,0,96,0
+same,Te-132 + I-132,4800,sum,oct,304,303,1,0
+same,Te-132 + I-132,4800,sum,sep,96,96,0,0
+same,Te-132 + I-132,4800,time,oct,304,296,8,0
+same,Te-132 + I-132,4800,time,sep,96,96,0,0
+same,Te-132 + I-132,600,single,oct,304,0,209,304
+same,Te-132 + I-132,600,single,sep,96,0,82,96
+same,Te-132 + I-132,600,sum,oct,304,0,0,304
+same,Te-132 + I-132,600,sum,sep,96,0,0,96
+same,Te-132 + I-132,600,time,oct,304,64,2,240
+same,Te-132 + I-132,600,time,sep,96,13,0,83
+same,Te-132 + Xe-135,1200,single,oct,304,80,0,224
+same,Te-132 + Xe-135,1200,single,sep,96,0,0,96
+same,Te-132 + Xe-135,1200,sum,oct,304,15,0,289
+same,Te-132 + Xe-135,1200,sum,sep,96,0,0,96
+same,Te-132 + Xe-135,1200,time,oct,304,262,1,41
+same,Te-132 + Xe-135,1200,time,sep,96,84,0,12
+same,Te-132 + Xe-135,2400,single,oct,304,288,0,16
+same,Te-132 + Xe-135,2400,single,sep,96,96,0,0
+same,Te-132 + Xe-135,2400,sum,oct,304,288,0,16
+same,Te-132 + Xe-135,2400,sum,sep,96,94,0,2
+same,Te-132 + Xe-135,2400,time,oct,304,299,5,0
+same,Te-132 + Xe-135,2400,time,sep,96,96,0,0
+same,Te-132 + Xe-135,4800,single,oct,304,304,0,0
+same,Te-132 + Xe-135,4800,single,sep,96,96,0,0
+same,Te-132 + Xe-135,4800,sum,oct,304,304,0,0
+same,Te-132 + Xe-135,4800,sum,sep,96,96,0,0
+same,Te-132 + Xe-135,4800,time,oct,304,303,1,0
+same,Te-132 + Xe-135,4800,time,sep,96,96,0,0
+same,Te-132 + Xe-135,600,single,oct,304,0,0,304
+same,Te-132 + Xe-135,600,single,sep,96,0,0,96
+same,Te-132 + Xe-135,600,sum,oct,304,0,0,304
+same,Te-132 + Xe-135,600,sum,sep,96,0,0,96
+same,Te-132 + Xe-135,600,time,oct,304,2,1,302
+same,Te-132 + Xe-135,600,time,sep,96,0,0,96
+same,I-132 + Cs-134,1200,single,oct,304,0,303,304
+same,I-132 + Cs-134,1200,single,sep,96,0,96,96
+same,I-132 + Cs-134,1200,sum,oct,304,297,0,7
+same,I-132 + Cs-134,1200,sum,sep,96,96,0,0
+same,I-132 + Cs-134,1200,time,oct,304,303,1,0
+same,I-132 + Cs-134,1200,time,sep,96,96,0,0
+same,I-132 + Cs-134,2400,single,oct,304,0,304,304
+same,I-132 + Cs-134,2400,single,sep,96,0,96,96
+same,I-132 + Cs-134,2400,sum,oct,304,304,0,0
+same,I-132 + Cs-134,2400,sum,sep,96,96,0,0
+same,I-132 + Cs-134,2400,time,oct,304,300,4,0
+same,I-132 + Cs-134,2400,time,sep,96,96,0,0
+same,I-132 + Cs-134,4800,single,oct,304,0,304,304
+same,I-132 + Cs-134,4800,single,sep,96,0,96,96
+same,I-132 + Cs-134,4800,sum,oct,304,301,3,0
+same,I-132 + Cs-134,4800,sum,sep,96,96,0,0
+same,I-132 + Cs-134,4800,time,oct,304,297,7,0
+same,I-132 + Cs-134,4800,time,sep,96,95,1,0
+same,I-132 + Cs-134,600,single,oct,304,0,134,304
+same,I-132 + Cs-134,600,single,sep,96,0,64,96
+same,I-132 + Cs-134,600,sum,oct,304,24,0,280
+same,I-132 + Cs-134,600,sum,sep,96,1,0,95
+same,I-132 + Cs-134,600,time,oct,304,272,2,32
+same,I-132 + Cs-134,600,time,sep,96,91,0,5
+same,I-132 + Cs-137,1200,single,oct,304,304,0,0
+same,I-132 + Cs-137,1200,single,sep,96,96,0,0
+same,I-132 + Cs-137,1200,sum,oct,304,221,0,83
+same,I-132 + Cs-137,1200,sum,sep,96,82,0,14
+same,I-132 + Cs-137,1200,time,oct,304,297,6,1
+same,I-132 + Cs-137,1200,time,sep,96,96,0,0
+same,I-132 + Cs-137,2400,single,oct,304,304,0,0
+same,I-132 + Cs-137,2400,single,sep,96,96,0,0
+same,I-132 + Cs-137,2400,sum,oct,304,304,0,0
+same,I-132 + Cs-137,2400,sum,sep,96,96,0,0
+same,I-132 + Cs-137,2400,time,oct,304,300,4,0
+same,I-132 + Cs-137,2400,time,sep,96,96,0,0
+same,I-132 + Cs-137,4800,single,oct,304,254,50,0
+same,I-132 + Cs-137,4800,single,sep,96,73,23,0
+same,I-132 + Cs-137,4800,sum,oct,304,304,0,0
+same,I-132 + Cs-137,4800,sum,sep,96,96,0,0
+same,I-132 + Cs-137,4800,time,oct,304,298,6,0
+same,I-132 + Cs-137,4800,time,sep,96,96,0,0
+same,I-132 + Cs-137,600,single,oct,304,304,0,0
+same,I-132 + Cs-137,600,single,sep,96,96,0,0
+same,I-132 + Cs-137,600,sum,oct,304,0,0,304
+same,I-132 + Cs-137,600,sum,sep,96,0,0,96
+same,I-132 + Cs-137,600,time,oct,304,164,2,140
+same,I-132 + Cs-137,600,time,sep,96,70,0,26
+same,I-131 + I-132 + Cs-137,1200,single,oct,304,139,0,165
+same,I-131 + I-132 + Cs-137,1200,single,sep,96,29,0,67
+same,I-131 + I-132 + Cs-137,1200,sum,oct,304,104,0,200
+same,I-131 + I-132 + Cs-137,1200,sum,sep,96,0,0,96
+same,I-131 + I-132 + Cs-137,1200,time,oct,304,257,3,44
+same,I-131 + I-132 + Cs-137,1200,time,sep,96,80,0,16
+same,I-131 + I-132 + Cs-137,2400,single,oct,304,290,0,14
+same,I-131 + I-132 + Cs-137,2400,single,sep,96,96,0,0
+same,I-131 + I-132 + Cs-137,2400,sum,oct,304,270,0,34
+same,I-131 + I-132 + Cs-137,2400,sum,sep,96,96,0,0
+same,I-131 + I-132 + Cs-137,2400,time,oct,304,299,5,0
+same,I-131 + I-132 + Cs-137,2400,time,sep,96,96,0,0
+same,I-131 + I-132 + Cs-137,4800,single,oct,304,271,33,0
+same,I-131 + I-132 + Cs-137,4800,single,sep,96,76,20,0
+same,I-131 + I-132 + Cs-137,4800,sum,oct,304,304,0,0
+same,I-131 + I-132 + Cs-137,4800,sum,sep,96,96,0,0
+same,I-131 + I-132 + Cs-137,4800,time,oct,304,296,8,0
+same,I-131 + I-132 + Cs-137,4800,time,sep,96,96,0,0
+same,I-131 + I-132 + Cs-137,600,single,oct,304,15,0,289
+same,I-131 + I-132 + Cs-137,600,single,sep,96,0,0,96
+same,I-131 + I-132 + Cs-137,600,sum,oct,304,0,0,304
+same,I-131 + I-132 + Cs-137,600,sum,sep,96,0,0,96
+same,I-131 + I-132 + Cs-137,600,time,oct,304,41,3,263
+same,I-131 + I-132 + Cs-137,600,time,sep,96,6,0,90
+same,Cs-134 + Cs-137,1200,single,oct,304,0,299,304
+same,Cs-134 + Cs-137,1200,single,sep,96,0,96,96
+same,Cs-134 + Cs-137,1200,sum,oct,304,227,0,77
+same,Cs-134 + Cs-137,1200,sum,sep,96,81,0,15
+same,Cs-134 + Cs-137,1200,time,oct,304,303,0,1
+same,Cs-134 + Cs-137,1200,time,sep,96,96,0,0
+same,Cs-134 + Cs-137,2400,single,oct,304,0,304,304
+same,Cs-134 + Cs-137,2400,single,sep,96,0,96,96
+same,Cs-134 + Cs-137,2400,sum,oct,304,304,0,0
+same,Cs-134 + Cs-137,2400,sum,sep,96,96,0,0
+same,Cs-134 + Cs-137,2400,time,oct,304,304,0,0
+same,Cs-134 + Cs-137,2400,time,sep,96,96,0,0
+same,Cs-134 + Cs-137,4800,single,oct,304,0,304,304
+same,Cs-134 + Cs-137,4800,single,sep,96,0,96,96
+same,Cs-134 + Cs-137,4800,sum,oct,304,304,0,0
+same,Cs-134 + Cs-137,4800,sum,sep,96,96,0,0
+same,Cs-134 + Cs-137,4800,time,oct,304,301,3,0
+same,Cs-134 + Cs-137,4800,time,sep,96,96,0,0
+same,Cs-134 + Cs-137,600,single,oct,304,0,151,304
+same,Cs-134 + Cs-137,600,single,sep,96,0,60,96
+same,Cs-134 + Cs-137,600,sum,oct,304,16,0,288
+same,Cs-134 + Cs-137,600,sum,sep,96,10,0,86
+same,Cs-134 + Cs-137,600,time,oct,304,194,0,110
+same,Cs-134 + Cs-137,600,time,sep,96,77,0,19
+shuffle,I-131 + I-133,1200,single,oct,304,140,0,164
+shuffle,I-131 + I-133,1200,single,sep,96,31,0,65
+shuffle,I-131 + I-133,1200,sum,oct,304,109,0,195
+shuffle,I-131 + I-133,1200,sum,sep,96,1,0,95
+shuffle,I-131 + I-133,1200,time,oct,304,144,2,158
+shuffle,I-131 + I-133,1200,time,sep,96,27,0,69
+shuffle,I-131 + I-133,2400,single,oct,304,291,3,13
+shuffle,I-131 + I-133,2400,single,sep,96,96,0,0
+shuffle,I-131 + I-133,2400,sum,oct,304,271,0,33
+shuffle,I-131 + I-133,2400,sum,sep,96,96,0,0
+shuffle,I-131 + I-133,2400,time,oct,304,294,2,8
+shuffle,I-131 + I-133,2400,time,sep,96,96,0,0
+shuffle,I-131 + I-133,4800,single,oct,304,281,23,0
+shuffle,I-131 + I-133,4800,single,sep,96,96,0,0
+shuffle,I-131 + I-133,4800,sum,oct,304,304,0,0
+shuffle,I-131 + I-133,4800,sum,sep,96,96,0,0
+shuffle,I-131 + I-133,4800,time,oct,304,300,4,0
+shuffle,I-131 + I-133,4800,time,sep,96,96,0,0
+shuffle,I-131 + I-133,600,single,oct,304,13,0,291
+shuffle,I-131 + I-133,600,single,sep,96,0,0,96
+shuffle,I-131 + I-133,600,sum,oct,304,11,0,293
+shuffle,I-131 + I-133,600,sum,sep,96,0,0,96
+shuffle,I-131 + I-133,600,time,oct,304,10,1,293
+shuffle,I-131 + I-133,600,time,sep,96,0,0,96
+shuffle,Te-132 + I-132,1200,single,oct,304,0,304,272
+shuffle,Te-132 + I-132,1200,single,sep,96,0,96,96
+shuffle,Te-132 + I-132,1200,sum,oct,304,94,0,210
+shuffle,Te-132 + I-132,1200,sum,sep,96,26,0,70
+shuffle,Te-132 + I-132,1200,time,oct,304,149,6,153
+shuffle,Te-132 + I-132,1200,time,sep,96,45,0,51
+shuffle,Te-132 + I-132,2400,single,oct,304,0,304,0
+shuffle,Te-132 + I-132,2400,single,sep,96,0,96,16
+shuffle,Te-132 + I-132,2400,sum,oct,304,304,0,0
+shuffle,Te-132 + I-132,2400,sum,sep,96,96,0,0
+shuffle,Te-132 + I-132,2400,time,oct,304,298,6,0
+shuffle,Te-132 + I-132,2400,time,sep,96,96,0,0
+shuffle,Te-132 + I-132,4800,single,oct,304,0,304,0
+shuffle,Te-132 + I-132,4800,single,sep,96,0,96,0
+shuffle,Te-132 + I-132,4800,sum,oct,304,302,2,0
+shuffle,Te-132 + I-132,4800,sum,sep,96,96,0,0
+shuffle,Te-132 + I-132,4800,time,oct,304,294,10,0
+shuffle,Te-132 + I-132,4800,time,sep,96,96,0,0
+shuffle,Te-132 + I-132,600,single,oct,304,0,209,304
+shuffle,Te-132 + I-132,600,single,sep,96,0,84,96
+shuffle,Te-132 + I-132,600,sum,oct,304,0,0,304
+shuffle,Te-132 + I-132,600,sum,sep,96,0,0,96
+shuffle,Te-132 + I-132,600,time,oct,304,12,2,292
+shuffle,Te-132 + I-132,600,time,sep,96,0,0,96
+shuffle,Te-132 + Xe-135,1200,single,oct,304,78,0,226
+shuffle,Te-132 + Xe-135,1200,single,sep,96,1,0,95
+shuffle,Te-132 + Xe-135,1200,sum,oct,304,15,0,289
+shuffle,Te-132 + Xe-135,1200,sum,sep,96,0,0,96
+shuffle,Te-132 + Xe-135,1200,time,oct,304,54,0,250
+shuffle,Te-132 + Xe-135,1200,time,sep,96,17,0,79
+shuffle,Te-132 + Xe-135,2400,single,oct,304,288,0,16
+shuffle,Te-132 + Xe-135,2400,single,sep,96,96,0,0
+shuffle,Te-132 + Xe-135,2400,sum,oct,304,288,0,16
+shuffle,Te-132 + Xe-135,2400,sum,sep,96,96,0,0
+shuffle,Te-132 + Xe-135,2400,time,oct,304,292,0,12
+shuffle,Te-132 + Xe-135,2400,time,sep,96,96,0,0
+shuffle,Te-132 + Xe-135,4800,single,oct,304,304,0,0
+shuffle,Te-132 + Xe-135,4800,single,sep,96,96,0,0
+shuffle,Te-132 + Xe-135,4800,sum,oct,304,304,0,0
+shuffle,Te-132 + Xe-135,4800,sum,sep,96,96,0,0
+shuffle,Te-132 + Xe-135,4800,time,oct,304,304,0,0
+shuffle,Te-132 + Xe-135,4800,time,sep,96,96,0,0
+shuffle,Te-132 + Xe-135,600,single,oct,304,0,0,304
+shuffle,Te-132 + Xe-135,600,single,sep,96,0,0,96
+shuffle,Te-132 + Xe-135,600,sum,oct,304,0,0,304
+shuffle,Te-132 + Xe-135,600,sum,sep,96,0,0,96
+shuffle,Te-132 + Xe-135,600,time,oct,304,0,0,304
+shuffle,Te-132 + Xe-135,600,time,sep,96,0,0,96
+shuffle,I-132 + Cs-134,1200,single,oct,304,0,302,304
+shuffle,I-132 + Cs-134,1200,single,sep,96,0,96,96
+shuffle,I-132 + Cs-134,1200,sum,oct,304,295,0,9
+shuffle,I-132 + Cs-134,1200,sum,sep,96,96,0,0
+shuffle,I-132 + Cs-134,1200,time,oct,304,303,0,1
+shuffle,I-132 + Cs-134,1200,time,sep,96,96,0,0
+shuffle,I-132 + Cs-134,2400,single,oct,304,0,304,304
+shuffle,I-132 + Cs-134,2400,single,sep,96,0,96,96
+shuffle,I-132 + Cs-134,2400,sum,oct,304,304,0,0
+shuffle,I-132 + Cs-134,2400,sum,sep,96,96,0,0
+shuffle,I-132 + Cs-134,2400,time,oct,304,304,0,0
+shuffle,I-132 + Cs-134,2400,time,sep,96,96,0,0
+shuffle,I-132 + Cs-134,4800,single,oct,304,0,304,304
+shuffle,I-132 + Cs-134,4800,single,sep,96,0,96,96
+shuffle,I-132 + Cs-134,4800,sum,oct,304,302,2,0
+shuffle,I-132 + Cs-134,4800,sum,sep,96,96,0,0
+shuffle,I-132 + Cs-134,4800,time,oct,304,304,0,0
+shuffle,I-132 + Cs-134,4800,time,sep,96,96,0,0
+shuffle,I-132 + Cs-134,600,single,oct,304,0,138,304
+shuffle,I-132 + Cs-134,600,single,sep,96,0,65,96
+shuffle,I-132 + Cs-134,600,sum,oct,304,26,0,278
+shuffle,I-132 + Cs-134,600,sum,sep,96,0,0,96
+shuffle,I-132 + Cs-134,600,time,oct,304,100,0,204
+shuffle,I-132 + Cs-134,600,time,sep,96,17,0,79
+shuffle,I-132 + Cs-137,1200,single,oct,304,304,0,0
+shuffle,I-132 + Cs-137,1200,single,sep,96,96,0,0
+shuffle,I-132 + Cs-137,1200,sum,oct,304,221,0,83
+shuffle,I-132 + Cs-137,1200,sum,sep,96,78,0,18
+shuffle,I-132 + Cs-137,1200,time,oct,304,275,7,22
+shuffle,I-132 + Cs-137,1200,time,sep,96,94,0,2
+shuffle,I-132 + Cs-137,2400,single,oct,304,304,0,0
+shuffle,I-132 + Cs-137,2400,single,sep,96,96,0,0
+shuffle,I-132 + Cs-137,2400,sum,oct,304,304,0,0
+shuffle,I-132 + Cs-137,2400,sum,sep,96,96,0,0
+shuffle,I-132 + Cs-137,2400,time,oct,304,291,13,0
+shuffle,I-132 + Cs-137,2400,time,sep,96,96,0,0
+shuffle,I-132 + Cs-137,4800,single,oct,304,249,55,0
+shuffle,I-132 + Cs-137,4800,single,sep,96,73,23,0
+shuffle,I-132 + Cs-137,4800,sum,oct,304,304,0,0
+shuffle,I-132 + Cs-137,4800,sum,sep,96,96,0,0
+shuffle,I-132 + Cs-137,4800,time,oct,304,297,7,0
+shuffle,I-132 + Cs-137,4800,time,sep,96,96,0,0
+shuffle,I-132 + Cs-137,600,single,oct,304,304,0,0
+shuffle,I-132 + Cs-137,600,single,sep,96,96,0,0
+shuffle,I-132 + Cs-137,600,sum,oct,304,0,0,304
+shuffle,I-132 + Cs-137,600,sum,sep,96,0,0,96
+shuffle,I-132 + Cs-137,600,time,oct,304,29,1,275
+shuffle,I-132 + Cs-137,600,time,sep,96,13,0,83
+shuffle,I-131 + I-132 + Cs-137,1200,single,oct,304,143,0,161
+shuffle,I-131 + I-132 + Cs-137,1200,single,sep,96,32,0,64
+shuffle,I-131 + I-132 + Cs-137,1200,sum,oct,304,104,0,200
+shuffle,I-131 + I-132 + Cs-137,1200,sum,sep,96,1,0,95
+shuffle,I-131 + I-132 + Cs-137,1200,time,oct,304,131,5,168
+shuffle,I-131 + I-132 + Cs-137,1200,time,sep,96,26,0,70
+shuffle,I-131 + I-132 + Cs-137,2400,single,oct,304,291,0,13
+shuffle,I-131 + I-132 + Cs-137,2400,single,sep,96,96,0,0
+shuffle,I-131 + I-132 + Cs-137,2400,sum,oct,304,272,0,32
+shuffle,I-131 + I-132 + Cs-137,2400,sum,sep,96,96,0,0
+shuffle,I-131 + I-132 + Cs-137,2400,time,oct,304,285,7,12
+shuffle,I-131 + I-132 + Cs-137,2400,time,sep,96,95,0,1
+shuffle,I-131 + I-132 + Cs-137,4800,single,oct,304,270,34,0
+shuffle,I-131 + I-132 + Cs-137,4800,single,sep,96,78,18,0
+shuffle,I-131 + I-132 + Cs-137,4800,sum,oct,304,304,0,0
+shuffle,I-131 + I-132 + Cs-137,4800,sum,sep,96,96,0,0
+shuffle,I-131 + I-132 + Cs-137,4800,time,oct,304,297,7,0
+shuffle,I-131 + I-132 + Cs-137,4800,time,sep,96,96,0,0
+shuffle,I-131 + I-132 + Cs-137,600,single,oct,304,11,0,293
+shuffle,I-131 + I-132 + Cs-137,600,single,sep,96,0,0,96
+shuffle,I-131 + I-132 + Cs-137,600,sum,oct,304,0,0,304
+shuffle,I-131 + I-132 + Cs-137,600,sum,sep,96,0,0,96
+shuffle,I-131 + I-132 + Cs-137,600,time,oct,304,0,4,304
+shuffle,I-131 + I-132 + Cs-137,600,time,sep,96,0,0,96
+shuffle,Cs-134 + Cs-137,1200,single,oct,304,0,295,304
+shuffle,Cs-134 + Cs-137,1200,single,sep,96,0,96,96
+shuffle,Cs-134 + Cs-137,1200,sum,oct,304,224,0,80
+shuffle,Cs-134 + Cs-137,1200,sum,sep,96,79,0,17
+shuffle,Cs-134 + Cs-137,1200,time,oct,304,276,0,28
+shuffle,Cs-134 + Cs-137,1200,time,sep,96,92,0,4
+shuffle,Cs-134 + Cs-137,2400,single,oct,304,0,304,304
+shuffle,Cs-134 + Cs-137,2400,single,sep,96,0,96,96
+shuffle,Cs-134 + Cs-137,2400,sum,oct,304,304,0,0
+shuffle,Cs-134 + Cs-137,2400,sum,sep,96,96,0,0
+shuffle,Cs-134 + Cs-137,2400,time,oct,304,304,0,0
+shuffle,Cs-134 + Cs-137,2400,time,sep,96,96,0,0
+shuffle,Cs-134 + Cs-137,4800,single,oct,304,0,304,304
+shuffle,Cs-134 + Cs-137,4800,single,sep,96,0,96,96
+shuffle,Cs-134 + Cs-137,4800,sum,oct,304,304,0,0
+shuffle,Cs-134 + Cs-137,4800,sum,sep,96,96,0,0
+shuffle,Cs-134 + Cs-137,4800,time,oct,304,304,0,0
+shuffle,Cs-134 + Cs-137,4800,time,sep,96,96,0,0
+shuffle,Cs-134 + Cs-137,600,single,oct,304,0,155,304
+shuffle,Cs-134 + Cs-137,600,single,sep,96,0,57,96
+shuffle,Cs-134 + Cs-137,600,sum,oct,304,16,0,288
+shuffle,Cs-134 + Cs-137,600,sum,sep,96,9,0,87
+shuffle,Cs-134 + Cs-137,600,time,oct,304,42,0,262
+shuffle,Cs-134 + Cs-137,600,time,sep,96,22,0,74
+solo,Te-132,1200,single,oct,304,32,0,272
+solo,Te-132,1200,single,sep,96,0,0,96
+solo,Te-132,1200,sum,oct,304,93,0,211
+solo,Te-132,1200,sum,sep,96,23,0,73
+solo,Te-132,1200,time,oct,304,298,0,6
+solo,Te-132,1200,time,sep,96,90,0,6
+solo,Te-132,2400,single,oct,304,292,12,0
+solo,Te-132,2400,single,sep,96,80,0,16
+solo,Te-132,2400,sum,oct,304,304,0,0
+solo,Te-132,2400,sum,sep,96,96,0,0
+solo,Te-132,2400,time,oct,304,304,0,0
+solo,Te-132,2400,time,sep,96,96,0,0
+solo,I-132,1200,single,oct,304,0,304,0
+solo,I-132,1200,single,sep,96,0,96,0
+solo,I-132,1200,sum,oct,304,290,0,14
+solo,I-132,1200,sum,sep,96,96,0,0
+solo,I-132,1200,time,oct,304,298,6,0
+solo,I-132,1200,time,sep,96,96,0,0
+solo,I-132,2400,single,oct,304,0,304,0
+solo,I-132,2400,single,sep,96,0,96,0
+solo,I-132,2400,sum,oct,304,304,0,0
+solo,I-132,2400,sum,sep,96,96,0,0
+solo,I-132,2400,time,oct,304,297,7,0
+solo,I-132,2400,time,sep,96,96,0,0
+solo,Xe-135,1200,single,oct,304,39,0,265
+solo,Xe-135,1200,single,sep,96,0,0,96
+solo,Xe-135,1200,sum,oct,304,63,0,241
+solo,Xe-135,1200,sum,sep,96,0,0,96
+solo,Xe-135,1200,time,oct,304,270,2,32
+solo,Xe-135,1200,time,sep,96,84,0,12
+solo,Xe-135,2400,single,oct,304,278,4,22
+solo,Xe-135,2400,single,sep,96,80,0,16
+solo,Xe-135,2400,sum,oct,304,288,0,16
+solo,Xe-135,2400,sum,sep,96,96,0,0
+solo,Xe-135,2400,time,oct,304,303,1,0
+solo,Xe-135,2400,time,sep,96,96,0,0
+solo,Cs-134,1200,single,oct,304,0,0,304
+solo,Cs-134,1200,single,sep,96,0,0,96
+solo,Cs-134,1200,sum,oct,304,304,0,0
+solo,Cs-134,1200,sum,sep,96,96,0,0
+solo,Cs-134,1200,time,oct,304,302,2,0
+solo,Cs-134,1200,time,sep,96,96,0,0
+solo,Cs-134,2400,single,oct,304,0,1,304
+solo,Cs-134,2400,single,sep,96,0,0,96
+solo,Cs-134,2400,sum,oct,304,304,0,0
+solo,Cs-134,2400,sum,sep,96,96,0,0
+solo,Cs-134,2400,time,oct,304,301,3,0
+solo,Cs-134,2400,time,sep,96,96,0,0
+solo,I-131,1200,single,oct,304,141,0,163
+solo,I-131,1200,single,sep,96,30,0,66
+solo,I-131,1200,sum,oct,304,107,0,197
+solo,I-131,1200,sum,sep,96,1,0,95
+solo,I-131,1200,time,oct,304,256,3,45
+solo,I-131,1200,time,sep,96,81,0,15
+solo,I-131,2400,single,oct,304,289,0,15
+solo,I-131,2400,single,sep,96,96,0,0
+solo,I-131,2400,sum,oct,304,272,0,32
+solo,I-131,2400,sum,sep,96,96,0,0
+solo,I-131,2400,time,oct,304,302,2,0
+solo,I-131,2400,time,sep,96,96,0,0
+solo,Cs-137,1200,single,oct,304,0,304,0
+solo,Cs-137,1200,single,sep,96,0,96,0
+solo,Cs-137,1200,sum,oct,304,229,0,75
+solo,Cs-137,1200,sum,sep,96,80,0,16
+solo,Cs-137,1200,time,oct,304,301,3,0
+solo,Cs-137,1200,time,sep,96,96,0,0
+solo,Cs-137,2400,single,oct,304,0,304,0
+solo,Cs-137,2400,single,sep,96,0,96,0
+solo,Cs-137,2400,sum,oct,304,304,0,0
+solo,Cs-137,2400,sum,sep,96,96,0,0
+solo,Cs-137,2400,time,oct,304,303,1,0
+solo,Cs-137,2400,time,sep,96,96,0,0
+solo,I-133,1200,single,oct,304,303,0,1
+solo,I-133,1200,single,sep,96,96,0,0
+solo,I-133,1200,sum,oct,304,304,0,0
+solo,I-133,1200,sum,sep,96,96,0,0
+solo,I-133,1200,time,oct,304,300,4,0
+solo,I-133,1200,time,sep,96,96,0,0
+solo,I-133,2400,single,oct,304,288,16,0
+solo,I-133,2400,single,sep,96,96,0,0
+solo,I-133,2400,sum,oct,304,304,0,0
+solo,I-133,2400,sum,sep,96,96,0,0
+solo,I-133,2400,time,oct,304,299,5,0
+solo,I-133,2400,time,sep,96,96,0,0
+steady,I-131 + I-133,1200,single,oct,304,146,0,158
+steady,I-131 + I-133,1200,single,sep,96,31,0,65
+steady,I-131 + I-133,1200,sum,oct,304,110,0,194
+steady,I-131 + I-133,1200,sum,sep,96,1,0,95
+steady,I-131 + I-133,1200,time,oct,304,49,8,247
+steady,I-131 + I-133,1200,time,sep,96,12,0,84
+steady,I-131 + I-133,2400,single,oct,304,289,2,15
+steady,I-131 + I-133,2400,single,sep,96,96,0,0
+steady,I-131 + I-133,2400,sum,oct,304,271,0,33
+steady,I-131 + I-133,2400,sum,sep,96,96,0,0
+steady,I-131 + I-133,2400,time,oct,304,246,7,51
+steady,I-131 + I-133,2400,time,sep,96,78,0,18
+steady,I-131 + I-133,4800,single,oct,304,277,27,0
+steady,I-131 + I-133,4800,single,sep,96,96,0,0
+steady,I-131 + I-133,4800,sum,oct,304,304,0,0
+steady,I-131 + I-133,4800,sum,sep,96,96,0,0
+steady,I-131 + I-133,4800,time,oct,304,295,9,0
+steady,I-131 + I-133,4800,time,sep,96,96,0,0
+steady,I-131 + I-133,600,single,oct,304,9,0,295
+steady,I-131 + I-133,600,single,sep,96,0,0,96
+steady,I-131 + I-133,600,sum,oct,304,12,0,292
+steady,I-131 + I-133,600,sum,sep,96,0,0,96
+steady,I-131 + I-133,600,time,oct,304,0,7,304
+steady,I-131 + I-133,600,time,sep,96,0,0,96
+steady,Te-132 + I-132,1200,single,oct,304,0,304,272
+steady,Te-132 + I-132,1200,single,sep,96,0,96,96
+steady,Te-132 + I-132,1200,sum,oct,304,97,0,207
+steady,Te-132 + I-132,1200,sum,sep,96,26,0,70
+steady,Te-132 + I-132,1200,time,oct,304,62,10,242
+steady,Te-132 + I-132,1200,time,sep,96,13,0,83
+steady,Te-132 + I-132,2400,single,oct,304,0,304,0
+steady,Te-132 + I-132,2400,single,sep,96,0,96,16
+steady,Te-132 + I-132,2400,sum,oct,304,304,0,0
+steady,Te-132 + I-132,2400,sum,sep,96,96,0,0
+steady,Te-132 + I-132,2400,time,oct,304,293,11,0
+steady,Te-132 + I-132,2400,time,sep,96,96,0,0
+steady,Te-132 + I-132,4800,single,oct,304,0,304,0
+steady,Te-132 + I-132,4800,single,sep,96,0,96,0
+steady,Te-132 + I-132,4800,sum,oct,304,304,0,0
+steady,Te-132 + I-132,4800,sum,sep,96,96,0,0
+steady,Te-132 + I-132,4800,time,oct,304,291,13,0
+steady,Te-132 + I-132,4800,time,sep,96,96,0,0
+steady,Te-132 + I-132,600,single,oct,304,0,210,304
+steady,Te-132 + I-132,600,single,sep,96,0,82,96
+steady,Te-132 + I-132,600,sum,oct,304,0,0,304
+steady,Te-132 + I-132,600,sum,sep,96,0,0,96
+steady,Te-132 + I-132,600,time,oct,304,0,9,304
+steady,Te-132 + I-132,600,time,sep,96,0,0,96
+steady,Te-132 + Xe-135,1200,single,oct,304,78,0,226
+steady,Te-132 + Xe-135,1200,single,sep,96,1,0,95
+steady,Te-132 + Xe-135,1200,sum,oct,304,15,0,289
+steady,Te-132 + Xe-135,1200,sum,sep,96,0,0,96
+steady,Te-132 + Xe-135,1200,time,oct,304,0,7,304
+steady,Te-132 + Xe-135,1200,time,sep,96,0,0,96
+steady,Te-132 + Xe-135,2400,single,oct,304,288,0,16
+steady,Te-132 + Xe-135,2400,single,sep,96,96,0,0
+steady,Te-132 + Xe-135,2400,sum,oct,304,288,0,16
+steady,Te-132 + Xe-135,2400,sum,sep,96,95,0,1
+steady,Te-132 + Xe-135,2400,time,oct,304,239,5,60
+steady,Te-132 + Xe-135,2400,time,sep,96,65,0,31
+steady,Te-132 + Xe-135,4800,single,oct,304,304,0,0
+steady,Te-132 + Xe-135,4800,single,sep,96,96,0,0
+steady,Te-132 + Xe-135,4800,sum,oct,304,304,0,0
+steady,Te-132 + Xe-135,4800,sum,sep,96,96,0,0
+steady,Te-132 + Xe-135,4800,time,oct,304,297,7,0
+steady,Te-132 + Xe-135,4800,time,sep,96,96,0,0
+steady,Te-132 + Xe-135,600,single,oct,304,0,0,304
+steady,Te-132 + Xe-135,600,single,sep,96,0,0,96
+steady,Te-132 + Xe-135,600,sum,oct,304,0,0,304
+steady,Te-132 + Xe-135,600,sum,sep,96,0,0,96
+steady,Te-132 + Xe-135,600,time,oct,304,0,3,304
+steady,Te-132 + Xe-135,600,time,sep,96,0,0,96
+steady,I-132 + Cs-134,1200,single,oct,304,0,302,304
+steady,I-132 + Cs-134,1200,single,sep,96,0,96,96
+steady,I-132 + Cs-134,1200,sum,oct,304,296,0,8
+steady,I-132 + Cs-134,1200,sum,sep,96,96,0,0
+steady,I-132 + Cs-134,1200,time,oct,304,286,2,18
+steady,I-132 + Cs-134,1200,time,sep,96,94,0,2
+steady,I-132 + Cs-134,2400,single,oct,304,0,304,304
+steady,I-132 + Cs-134,2400,single,sep,96,0,96,96
+steady,I-132 + Cs-134,2400,sum,oct,304,304,0,0
+steady,I-132 + Cs-134,2400,sum,sep,96,96,0,0
+steady,I-132 + Cs-134,2400,time,oct,304,298,6,0
+steady,I-132 + Cs-134,2400,time,sep,96,96,0,0
+steady,I-132 + Cs-134,4800,single,oct,304,0,304,304
+steady,I-132 + Cs-134,4800,single,sep,96,0,96,96
+steady,I-132 + Cs-134,4800,sum,oct,304,303,1,0
+steady,I-132 + Cs-134,4800,sum,sep,96,96,0,0
+steady,I-132 + Cs-134,4800,time,oct,304,295,9,0
+steady,I-132 + Cs-134,4800,time,sep,96,96,0,0
+steady,I-132 + Cs-134,600,single,oct,304,0,140,304
+steady,I-132 + Cs-134,600,single,sep,96,0,64,96
+steady,I-132 + Cs-134,600,sum,oct,304,24,0,280
+steady,I-132 + Cs-134,600,sum,sep,96,0,0,96
+steady,I-132 + Cs-134,600,time,oct,304,29,4,275
+steady,I-132 + Cs-134,600,time,sep,96,0,0,96
+steady,I-132 + Cs-137,1200,single,oct,304,304,0,0
+steady,I-132 + Cs-137,1200,single,sep,96,96,0,0
+steady,I-132 + Cs-137,1200,sum,oct,304,214,0,90
+steady,I-132 + Cs-137,1200,sum,sep,96,79,0,17
+steady,I-132 + Cs-137,1200,time,oct,304,153,5,146
+steady,I-132 + Cs-137,1200,time,sep,96,89,0,7
+steady,I-132 + Cs-137,2400,single,oct,304,304,0,0
+steady,I-132 + Cs-137,2400,single,sep,96,96,0,0
+steady,I-132 + Cs-137,2400,sum,oct,304,304,0,0
+steady,I-132 + Cs-137,2400,sum,sep,96,96,0,0
+steady,I-132 + Cs-137,2400,time,oct,304,298,6,0
+steady,I-132 + Cs-137,2400,time,sep,96,96,0,0
+steady,I-132 + Cs-137,4800,single,oct,304,256,48,0
+steady,I-132 + Cs-137,4800,single,sep,96,72,24,0
+steady,I-132 + Cs-137,4800,sum,oct,304,304,0,0
+steady,I-132 + Cs-137,4800,sum,sep,96,96,0,0
+steady,I-132 + Cs-137,4800,time,oct,304,295,9,0
+steady,I-132 + Cs-137,4800,time,sep,96,96,0,0
+steady,I-132 + Cs-137,600,single,oct,304,304,0,0
+steady,I-132 + Cs-137,600,single,sep,96,96,0,0
+steady,I-132 + Cs-137,600,sum,oct,304,0,0,304
+steady,I-132 + Cs-137,600,sum,sep,96,0,0,96
+steady,I-132 + Cs-137,600,time,oct,304,4,7,300
+steady,I-132 + Cs-137,600,time,sep,96,0,0,96
+steady,I-131 + I-132 + Cs-137,1200,single,oct,304,145,0,159
+steady,I-131 + I-132 + Cs-137,1200,single,sep,96,25,0,71
+steady,I-131 + I-132 + Cs-137,1200,sum,oct,304,100,0,204
+steady,I-131 + I-132 + Cs-137,1200,sum,sep,96,0,0,96
+steady,I-131 + I-132 + Cs-137,1200,time,oct,304,29,6,269
+steady,I-131 + I-132 + Cs-137,1200,time,sep,96,9,0,87
+steady,I-131 + I-132 + Cs-137,2400,single,oct,304,290,0,14
+steady,I-131 + I-132 + Cs-137,2400,single,sep,96,96,0,0
+steady,I-131 + I-132 + Cs-137,2400,sum,oct,304,272,0,32
+steady,I-131 + I-132 + Cs-137,2400,sum,sep,96,96,0,0
+steady,I-131 + I-132 + Cs-137,2400,time,oct,304,242,9,53
+steady,I-131 + I-132 + Cs-137,2400,time,sep,96,78,0,18
+steady,I-131 + I-132 + Cs-137,4800,single,oct,304,272,32,0
+steady,I-131 + I-132 + Cs-137,4800,single,sep,96,76,20,0
+steady,I-131 + I-132 + Cs-137,4800,sum,oct,304,304,0,0
+steady,I-131 + I-132 + Cs-137,4800,sum,sep,96,96,0,0
+steady,I-131 + I-132 + Cs-137,4800,time,oct,304,296,8,0
+steady,I-131 + I-132 + Cs-137,4800,time,sep,96,96,0,0
+steady,I-131 + I-132 + Cs-137,600,single,oct,304,11,0,293
+steady,I-131 + I-132 + Cs-137,600,single,sep,96,0,0,96
+steady,I-131 + I-132 + Cs-137,600,sum,oct,304,0,0,304
+steady,I-131 + I-132 + Cs-137,600,sum,sep,96,0,0,96
+steady,I-131 + I-132 + Cs-137,600,time,oct,304,0,4,304
+steady,I-131 + I-132 + Cs-137,600,time,sep,96,0,0,96
+steady,Cs-134 + Cs-137,1200,single,oct,304,0,296,304
+steady,Cs-134 + Cs-137,1200,single,sep,96,0,96,96
+steady,Cs-134 + Cs-137,1200,sum,oct,304,230,0,74
+steady,Cs-134 + Cs-137,1200,sum,sep,96,80,0,16
+steady,Cs-134 + Cs-137,1200,time,oct,304,169,0,135
+steady,Cs-134 + Cs-137,1200,time,sep,96,95,0,1
+steady,Cs-134 + Cs-137,2400,single,oct,304,0,304,304
+steady,Cs-134 + Cs-137,2400,single,sep,96,0,96,96
+steady,Cs-134 + Cs-137,2400,sum,oct,304,304,0,0
+steady,Cs-134 + Cs-137,2400,sum,sep,96,96,0,0
+steady,Cs-134 + Cs-137,2400,time,oct,304,304,0,0
+steady,Cs-134 + Cs-137,2400,time,sep,96,96,0,0
+steady,Cs-134 + Cs-137,4800,single,oct,304,0,304,304
+steady,Cs-134 + Cs-137,4800,single,sep,96,0,96,96
+steady,Cs-134 + Cs-137,4800,sum,oct,304,304,0,0
+steady,Cs-134 + Cs-137,4800,sum,sep,96,96,0,0
+steady,Cs-134 + Cs-137,4800,time,oct,304,304,0,0
+steady,Cs-134 + Cs-137,4800,time,sep,96,96,0,0
+steady,Cs-134 + Cs-137,600,single,oct,304,0,152,304
+steady,Cs-134 + Cs-137,600,single,sep,96,0,56,96
+steady,Cs-134 + Cs-137,600,sum,oct,304,16,0,288
+steady,Cs-134 + Cs-137,600,sum,sep,96,8,0,88
+steady,Cs-134 + Cs-137,600,time,oct,304,29,0,275
+steady,Cs-134 + Cs-137,600,time,sep,96,0,0,96
+weak,I-131 + I-133,1200,single,oct,304,0,0,304
+weak,I-131 + I-133,1200,single,sep,96,0,0,96
+weak,I-131 + I-133,1200,sum,oct,304,0,0,304
+weak,I-131 + I-133,1200,sum,sep,96,0,0,96
+weak,I-131 + I-133,1200,time,oct,304,82,6,220
+weak,I-131 + I-133,1200,time,sep,96,31,0,65
+weak,I-131 + I-133,2400,single,oct,304,132,0,172
+weak,I-131 + I-133,2400,single,sep,96,32,0,64
+weak,I-131 + I-133,2400,sum,oct,304,138,0,166
+weak,I-131 + I-133,2400,sum,sep,96,32,0,64
+weak,I-131 + I-133,2400,time,oct,304,286,7,11
+weak,I-131 + I-133,2400,time,sep,96,89,0,7
+weak,Te-132 + I-132,1200,single,oct,304,0,21,304
+weak,Te-132 + I-132,1200,single,sep,96,0,31,96
+weak,Te-132 + I-132,1200,sum,oct,304,14,0,290
+weak,Te-132 + I-132,1200,sum,sep,96,0,0,96
+weak,Te-132 + I-132,1200,time,oct,304,68,6,236
+weak,Te-132 + I-132,1200,time,sep,96,14,0,82
+weak,Te-132 + I-132,2400,single,oct,304,8,211,86
+weak,Te-132 + I-132,2400,single,sep,96,0,86,16
+weak,Te-132 + I-132,2400,sum,oct,304,71,0,233
+weak,Te-132 + I-132,2400,sum,sep,96,17,0,79
+weak,Te-132 + I-132,2400,time,oct,304,272,5,28
+weak,Te-132 + I-132,2400,time,sep,96,89,0,7
+weak,Te-132 + Xe-135,1200,single,oct,304,0,0,304
+weak,Te-132 + Xe-135,1200,single,sep,96,0,0,96
+weak,Te-132 + Xe-135,1200,sum,oct,304,0,0,304
+weak,Te-132 + Xe-135,1200,sum,sep,96,0,0,96
+weak,Te-132 + Xe-135,1200,time,oct,304,0,2,304
+weak,Te-132 + Xe-135,1200,time,sep,96,0,0,96
+weak,Te-132 + Xe-135,2400,single,oct,304,80,0,224
+weak,Te-132 + Xe-135,2400,single,sep,96,0,0,96
+weak,Te-132 + Xe-135,2400,sum,oct,304,4,0,300
+weak,Te-132 + Xe-135,2400,sum,sep,96,0,0,96
+weak,Te-132 + Xe-135,2400,time,oct,304,46,0,258
+weak,Te-132 + Xe-135,2400,time,sep,96,4,0,92
+weak,I-132 + Cs-134,1200,single,oct,304,0,304,304
+weak,I-132 + Cs-134,1200,single,sep,96,0,96,96
+weak,I-132 + Cs-134,1200,sum,oct,304,16,0,288
+weak,I-132 + Cs-134,1200,sum,sep,96,3,0,93
+weak,I-132 + Cs-134,1200,time,oct,304,72,2,232
+weak,I-132 + Cs-134,1200,time,sep,96,25,0,71
+weak,I-132 + Cs-134,2400,single,oct,304,0,304,304
+weak,I-132 + Cs-134,2400,single,sep,96,0,96,96
+weak,I-132 + Cs-134,2400,sum,oct,304,111,0,193
+weak,I-132 + Cs-134,2400,sum,sep,96,47,0,49
+weak,I-132 + Cs-134,2400,time,oct,304,289,5,10
+weak,I-132 + Cs-134,2400,time,sep,96,95,0,1
+weak,I-132 + Cs-137,1200,single,oct,304,304,0,0
+weak,I-132 + Cs-137,1200,single,sep,96,96,0,0
+weak,I-132 + Cs-137,1200,sum,oct,304,1,0,303
+weak,I-132 + Cs-137,1200,sum,sep,96,0,0,96
+weak,I-132 + Cs-137,1200,time,oct,304,27,3,277
+weak,I-132 + Cs-137,1200,time,sep,96,12,0,84
+weak,I-132 + Cs-137,2400,single,oct,304,304,0,0
+weak,I-132 + Cs-137,2400,single,sep,96,96,0,0
+weak,I-132 + Cs-137,2400,sum,oct,304,18,0,286
+weak,I-132 + Cs-137,2400,sum,sep,96,24,0,72
+weak,I-132 + Cs-137,2400,time,oct,304,202,1,101
+weak,I-132 + Cs-137,2400,time,sep,96,73,0,23
+weak,I-131 + I-132 + Cs-137,1200,single,oct,304,138,0,166
+weak,I-131 + I-132 + Cs-137,1200,single,sep,96,34,0,62
+weak,I-131 + I-132 + Cs-137,1200,sum,oct,304,0,0,304
+weak,I-131 + I-132 + Cs-137,1200,sum,sep,96,0,0,96
+weak,I-131 + I-132 + Cs-137,1200,time,oct,304,63,10,241
+weak,I-131 + I-132 + Cs-137,1200,time,sep,96,17,0,79
+weak,I-131 + I-132 + Cs-137,2400,single,oct,304,290,0,14
+weak,I-131 + I-132 + Cs-137,2400,single,sep,96,96,0,0
+weak,I-131 + I-132 + Cs-137,2400,sum,oct,304,76,0,228
+weak,I-131 + I-132 + Cs-137,2400,sum,sep,96,16,0,80
+weak,I-131 + I-132 + Cs-137,2400,time,oct,304,275,8,21
+weak,I-131 + I-132 + Cs-137,2400,time,sep,96,89,0,7
+weak,Cs-134 + Cs-137,1200,single,oct,304,0,0,304
+weak,Cs-134 + Cs-137,1200,single,sep,96,0,0,96
+weak,Cs-134 + Cs-137,1200,sum,oct,304,14,0,290
+weak,Cs-134 + Cs-137,1200,sum,sep,96,0,0,96
+weak,Cs-134 + Cs-137,1200,time,oct,304,21,0,283
+weak,Cs-134 + Cs-137,1200,time,sep,96,9,0,87
+weak,Cs-134 + Cs-137,2400,single,oct,304,0,15,304
+weak,Cs-134 + Cs-137,2400,single,sep,96,0,8,96
+weak,Cs-134 + Cs-137,2400,sum,oct,304,16,0,288
+weak,Cs-134 + Cs-137,2400,sum,sep,96,25,0,71
+weak,Cs-134 + Cs-137,2400,time,oct,304,198,3,104
+weak,Cs-134 + Cs-137,2400,time,sep,96,70,0,26
