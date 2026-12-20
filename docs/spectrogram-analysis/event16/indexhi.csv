@@ -1,0 +1,31 @@
+file,name,end_keV,source_h,windows,disjoint
+0,spectrogram 07-12-2026.aswf,4777,27.333,162,54
+1,spectrogram 11-12-2026-2.aswf,4777,6.333,34,12
+2,spectrogram 11-12-2026.aswf,4777,50.0,296,99
+3,spectrogram 12-07_2026.aswf,4777,20.657,119,41
+4,spectrogram 12-12-2026 00-06.aswf,4777,4.5,25,9
+6,spectrogram 12-12-2026 00-06__s16426.aswf,4777,42.053,239,81
+7,spectrogram 14-12-2026.aswf,4777,0.505,1,1
+8,spectrogram 29-09-2026.aswf,4777,26.117,126,45
+9,spectrogram 30-09-2026.aswf,4777,24.941,147,49
+11,spectrogram05-12-2026.aswf,4777,22.667,134,45
+12,spectrogram16-08-2026.aswf,4777,1.4,6,2
+15,spectrogram_21-08-2026.aswf,4777,1.167,3,1
+16,spectrogram_22-08-2026.aswf,4777,109.0,652,218
+17,spectrogram_26-08-2026.aswf,4777,5.667,32,11
+18,spectrogram_31-10-2026.aswf,4777,166.667,998,333
+19,waterfall_2026-06-25_140329-смесь.aswf,3931,4.828,27,9
+22,spectrogram_2026-12-14_124641 — копия_recovered.aswf,3026,121.564,694,237
+25,GS2020waterfall.aswf,4777,0.5,1,1
+27,waterfall (10).aswf,4777,15.25,89,30
+28,waterfall (11).aswf,4777,7.334,42,14
+29,waterfall (12).aswf,4777,4.268,23,8
+30,waterfall (13).aswf,4777,0.68,2,1
+31,waterfall (14).aswf,4777,4.267,23,8
+34,waterfall (2).aswf,5729,1.134,4,2
+36,waterfall (4).aswf,4777,2.0,10,4
+38,waterfall (6).aswf,4777,6.5,37,13
+45,waterfall_[…]_2026-06-25_024743.aswf,3931,9.336,54,18
+47,waterfall_2026-12-20_171050.aswf,4777,22.506,109,39
+48,waterfall_collected (1).aswf,4777,0.533,1,1
+54,waterfall_collected (7).aswf,4777,6.948,39,13
