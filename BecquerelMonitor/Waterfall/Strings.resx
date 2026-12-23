@@ -430,6 +430,9 @@
   <data name="AnalysisAny" xml:space="preserve"><value>All changes</value></data>
   <data name="AnalysisCounts" xml:space="preserve"><value>Count changes</value></data>
   <data name="AnalysisShift" xml:space="preserve"><value>Possible drift</value></data>
+  <data name="SpectrumShift" xml:space="preserve"><value>Spectrum shift</value></data>
+  <data name="ShiftDetails" xml:space="preserve"><value>Spectrum shift · {0}% · lines {1}</value></data>
+  <data name="ShiftSignal" xml:space="preserve"><value>Area / error</value></data>
   <data name="AnalysisNew" xml:space="preserve"><value>Change search</value></data>
   <data name="AnalysisManual" xml:space="preserve"><value>Compare selected rows with background…</value></data>
   <data name="AnalysisVariability" xml:space="preserve"><value>Variability in view (SDIQ / SDU)</value></data>
@@ -750,7 +753,7 @@
   <data name="StudyScopeMin" xml:space="preserve"><value>At least 3 blocks for a comparison. The first {0} blocks train the forecast.</value></data>
   <data name="StudyStillCold" xml:space="preserve"><value>No completed forecast yet. Extend the range or check the training period.</value></data>
   <data name="StudyFallback" xml:space="preserve"><value>Showing standard view. This layer needs an eligible reference.</value></data>
-  <data name="StudyDriftHint" xml:space="preserve"><value>Choose energy in keV. Double-click a row to return to the map. Temperature is from the first row.</value></data>
+  <data name="StudyDriftHint" xml:space="preserve"><value>Search within ±8%. Integration up to 60 min within each segment. Temperature from the first row.</value></data>
   <data name="StudyOverlaps" xml:space="preserve"><value>Some lines overlap or have insufficient support. No combined estimate.</value></data>
   <data name="StudyManualScope" xml:space="preserve"><value>Manual comparison · search limited to the sample and neighboring reference span</value></data>
   <data name="StudyLimit" xml:space="preserve"><value>Detection limit, cps</value></data>

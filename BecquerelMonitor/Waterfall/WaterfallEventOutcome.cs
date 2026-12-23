@@ -189,7 +189,8 @@ namespace BecquerelMonitor
             var lines=new List<string>();
             if(!manualReview)
             {
-                string kind=Get(h.Shape ? "FlowShape" : h.Model!=0 ? "FlowForecast" : "FlowNeighbour");
+                if(h.SpectrumShift) lines.Add(ShiftText(h));
+                string kind=Get(h.ShiftOnly ? "SpectrumShift" : h.Shape ? "FlowShape" : h.Model!=0 ? "FlowForecast" : "FlowNeighbour");
                 string subject=h.Low<0 ? Get("AnalysisTotal") : Format("AnalysisChannels",h.Low,h.High);
                 lines.Add(Format("EventSearch",subject,kind,h.Observed,h.Expected,RateChange(h.Observed,h.Expected),h.Exposure));
                 string confidence = WaterfallConfidence.Describe(found,h);

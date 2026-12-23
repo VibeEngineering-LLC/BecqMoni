@@ -13,7 +13,7 @@ namespace BecquerelMonitor
         TableLayoutPanel marksTable, hitsTable, referenceTable;
         readonly Panel card = new Panel { Dock = DockStyle.Fill };
         readonly ComboBox searchScope = Options("AnalysisWhole", "AnalysisSelection");
-        readonly ComboBox filterHits = Options("AnalysisAny", "AnalysisCounts", "AnalysisShift");
+        readonly ComboBox filterHits = Options("AnalysisAny", "AnalysisCounts", "AnalysisShift", "SpectrumShift");
         readonly ComboBox mapMode = Options("MapStandard", "MapDelta", "MapSdu", "MapRate", "MapRelative", "MapPearson", "MapPositive", "MapPoisson", "MapShape", "MapBackground", "MapCorrected", "MapRaw");
         readonly ComboBox plotMode = Options("AnalysisSample", "Overlay", "Subtract");
         readonly CheckBox includeBand = Check("AnalysisBand"), variability = Check("AnalysisVariability");
@@ -201,8 +201,10 @@ namespace BecquerelMonitor
             try
             {
                 hitList.Items.Clear();
-                foreach (var hit in found.Hits.Concat(found.Rises).OrderBy(h => h.First))
-                    if ((filterHits.SelectedIndex == 0 || hit.Drift == (filterHits.SelectedIndex == 2)) && (hitFilter == null || hitFilter(hit)))
+                foreach (var hit in found.Hits.Concat(found.Rises).Concat(found.Shifts).OrderBy(h => h.First))
+                    if ((filterHits.SelectedIndex == 0 || filterHits.SelectedIndex == 1 && !hit.Drift && !hit.ShiftOnly ||
+                        filterHits.SelectedIndex == 2 && hit.Drift || filterHits.SelectedIndex == 3 && hit.SpectrumShift) &&
+                        (hitFilter == null || hitFilter(hit)))
                         hitList.Items.Add(DescribeHit(hit));
             }
             finally { hitList.EndUpdate(); updatingReview = false; }
@@ -572,7 +574,7 @@ namespace BecquerelMonitor
                 showEvidence.Parent.Visible = !rise;
                 if (rise)
                 {
-                    riseStep.Text = Format("ReviewRise", h.StepHours);
+                    riseStep.Text = Format("ReviewRise", h.StepHours) + (h.SpectrumShift ? " · " + ShiftText(h) : "");
                     ShowRates(riseValues, h.Observed/h.Exposure, h.ReferenceCounts/h.ReferenceSeconds);
                     riseChart.Bind(found, h);
                     riseRows.Text = Format("CpsRiseRows", RowSpan(h.First,h.Last), RowSpan(h.SearchLeft,h.First-1), h.Restarts);
