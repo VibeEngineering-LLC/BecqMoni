@@ -711,6 +711,18 @@
   <data name="StudyReportFit" xml:space="preserve"><value>Reference on selected scale</value></data>
   <data name="StudyReportMask" xml:space="preserve"><value>Rows and exclusions</value></data>
   <data name="DriftCalculate" xml:space="preserve"><value>Calculate</value></data>
+  <data name="DriftPlotButton" xml:space="preserve"><value>Shift plot</value></data>
+  <data name="DriftDeltaChannel" xml:space="preserve"><value>Δ channels</value></data>
+  <data name="DriftRelativePercent" xml:space="preserve"><value>Channel shift from reference (%)</value></data>
+  <data name="DriftReferenceRows" xml:space="preserve"><value>Reference rows</value></data>
+  <data name="DriftInvalidInput" xml:space="preserve"><value>Enter a positive number.</value></data>
+  <data name="DriftReference" xml:space="preserve"><value>First reference · rows {0}    |    Parts with a reference · {1}    |    Each part starts at its first accepted window.</value></data>
+  <data name="DriftNoReference" xml:space="preserve"><value>No accepted window with a valid peak channel.</value></data>
+  <data name="DriftTooFew" xml:space="preserve"><value>The plot requires at least two distinct valid windows in the same part.</value></data>
+  <data name="DriftPlotTitle" xml:space="preserve"><value>Channel shift · first reference in rows {0}</value></data>
+  <data name="DriftPlotAxis" xml:space="preserve"><value>Row number at the centre of the original window</value></data>
+  <data name="DriftPlotHint" xml:space="preserve"><value>Orange points mark references. Click a point to select its table row. Scroll to zoom, right-click to reset.</value></data>
+  <data name="DriftPlotValue" xml:space="preserve"><value>Rows {0}    |    Channel shift {1} %    |    Reference rows {2}</value></data>
   <data name="DriftQuick" xml:space="preserve"><value>Quick K-40 overview</value></data>
   <data name="DriftRows" xml:space="preserve"><value>Rows</value></data>
   <data name="DriftTime" xml:space="preserve"><value>Time</value></data>
@@ -722,7 +734,7 @@
   <data name="DriftTemperature" xml:space="preserve"><value>Temperature</value></data>
   <data name="DriftStatus" xml:space="preserve"><value>Status</value></data>
   <data name="DriftRejected" xml:space="preserve"><value>Rejected</value></data>
-  <data name="DriftPercent" xml:space="preserve"><value>Shift (%)</value></data>
+  <data name="DriftPercent" xml:space="preserve"><value>Deviation from input value (%)</value></data>
   <data name="MapStandard" xml:space="preserve"><value>Standard view</value></data>
   <data name="MapQuantityTip" xml:space="preserve"><value>Standard view uses the selected aggregation. Derived layers use sums without smoothing. Choose an event or compare a selection to supply the reference.</value></data>
   <data name="StudyDrift" xml:space="preserve"><value>K-40 shift</value></data>

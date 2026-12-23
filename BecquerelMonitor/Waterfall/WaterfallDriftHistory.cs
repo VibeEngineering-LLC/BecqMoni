@@ -21,6 +21,53 @@ namespace BecquerelMonitor
     internal static class WaterfallDriftHistory
     {
         static bool Finite(double x) => !double.IsNaN(x) && !double.IsInfinity(x);
+        internal static int[] BuildShifts(WaterfallDriftPoint[] points, long[] first, long[] last,
+            out double[] delta, out double[] percent)
+        {
+            int n = points.Length, reference = -1;
+            if (first.Length != n || last.Length != n) throw new ArgumentException();
+            var references = new int[n];
+            delta = new double[n];
+            percent = new double[n];
+            for (int i = 0; i < n; i++)
+            {
+                // PeakAnchor windows overlap within each part. Read may extend a rejected
+                // window backwards, so continuity must use the original bounds.
+                if (i > 0 && first[i] > last[i - 1]) reference = -1;
+                var p = points[i];
+                delta[i] = percent[i] = double.NaN;
+                if (p != null && !p.Rejected && Finite(p.Channel) && p.Channel > 0)
+                {
+                    if (reference < 0) reference = i;
+                    double channel = points[reference].Channel;
+                    double shift = 100 * (p.Channel / channel - 1);
+                    if (Finite(shift))
+                    {
+                        delta[i] = p.Channel - channel;
+                        percent[i] = shift;
+                    }
+                }
+                references[i] = reference;
+            }
+            return references;
+        }
+
+        internal static int[] BuildPlotIndices(WaterfallDriftPoint[] points, int[] references, double[] shifts)
+        {
+            if (references.Length != points.Length || shifts.Length != points.Length) throw new ArgumentException();
+            // Keep the first row for each measured interval, including the reference itself.
+            var seen = new HashSet<Tuple<int, long, long>>();
+            var indices = new List<int>();
+            for (int i = 0; i < points.Length; i++)
+            {
+                var p = points[i];
+                if (references[i] >= 0 && Finite(shifts[i]) && p != null && !p.Rejected &&
+                    seen.Add(Tuple.Create(references[i], p.First, p.Last)))
+                    indices.Add(i);
+            }
+            return indices.ToArray();
+        }
+
         public static WaterfallDriftPoint[] Read(IWaterfallReader reader, long[] first, long[] last,
             PolynomialEnergyCalibration scale, double energy, CancellationToken token)
         {
@@ -128,31 +175,59 @@ namespace BecquerelMonitor
             using(var dialog=new WaterfallAnalysisForm { Text=Get("AnalysisStability"), ClientSize=new Size(850,480), StartPosition=FormStartPosition.CenterParent })
             using(var cancel=new CancellationTokenSource())
             {
-                var bar=new FlowLayoutPanel { Dock=DockStyle.Top, Height=42 };
-                var energy=new ComboBox { Width=110, DropDownStyle=ComboBoxStyle.DropDown };
+                var bar=new FlowLayoutPanel { Dock=DockStyle.Top, AutoSize=true, AutoSizeMode=AutoSizeMode.GrowAndShrink };
+                var energy=new ComboBox { Name="DriftEnergyInput", Width=110, DropDownStyle=ComboBoxStyle.DropDown };
                 energy.Items.AddRange(new object[]{352,609,662,1120,1461,1764,2204,2615});
                 energy.Text=scale==null ? ((bandLow+bandHigh)/2).ToString(Inv) : "1461";
                 if(scale==null) { energy.Items.Clear(); energy.Text=((bandLow+bandHigh)/2).ToString(Inv); }
-                var run=new Button { Text=Get("DriftCalculate"), AutoSize=true };
+                var run=new Button { Name="DriftCalculate", Text=Get("DriftCalculate"), AutoSize=true };
+                var graph=new Button { Name="DriftPlotButton", Text=Get("DriftPlotButton"), AutoSize=true, Enabled=false };
                 var quick=new Button { Text=Get("DriftQuick"), AutoSize=true };
                 var grid=new DataGridView { RowTemplate=new AnalysisRow(), Dock=DockStyle.Fill, ReadOnly=true, AllowUserToAddRows=false,
                     SelectionMode=DataGridViewSelectionMode.FullRowSelect, AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.DisplayedCells };
-                foreach(string key in new[]{"DriftRows","DriftTime","DriftChannel","DriftEnergy","DriftPercent","DriftError","DriftFwhm","DriftArea","DriftTemperature","DriftStatus","DriftAreaError","DriftSkew","DriftResidual"})
+                grid.Name="DriftGrid";
+                foreach(string key in new[]{"DriftRows","DriftTime","DriftChannel","DriftDeltaChannel","DriftRelativePercent","DriftReferenceRows","DriftEnergy","DriftPercent","DriftError","DriftFwhm","DriftArea","DriftTemperature","DriftStatus","DriftAreaError","DriftSkew","DriftResidual"})
                     grid.Columns.Add(AnalysisColumn(key,Get(key)));
                 var status=new Label { Text=Get(scale==null ? "DriftRawHint":"StudyDriftHint"), Dock=DockStyle.Bottom, AutoSize=false, Height=25 };
                 bar.Controls.Add(new Label { Text=Get(scale==null ? "DriftChannel" : "AnalysisKeV"),AutoSize=true });
-                bar.Controls.Add(energy); bar.Controls.Add(run); bar.Controls.Add(quick);
+                string hint=status.Text;
+                bar.Controls.Add(energy); bar.Controls.Add(run); bar.Controls.Add(graph); bar.Controls.Add(quick);
                 var scope = LabelFor("FlowDriftInfo");
+                scope.Name="DriftReference";
                 scope.Dock = DockStyle.Top;
                 dialog.Controls.Add(grid); dialog.Controls.Add(status); dialog.Controls.Add(scope); dialog.Controls.Add(bar);
                 WaterfallDriftPoint[] points=null;
+                int[] references=null, plotIndices=null;
+                double[] shifts=null;
+                void ResetResults()
+                {
+                    points=null;
+                    references=plotIndices=null;
+                    shifts=null;
+                    graph.Enabled=false;
+                    grid.Rows.Clear();
+                    scope.Text=Get("FlowDriftInfo");
+                    status.Text=hint;
+                }
+                energy.TextChanged+=(s,e)=>ResetResults();
+                graph.Click+=(s,e)=>
+                {
+                    if(points==null || found!=search || closed) return;
+                    int index=ShowShiftPlot(dialog,points,first,last,references,shifts,plotIndices);
+                    if(index<0 || points==null || index>=grid.Rows.Count) return;
+                    grid.CurrentCell=grid.Rows[index].Cells[0];
+                    grid.Focus();
+                };
                 quick.Enabled=scale!=null;
                 quick.Click+=(s,e)=>ShowQuickStability();
                 run.Click+=async (s,e)=>
                 {
+                    ResetResults();
+                    string input=energy.Text;
                     double en;
-                    if(!double.TryParse(energy.Text,System.Globalization.NumberStyles.Float,Inv,out en) || !(en>0) || double.IsInfinity(en)) return;
-                    run.Enabled=false;
+                    if(!double.TryParse(input,System.Globalization.NumberStyles.Float,Inv,out en) || !(en>0) || double.IsInfinity(en))
+                    { status.Text=Get("DriftInvalidInput"); return; }
+                    energy.Enabled=run.Enabled=false;
                     try
                     {
                         var token=cancel.Token;
@@ -165,16 +240,28 @@ namespace BecquerelMonitor
                                 return result;
                             }
                         },token);
-                        if(token.IsCancellationRequested || dialog.IsDisposed || found!=search) return;
-                        driftResult=data;
-                        points=data; grid.Rows.Clear();
-                        foreach(var p in data)
-                            grid.Rows.Add((p.First+1)+"–"+(p.Last+1),p.End.ToString("dd.MM HH:mm:ss",Inv),
-                                NumberText(p.Channel),NumberText(p.EnergyCenter),NumberText(p.Percent),NumberText(p.Error),
+                        if(token.IsCancellationRequested || dialog.IsDisposed || closed || found!=search || input!=energy.Text) return;
+                        references=WaterfallDriftHistory.BuildShifts(data,first,last,out var delta,out shifts);
+                        int initial=-1, count=0;
+                        plotIndices=WaterfallDriftHistory.BuildPlotIndices(data,references,shifts);
+                        bool comparable=plotIndices.Any(i=>references[i]!=i);
+                        for(int i=0;i<data.Length;i++)
+                        {
+                            var p=data[i];
+                            if(references[i]==i) { if(initial<0) initial=i; count++; }
+                            grid.Rows.Add(DriftRange(p),p.End.ToString("dd.MM HH:mm:ss",Inv),
+                                NumberText(p.Channel),NumberText(delta[i]),NumberText(shifts[i]),
+                                references[i]<0 ? "—" : DriftRange(data[references[i]]),
+                                NumberText(p.EnergyCenter),NumberText(p.Percent),NumberText(p.Error),
                                 NumberText(p.Fwhm),NumberText(p.AreaRate),NumberText(p.Temperature),p.Rejected?Get("DriftRejected"):"",N(p.AreaError),N(p.Skew),N(p.Residual));
+                        }
+                        scope.Text=initial<0 ? Get("DriftNoReference") : Format("DriftReference",DriftRange(data[initial]),count);
+                        if(!comparable) status.Text=Get("DriftTooFew");
+                        points=driftResult=data;
+                        graph.Enabled=comparable;
                     }
-                    catch(Exception ex) { if(!cancel.IsCancellationRequested && !dialog.IsDisposed) status.Text=ex.Message; }
-                    finally { if(!dialog.IsDisposed) run.Enabled=true; }
+                    catch(Exception ex) { if(!cancel.IsCancellationRequested && !dialog.IsDisposed) { ResetResults(); status.Text=ex.Message; } }
+                    finally { if(!dialog.IsDisposed) energy.Enabled=run.Enabled=true; }
                 };
                 grid.CellDoubleClick+=(s,e)=>
                 {
@@ -191,6 +278,124 @@ namespace BecquerelMonitor
                 }
             }
         }
+        static string DriftRange(WaterfallDriftPoint p) => (p.First+1)+"–"+(p.Last+1);
+
+        static int ShowShiftPlot(Form owner, WaterfallDriftPoint[] data, long[] first, long[] last,
+            int[] references, double[] shifts, int[] valid)
+        {
+            if (!valid.Any(i=>references[i]!=i)) return -1;
+            using (var dialog = new WaterfallAnalysisForm {
+                Name="DriftPlotDialog", Text=Format("DriftPlotTitle",DriftRange(data[valid[0]])),
+                StartPosition=FormStartPosition.CenterParent, ClientSize=new Size(860,440), MinimumSize=new Size(480,300) })
+            {
+                var plot = new Canvas { Name="DriftPlot", Dock=DockStyle.Fill, BackColor=Color.White };
+                var info = new Label { Name="DriftPlotInfo", Dock=DockStyle.Bottom, Height=3*dialog.Font.Height,
+                    TextAlign=ContentAlignment.MiddleCenter, Text=Get("DriftPlotHint") };
+                dialog.Controls.Add(plot);
+                dialog.Controls.Add(info);
+                int selected=-1;
+                double left=first[0]+1, right=last[last.Length-1]+1;
+                double begin=left, span=Math.Max(1,right-left);
+                double low=valid.Min(i=>shifts[i]), high=valid.Max(i=>shifts[i]);
+                double padding=high==low ? 0.01 : (high-low)*0.08;
+                low-=padding;
+                high+=padding;
+                var area=Rectangle.Empty;
+                var positions=new PointF[data.Length];
+                int Hit(Point mouse)
+                {
+                    int best=-1;
+                    double distance=plot.Font.Height*plot.Font.Height;
+                    foreach (int i in valid)
+                    {
+                        var p=positions[i];
+                        if (p.IsEmpty) continue;
+                        double dx=p.X-mouse.X, dy=p.Y-mouse.Y, d=dx*dx+dy*dy;
+                        if (d<distance) { distance=d; best=i; }
+                    }
+                    return best;
+                }
+                plot.MouseMove+=(s,e)=>
+                {
+                    int i=Hit(e.Location);
+                    plot.Cursor=i<0 ? Cursors.Default : Cursors.Hand;
+                    info.Text=i<0 ? Get("DriftPlotHint") : Format("DriftPlotValue",DriftRange(data[i]),
+                        NumberText(shifts[i]),DriftRange(data[references[i]]));
+                };
+                plot.MouseLeave+=(s,e)=>info.Text=Get("DriftPlotHint");
+                plot.MouseClick+=(s,e)=>
+                {
+                    if (e.Button==MouseButtons.Right) { begin=left; span=Math.Max(1,right-left); plot.Invalidate(); }
+                    if (e.Button==MouseButtons.Left && (selected=Hit(e.Location))>=0) dialog.Close();
+                };
+                plot.MouseWheel+=(s,e)=>
+                {
+                    if (!area.Contains(e.Location)) return;
+                    double width=Math.Max(1,Math.Min(right-left,span*(e.Delta>0 ? 0.5 : 2)));
+                    begin=Math.Max(left,Math.Min(right-width,begin+(span-width)*(e.X-area.Left)/area.Width));
+                    span=width;
+                    plot.Invalidate();
+                };
+                dialog.Shown+=(s,e)=>plot.Focus();
+                plot.Paint+=(s,e)=>
+                {
+                    var g=e.Graphics;
+                    int h=plot.Font.Height;
+                    area=new Rectangle(7*h,2*h,plot.Width-10*h,plot.Height-6*h);
+                    if (area.Width<1 || area.Height<1) return;
+                    float Y(double v) => area.Top+(float)((high-v)/(high-low)*area.Height);
+                    void Label(string text,int x,int y,TextFormatFlags align) =>
+                        TextRenderer.DrawText(g,text,plot.Font,new Rectangle(x,y,6*h,2*h),Color.FromArgb(43,60,76),
+                            align|TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine);
+                    TextRenderer.DrawText(g,Get("DriftRelativePercent"),plot.Font,new Point(area.Left,2),Color.DarkSlateGray);
+                    TextRenderer.DrawText(g,Get("DriftPlotAxis"),plot.Font,new Rectangle(0,area.Bottom+2*h,plot.Width,2*h),
+                        Color.DarkSlateGray,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);
+                    int ticks=Math.Max(1,Math.Min((int)Math.Min(span,10),area.Width/(8*h)));
+                    for (int j=0;j<=ticks;j++)
+                    {
+                        double row=begin+span*j/ticks;
+                        int x=area.Left+(int)Math.Round((double)j*(area.Width-1)/ticks);
+                        g.DrawLine(Pens.Gainsboro,x,area.Top,x,area.Bottom);
+                        Label(row.ToString(span/ticks<2 ? "0.#" : "0",Inv),x-3*h,area.Bottom,TextFormatFlags.HorizontalCenter);
+                    }
+                    int steps=Math.Max(2,Math.Min(8,area.Height/(2*h)));
+                    for (int j=0;j<=steps;j++)
+                    {
+                        double value=low+(high-low)*j/steps;
+                        int y=(int)Math.Round(Y(value));
+                        if (Math.Abs(y-Y(0))<h*1.2) continue;
+                        g.DrawLine(Pens.Gainsboro,area.Left,y,area.Right,y);
+                        Label(NumberText(value),0,y-h,TextFormatFlags.Right);
+                    }
+                    g.DrawLine(Pens.SlateGray,area.Left,Y(0),area.Right,Y(0));
+                    Label("0",0,(int)Y(0)-h,TextFormatFlags.Right);
+                    g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                    using (var line=new Pen(Color.Teal,2))
+                    {
+                        int previous=-1;
+                        foreach (int i in valid)
+                        {
+                            double row=first[i]+1+0.5*(last[i]-first[i]);
+                            if (row<begin || row>begin+span) { positions[i]=PointF.Empty; previous=-1; continue; }
+                            var p=new PointF(area.Left+(float)((row-begin)/span*(area.Width-1)),Y(shifts[i]));
+                            positions[i]=p;
+                            if (previous>=0 && references[previous]==references[i])
+                            {
+                                // Skipped duplicates are continuous, but failed measurements break the line.
+                                int j=previous+1;
+                                while (j<i && !double.IsNaN(shifts[j])) j++;
+                                if (j==i) g.DrawLine(line,positions[previous],p);
+                            }
+                            g.FillEllipse(i==references[i] ? Brushes.DarkOrange : Brushes.Teal,p.X-3,p.Y-3,6,6);
+                            previous=i;
+                        }
+                    }
+                };
+                dialog.ShowDialog(owner);
+                return selected;
+            }
+        }
+
         void ShowQuickStability()
         {
             if (found == null || !found.Anchors.Any(a => !double.IsNaN(a.Center)))

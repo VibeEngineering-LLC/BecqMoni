@@ -711,6 +711,18 @@
   <data name="StudyReportFit" xml:space="preserve"><value>Фон на выбранной шкале</value></data>
   <data name="StudyReportMask" xml:space="preserve"><value>Строки и исключения</value></data>
   <data name="DriftCalculate" xml:space="preserve"><value>Рассчитать</value></data>
+  <data name="DriftPlotButton" xml:space="preserve"><value>График сдвига</value></data>
+  <data name="DriftDeltaChannel" xml:space="preserve"><value>Δ канала</value></data>
+  <data name="DriftRelativePercent" xml:space="preserve"><value>Сдвиг канала от опоры (%)</value></data>
+  <data name="DriftReferenceRows" xml:space="preserve"><value>Строки опоры</value></data>
+  <data name="DriftInvalidInput" xml:space="preserve"><value>Введите положительное число.</value></data>
+  <data name="DriftReference" xml:space="preserve"><value>Первая опора · строки {0}    |    Участков с опорой · {1}    |    Опора каждого участка — первое принятое окно.</value></data>
+  <data name="DriftNoReference" xml:space="preserve"><value>Нет принятых окон с пригодным значением канала пика.</value></data>
+  <data name="DriftTooFew" xml:space="preserve"><value>Для графика нужны хотя бы два разных пригодных окна на одном участке.</value></data>
+  <data name="DriftPlotTitle" xml:space="preserve"><value>Сдвиг канала · первая опора в строках {0}</value></data>
+  <data name="DriftPlotAxis" xml:space="preserve"><value>Номер строки в середине исходного окна</value></data>
+  <data name="DriftPlotHint" xml:space="preserve"><value>Оранжевые точки — опоры. Щелчок по точке выделит строку таблицы. Колесо меняет масштаб, правая кнопка его сбрасывает.</value></data>
+  <data name="DriftPlotValue" xml:space="preserve"><value>Строки {0}    |    Сдвиг канала {1} %    |    Опора · строки {2}</value></data>
   <data name="DriftQuick" xml:space="preserve"><value>Быстрый обзор K-40</value></data>
   <data name="DriftRows" xml:space="preserve"><value>Строки</value></data>
   <data name="DriftTime" xml:space="preserve"><value>Время</value></data>
@@ -722,7 +734,7 @@
   <data name="DriftTemperature" xml:space="preserve"><value>Температура</value></data>
   <data name="DriftStatus" xml:space="preserve"><value>Состояние</value></data>
   <data name="DriftRejected" xml:space="preserve"><value>Отказ</value></data>
-  <data name="DriftPercent" xml:space="preserve"><value>Сдвиг (%)</value></data>
+  <data name="DriftPercent" xml:space="preserve"><value>Отклонение от введённого значения (%)</value></data>
   <data name="MapStandard" xml:space="preserve"><value>Обычный вид</value></data>
   <data name="MapQuantityTip" xml:space="preserve"><value>Обычный вид учитывает способ объединения. Расчётные слои используют суммы без сглаживания. Для выбора фона откройте событие или сравните выделение.</value></data>
   <data name="StudyDrift" xml:space="preserve"><value>Дрейф K-40</value></data>
