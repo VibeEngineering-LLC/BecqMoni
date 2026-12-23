@@ -16,7 +16,8 @@ namespace BecquerelMonitor
         public double Energy, Channel = double.NaN, EnergyCenter = double.NaN, Error = double.NaN;
         public double Percent = double.NaN, Fwhm = double.NaN, AreaRate = double.NaN, Temperature = double.NaN;
         public double Skew=double.NaN, Residual=double.NaN, AreaError=double.NaN;
-        public bool Rejected;
+        public bool Rejected, BreakBefore;
+        public double Seconds, Significance=double.NaN;
     }
     internal static class WaterfallDriftHistory
     {
@@ -35,6 +36,7 @@ namespace BecquerelMonitor
                 // window backwards, so continuity must use the original bounds.
                 if (i > 0 && first[i] > last[i - 1]) reference = -1;
                 var p = points[i];
+                if (p != null && p.BreakBefore) reference = -1;
                 delta[i] = percent[i] = double.NaN;
                 if (p != null && !p.Rejected && Finite(p.Channel) && p.Channel > 0)
                 {
@@ -74,6 +76,80 @@ namespace BecquerelMonitor
             var points = new List<WaterfallDriftPoint>();
             var bins = new int[reader.ChannelCount];
             var axis=scale==null ? null : Enumerable.Range(0,reader.ChannelCount).Select(i=>scale.ChannelToEnergy(i)).ToArray();
+            if(first.Length!=last.Length) throw new ArgumentException();
+            var prefix=new double[reader.ChannelCount+1];
+            var counts=new long[reader.ChannelCount];
+            var edges=first.Concat(last.Select(i=>i+1)).Distinct().OrderBy(i=>i).ToArray();
+            var history=new LinkedList<Tuple<long,AswfSlice>>();
+            double retained=0;
+            AswfSlice Sum(long begin,long end)
+            {
+                token.ThrowIfCancellationRequested();
+                var part=reader.Sum(begin,end,token);
+                if(part.Rows!=end-begin+1 || !(part.Seconds>0) || !Finite(part.Seconds))
+                    throw new System.IO.InvalidDataException();
+                return part;
+            }
+            void Retain(long begin,long end,WaterfallDriftPoint point)
+            {
+                var part=Sum(begin,end);
+                if(part.Seconds>3600)
+                {
+                    if(begin==end)
+                    {
+                        history.Clear();
+                        retained=0;
+                        point.BreakBefore=true;
+                        return;
+                    }
+                    long mid=begin+(end-begin)/2;
+                    Retain(begin,mid,point);
+                    Retain(mid+1,end,point);
+                    return;
+                }
+                history.AddLast(Tuple.Create(begin,part));
+                retained+=part.Seconds;
+                // Keep the chunk straddling the hour boundary for a partial sum.
+                while(history.Count>1 && retained-history.First.Value.Item2.Seconds>=3600)
+                {
+                    retained-=history.First.Value.Item2.Seconds;
+                    history.RemoveFirst();
+                }
+            }
+            bool validAxis=axis==null || axis.All(Finite) && axis.Zip(axis.Skip(1),(x,y)=>x<y).All(x=>x);
+            int Index(double value)
+            {
+                if(axis==null) return (int)Math.Max(0,Math.Min(reader.ChannelCount,value));
+                int j=Array.BinarySearch(axis,value);
+                return j<0 ? ~j : j;
+            }
+            double At(double x)
+            {
+                int j=(int)x;
+                return axis==null ? x : axis[j]+(x-j)*(axis[j+1]-axis[j]);
+            }
+            WaterfallSearch.Peak Find(double target,double spread,double predicted)
+            {
+                int lo=Index(target*(1-spread)), hi=Index(target*(1+spread));
+                double width=axis==null ? Math.Max(6,0.02*counts.Length) : 0.07*Math.Sqrt(662*target);
+                int span=Math.Max(3,Index(target+width/2)-Index(target-width/2));
+                var peaks=WaterfallSearch.Locate(counts,prefix,lo,hi,Math.Max(1,span/5),span,4.5);
+                return peaks.OrderByDescending(x=>x.Score/(1+Math.Pow((At(x.Center)-predicted)/width,2))).FirstOrDefault();
+            }
+            double Predicted()
+            {
+                if(axis==null) return energy;
+                var gains=new List<double>();
+                foreach(double line in new double[]{352,609,1120,1461,1764,2615})
+                {
+                    if(Math.Abs(energy-line)<0.14*line || line>axis[axis.Length-1]) continue;
+                    var peak=Find(line,0.075,line);
+                    if(peak!=null && peak.Score>=6) gains.Add(At(peak.Center)/line);
+                }
+                if(gains.Count==0) return energy;
+                gains.Sort();
+                return energy*(gains[(gains.Count-1)/2]+gains[gains.Count/2])/2;
+            }
             for(int k=0;k<first.Length;k++)
             {
                 token.ThrowIfCancellationRequested();
@@ -81,18 +157,92 @@ namespace BecquerelMonitor
                 points.Add(p);
                 try
                 {
+                    if(!validAxis || energy<=0 || !Finite(energy)) { p.Rejected=true; continue; }
+                    bool reset=k==0 || first[k]>last[k-1] || last[k]<last[k-1] || first[k]<first[k-1];
+                    if(reset) { history.Clear(); retained=0; }
+                    long next=reset ? first[k] : last[k-1]+1;
+                    for(int j=Array.BinarySearch(edges,next); next<=last[k]; j++)
+                    {
+                        Retain(next,edges[j+1]-1,p);
+                        // Coalesce older chunks only. Keep every boundary needed
+                        // by the current anchor and by subsequent overlapping anchors.
+                        if(history.Count>256)
+                        {
+                            var pair=history.First;
+                            double shortest=double.PositiveInfinity;
+                            for(var node=history.First; node.Next.Next!=null &&
+                                node.Next.Next.Value.Item1<=first[k]; node=node.Next)
+                            {
+                                double length=node.Value.Item2.Seconds+node.Next.Value.Item2.Seconds;
+                                if(length<shortest) { shortest=length; pair=node; }
+                            }
+                            if(Finite(shortest))
+                            {
+                                var x=pair.Value.Item2;
+                                var y=pair.Next.Value.Item2;
+                                var merged=new AswfSlice { Start=x.Start, End=y.End, Seconds=shortest,
+                                    Counts=new long[counts.Length], Rows=x.Rows+y.Rows };
+                                for(int i=0;i<counts.Length;i++) merged.Counts[i]=checked(x.Counts[i]+y.Counts[i]);
+                                pair.Value=Tuple.Create(pair.Value.Item1,merged);
+                                history.Remove(pair.Next);
+                            }
+                        }
+                        next=edges[j+1];
+                    }
+                    if(history.Count==0) { p.Rejected=true; continue; }
+                    Array.Clear(counts,0,counts.Length);
+                    var cursor=history.Last;
+                    var slice=new AswfSlice { Counts=counts,End=cursor.Value.Item2.End };
+                    void Include(long begin,AswfSlice chunk)
+                    {
+                        p.First=begin;
+                        slice.Start=chunk.Start;
+                        slice.Seconds+=chunk.Seconds;
+                        for(int i=0;i<counts.Length;i++) counts[i]=checked(counts[i]+chunk.Counts[i]);
+                    }
+                    void Extend()
+                    {
+                        Include(cursor.Value.Item1,cursor.Value.Item2);
+                        cursor=cursor.Previous;
+                    }
+                    void IncludeHourTail()
+                    {
+                        // Add only whole rows. Probe disjoint accepted subranges
+                        // without modifying any of the cached spectra.
+                        long lo=cursor.Value.Item1;
+                        while(lo+1<p.First && slice.Seconds<3600)
+                        {
+                            long mid=lo+(p.First-lo)/2;
+                            var tail=Sum(mid,p.First-1);
+                            if(slice.Seconds+tail.Seconds<=3600) Include(mid,tail);
+                            else lo=mid;
+                        }
+                        cursor=null;
+                    }
+                    Extend();
+                    while(p.First>first[k] && cursor!=null)
+                    {
+                        if(slice.Seconds+cursor.Value.Item2.Seconds<=3600) Extend();
+                        else IncludeHourTail();
+                    }
                     bool Measure()
                     {
-                        var slice=reader.Sum(p.First,p.Last,token);
-                        p.Start=slice.Start; p.End=slice.End;
-                        if(slice.Rows!=p.Last-p.First+1 || slice.Seconds<=0) return false;
+                        p.Start=slice.Start; p.End=slice.End; p.Seconds=slice.Seconds;
+                        if(slice.Seconds>3600) return false;
+                        double predicted=Predicted();
+                        var seed=Find(energy,0.08,predicted);
+                        if(seed==null) return false;
+                        double target=At(seed.Center);
+                        if(Math.Abs(target-energy)>0.08*energy) return false;
                         AswfRow row;
-                        if(reader.ReadRow(p.First,bins,out row)) p.Temperature=row.Temperature;
+                        p.Temperature=reader.ReadRow(p.First,bins,out row) ? row.Temperature : double.NaN;
                         int n=slice.Counts.Length, a=0, b=n;
                         double f=scale==null ? Math.Max(6,0.02*n) : 0.07*Math.Sqrt(662*energy);
                         double Axis(int i)=>scale==null ? i : scale.ChannelToEnergy(i);
-                        while(a<n && Axis(a)<energy-1.5*f) a++;
-                        while(b>0 && Axis(b-1)>energy+1.5*f) b--;
+                        double width=Axis((int)seed.Center+seed.Radius)-Axis((int)seed.Center-seed.Radius);
+                        f=Math.Max(4*(Axis((int)seed.Center+1)-Axis((int)seed.Center)),Math.Min(f*1.3,width*0.85));
+                        a=Index(target-1.5*f);
+                        b=Index(target+1.5*f);
                         if(b-a<12 || a==0 || b==n) return false;
                         int side=Math.Max(2,(b-a)/5);
                         double left=0,right=0,sum=0,m=0;
@@ -130,6 +280,9 @@ namespace BecquerelMonitor
                             double expected=Baseline(i)+sum*Math.Exp(-0.5*Math.Pow((i-center)/sigma,2))/(sigma*Math.Sqrt(2*Math.PI));
                             residual+=Math.Pow(slice.Counts[i]-expected,2)/Math.Max(1,expected);
                         }
+                        if(Math.Abs(At(center)-target)>0.4*f || Math.Abs(At(center)-energy)>0.08*energy ||
+                            Math.Abs(skew/(sum*sigma*sigma*sigma))>1.5 || Math.Sqrt(noise)/sum>0.4*sigma) return false;
+                        p.Significance=sum/Math.Sqrt(totalNoise);
                         p.Channel=center;
                         if(scale!=null) p.EnergyCenter=scale.ChannelToEnergy(center);
                         p.Percent=100*((scale==null ? center : p.EnergyCenter)-energy)/energy;
@@ -145,15 +298,17 @@ namespace BecquerelMonitor
                     p.Rejected=!Measure();
                     // Increase exposure only into contiguous earlier windows. A gap
                     // or incompatible part is represented by a break in the arrays.
-                    if(p.Rejected && k>0)
+                    foreach(double duration in new double[]{600,1800,3600})
                     {
-                        int prev=k;
-                        while(prev>0 && k-prev<5 && last[prev-1]>=first[prev]) prev--;
-                        if(first[prev]<p.First) { p.First=first[prev]; p.Rejected=!Measure(); }
+                        if(!p.Rejected || cursor==null) break;
+                        double before=slice.Seconds;
+                        while(cursor!=null && slice.Seconds+cursor.Value.Item2.Seconds<=duration) Extend();
+                        if(duration==3600 && cursor!=null && slice.Seconds<3600) IncludeHourTail();
+                        if(slice.Seconds>before) p.Rejected=!Measure();
                     }
                 }
                 catch(OperationCanceledException) { throw; }
-                catch(System.IO.InvalidDataException) { p.Rejected=true; }
+                catch(System.IO.InvalidDataException) { history.Clear(); retained=0; p.Rejected=true; p.BreakBefore=true; }
             }
             return points.ToArray();
         }
@@ -186,7 +341,7 @@ namespace BecquerelMonitor
                 var grid=new DataGridView { RowTemplate=new AnalysisRow(), Dock=DockStyle.Fill, ReadOnly=true, AllowUserToAddRows=false,
                     SelectionMode=DataGridViewSelectionMode.FullRowSelect, AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.DisplayedCells };
                 grid.Name="DriftGrid";
-                foreach(string key in new[]{"DriftRows","DriftTime","DriftChannel","DriftDeltaChannel","DriftRelativePercent","DriftReferenceRows","DriftEnergy","DriftPercent","DriftError","DriftFwhm","DriftArea","DriftTemperature","DriftStatus","DriftAreaError","DriftSkew","DriftResidual"})
+                foreach(string key in new[]{"DriftRows","DriftTime","DriftChannel","DriftDeltaChannel","DriftRelativePercent","DriftReferenceRows","DriftEnergy","DriftPercent","DriftError","DriftFwhm","DriftArea","DriftTemperature","DriftStatus","DriftAreaError","DriftSkew","DriftResidual","StudyExposure","ShiftSignal"})
                     grid.Columns.Add(AnalysisColumn(key,Get(key)));
                 var status=new Label { Text=Get(scale==null ? "DriftRawHint":"StudyDriftHint"), Dock=DockStyle.Bottom, AutoSize=false, Height=25 };
                 bar.Controls.Add(new Label { Text=Get(scale==null ? "DriftChannel" : "AnalysisKeV"),AutoSize=true });
@@ -253,7 +408,7 @@ namespace BecquerelMonitor
                                 NumberText(p.Channel),NumberText(delta[i]),NumberText(shifts[i]),
                                 references[i]<0 ? "—" : DriftRange(data[references[i]]),
                                 NumberText(p.EnergyCenter),NumberText(p.Percent),NumberText(p.Error),
-                                NumberText(p.Fwhm),NumberText(p.AreaRate),NumberText(p.Temperature),p.Rejected?Get("DriftRejected"):"",N(p.AreaError),N(p.Skew),N(p.Residual));
+                                NumberText(p.Fwhm),NumberText(p.AreaRate),NumberText(p.Temperature),p.Rejected?Get("DriftRejected"):"",N(p.AreaError),N(p.Skew),N(p.Residual),N(p.Seconds),N(p.Significance));
                         }
                         scope.Text=initial<0 ? Get("DriftNoReference") : Format("DriftReference",DriftRange(data[initial]),count);
                         if(!comparable) status.Text=Get("DriftTooFew");

@@ -56,8 +56,11 @@ namespace BecquerelMonitor
             public override string ToString() => Period + " · " + Duration + " · " + Subject + " · " + Change;
         }
 
+        static string ShiftText(Hit h) => Format("ShiftDetails", h.ShiftPercent.ToString("+0.##;-0.##;0",Inv), h.ShiftLines);
+
         string EventBand(Hit h)
         {
+            if (h.ShiftOnly) return Get("SpectrumShift");
             if (h.StepHours > 0) return Get("CpsRise");
             if (h.Low < 0) return Get("AnalysisTotal");
             if (calibration == null) return Format("AnalysisChannels", h.Low, h.High);
@@ -68,9 +71,10 @@ namespace BecquerelMonitor
         {
             string subject = EventBand(h);
             if (h.Shape) subject = Format("FlowFraction", subject);
-            if (h.Drift) subject = Get("AnalysisShift") + " · " + subject;
+            if (h.SpectrumShift) subject = h.ShiftOnly ? Get("SpectrumShift") : Get("SpectrumShift") + " · " + subject;
+            else if (h.Drift) subject = Get("AnalysisShift") + " · " + subject;
             return new HitItem { Hit = h, Period = EventTime(h), Duration = ExposureText(h.Exposure),
-                Subject = subject, Change = RateChange(h.Observed, h.Expected) };
+                Subject = subject, Change = h.ShiftOnly ? h.ShiftPercent.ToString("+0.##;-0.##;0",Inv)+"%" : RateChange(h.Observed, h.Expected) };
         }
 
         void SetUpJournal()
@@ -111,7 +115,8 @@ namespace BecquerelMonitor
         }
 
         static string RiseText(Hit h) => Format("CpsRiseRates", h.ReferenceCounts/h.ReferenceSeconds,
-            h.Observed/h.Exposure, RateChange(h.Observed,h.Expected), h.StepHours);
+            h.Observed/h.Exposure, RateChange(h.Observed,h.Expected), h.StepHours) +
+            (h.SpectrumShift ? Environment.NewLine + ShiftText(h) : "");
 
         void DescribeSelection(Hit h)
         {
@@ -123,6 +128,8 @@ namespace BecquerelMonitor
             string kind = Get(h.Shape ? "FlowShape" : h.Model != 0 ? "FlowForecast" : "FlowNeighbour");
             hitPreview.Text = Format("FlowCounts", h.Observed, h.Expected) + Environment.NewLine +
                 Format("FlowExposure", h.Exposure, kind);
+            if (h.ShiftOnly) hitPreview.Text = ShiftText(h);
+            else if (h.SpectrumShift) hitPreview.Text += Environment.NewLine + ShiftText(h);
             if (h.Low >= 0) hitPreview.Text += " · " + Format("AnalysisChannels", h.Low, h.High);
             if (h.EpisodeLast > h.Last) hitPreview.Text += Environment.NewLine + Format("FlowContinues",h.EpisodeLast+1);
         }

@@ -430,6 +430,9 @@
   <data name="AnalysisAny" xml:space="preserve"><value>Все изменения</value></data>
   <data name="AnalysisCounts" xml:space="preserve"><value>Изменения счёта</value></data>
   <data name="AnalysisShift" xml:space="preserve"><value>Возможный дрейф</value></data>
+  <data name="SpectrumShift" xml:space="preserve"><value>Сдвиг спектра</value></data>
+  <data name="ShiftDetails" xml:space="preserve"><value>Сдвиг спектра · {0} % · линий {1}</value></data>
+  <data name="ShiftSignal" xml:space="preserve"><value>Площадь / ошибка</value></data>
   <data name="AnalysisNew" xml:space="preserve"><value>Изменить поиск</value></data>
   <data name="AnalysisManual" xml:space="preserve"><value>Сравнить выделение с фоном…</value></data>
   <data name="AnalysisVariability" xml:space="preserve"><value>Изменчивость в обзоре (SDIQ / SDU)</value></data>
@@ -750,7 +753,7 @@
   <data name="StudyScopeMin" xml:space="preserve"><value>Для сравнения нужно хотя бы 3 блока. Первые {0} блоков обучают прогноз.</value></data>
   <data name="StudyStillCold" xml:space="preserve"><value>Готового прогноза пока нет. Расширьте область или проверьте длительность обучения.</value></data>
   <data name="StudyFallback" xml:space="preserve"><value>Показан обычный вид. Для выбранного слоя нужен пригодный фон.</value></data>
-  <data name="StudyDriftHint" xml:space="preserve"><value>Выберите энергию в кэВ. Двойной щелчок по строке вернёт к карте. Температура взята из первой строки окна.</value></data>
+  <data name="StudyDriftHint" xml:space="preserve"><value>Поиск в пределах ±8 %. Накопление до 60 мин в пределах участка. Температура из первой строки окна.</value></data>
   <data name="StudyOverlaps" xml:space="preserve"><value>Часть линий перекрывается или слаба. Сводной оценки нет.</value></data>
   <data name="StudyManualScope" xml:space="preserve"><value>Ручное сравнение · проверена область пробы и выбранного фона</value></data>
   <data name="StudyLimit" xml:space="preserve"><value>Предел обнаружения, имп/с</value></data>

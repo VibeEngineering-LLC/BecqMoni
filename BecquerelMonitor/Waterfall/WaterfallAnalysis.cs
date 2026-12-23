@@ -234,7 +234,8 @@ namespace BecquerelMonitor
             manualReview = manual;
             if (!choices.TryGetValue(hit, out choice))
             {
-                choice = new ViewChoice { Reference = hit.BeforeFirst >= 0 ? 0 : 2, Layer=Math.Max(0,mapDisplay.SelectedIndex) };
+                choice = new ViewChoice { Reference = hit.BeforeFirst >= 0 ? 0 : 2, Layer=Math.Max(0,mapDisplay.SelectedIndex),
+                    Align = !hit.SpectrumShift };
                 if (!RecordingNow && hit.BeforeFirst >= 0 && hit.AfterFirst >= 0) choice.Reference = 1;
                 if (!manual) choices.Add(hit, choice);
             }

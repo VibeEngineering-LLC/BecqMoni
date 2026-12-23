@@ -119,6 +119,7 @@ namespace BecquerelMonitor
             {
                 Property("CPS trend", "1/24/168 h · v1");
                 Property(Get("CpsRise"), r.Rises.Count);
+                Property(Get("SpectrumShift"), r.Shifts.Count);
                 Property(Get("CpsStatistics"), Get("CpsRiseHint"));
             }
             Property("File",d.File);Property("SHA-256",r.Digest);Property("Bytes",r.Bytes);Property("Grid",r.Grid);
@@ -208,20 +209,20 @@ namespace BecquerelMonitor
             yield return meta;
             var events=new StudyTable(Get("AnalysisFound"),"ID","UTC start","UTC end",Get("StudyRows"),Get("StudyEpisode"),
                 "ch min","ch max","X","μ","s","X ref","s ref","√D","p","p × N",Get("StudyMode"),Get("StudyQuality"),
-                "Search ±","Before","After",Get("CpsStatistics"));
+                "Search ±","Before","After",Get("CpsStatistics"),Get("SpectrumShift"));
             var proof=new StudyTable(Get("StudyWindows"),"ID",Get("StudyRows"),"ch min","ch max","s","X","μ","√D","Search ±","Shape");
             int id=0;
-            foreach(var h in r.Hits)
+            foreach(var h in r.Hits.Concat(r.Shifts))
             {
                 token.ThrowIfCancellationRequested();
                 events.Add(h.First,h.Last,++id,h.Start.ToString("O",Inv),h.End.ToString("O",Inv),RowSpan(h.First,h.Last),
                     Math.Max(h.Last,h.EpisodeLast)+1,h.Low,h.High,h.Observed,h.Expected,h.Exposure,
                     h.Model==0 ? (object)h.ReferenceCounts : null,h.Model==0 ? (object)h.ReferenceSeconds : null,
-                    h.Score,h.LocalP,Math.Min(1,h.LocalP*r.Tests),h.Shape ? Get("AnalysisByShape") : ModelName(h.Model),
+                    h.Score,h.LocalP,Math.Min(1,h.LocalP*r.Tests),h.ShiftOnly ? Get("SpectrumShift") : h.Shape ? Get("AnalysisByShape") : ModelName(h.Model),
                     h.Drift ? Get("AnalysisShift") : h.Expected==0 && h.Observed>0 ? Get("StudyUnsupported") : Get("StudyEstimate"),
                     RowSpan(h.SearchLeft,h.SearchRight),h.BeforeFirst<0 ? "—" : RowSpan(h.BeforeFirst,h.BeforeLast),
                     h.AfterFirst<0 ? "—" : RowSpan(h.AfterFirst,h.AfterLast),
-                    WaterfallConfidence.Describe(r,h));
+                    WaterfallConfidence.Describe(r,h),h.SpectrumShift ? ShiftText(h) : "");
                 foreach(var e in h.Support) proof.Add(e.First,e.Last,id,RowSpan(e.First,e.Last),e.Low,e.High,e.Seconds,e.Observed,
                     e.Expected,Math.Sign(e.Observed-e.Expected)*Math.Abs(e.Score),RowSpan(e.Left,e.Right),e.Shape);
             }
@@ -250,9 +251,9 @@ namespace BecquerelMonitor
             if(d.Drift!=null)
             {
                 var history=new StudyTable(Get("AnalysisStability"),Get("DriftRows"),"UTC","keV",Get("DriftChannel"),
-                    Get("DriftEnergy"),Get("DriftPercent"),Get("DriftError"),Get("DriftFwhm"),Get("DriftArea"),"°C",Get("DriftStatus"),Get("DriftAreaError"),Get("DriftSkew"),Get("DriftResidual"));
+                    Get("DriftEnergy"),Get("DriftPercent"),Get("DriftError"),Get("DriftFwhm"),Get("DriftArea"),"°C",Get("DriftStatus"),Get("DriftAreaError"),Get("DriftSkew"),Get("DriftResidual"),Get("StudyExposure"),Get("ShiftSignal"));
                 foreach(var p in d.Drift) history.Add(p.First,p.Last,RowSpan(p.First,p.Last),UTC(p.End),p.Energy,p.Channel,p.EnergyCenter,
-                    p.Percent,p.Error,p.Fwhm,p.AreaRate,p.Temperature,p.Rejected ? Get("DriftRejected") : "",p.AreaError,p.Skew,p.Residual);
+                    p.Percent,p.Error,p.Fwhm,p.AreaRate,p.Temperature,p.Rejected ? Get("DriftRejected") : "",p.AreaError,p.Skew,p.Residual,p.Seconds,p.Significance);
                 yield return history;
             }
             if(d.Research!=null)
