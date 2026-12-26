@@ -1012,4 +1012,72 @@
   <data name="DockStability" xml:space="preserve"><value>Scale stability</value></data>
   <data name="DockSegments" xml:space="preserve"><value>Archive segments</value></data>
   <data name="DockMore" xml:space="preserve"><value>Additional tools</value></data>
+  <data name="DriftCorrection" xml:space="preserve"><value>Drift correction</value></data>
+  <data name="GainInput" xml:space="preserve"><value>Choose archive mode and open a completed local ASWF 7 or 8 file with an energy calibration. Wait for recording and loading to finish.</value></data>
+  <data name="GainWarning" xml:space="preserve"><value>For gain changes only. Zero offset is not corrected. Experimental mode. Accuracy is not guaranteed.</value></data>
+  <data name="GainReady" xml:space="preserve"><value>Compare the full file with the start of each continuous section. Only a new copy can be saved.</value></data>
+  <data name="GainAnchor" xml:space="preserve"><value>Required peaks</value></data>
+  <data name="GainWindow" xml:space="preserve"><value>Max. window, min</value></data>
+  <data name="GainReferenceTime" xml:space="preserve"><value>Reference at section start, min</value></data>
+  <data name="GainExtra" xml:space="preserve"><value>Use additional lines</value></data>
+  <data name="GainHold" xml:space="preserve"><value>Reserve 500–700 keV for the 609 keV check</value></data>
+  <data name="GainBoundary" xml:space="preserve"><value>Detect a step using K-40</value></data>
+  <data name="GainSave" xml:space="preserve"><value>Save new copy…</value></data>
+  <data name="GainClose" xml:space="preserve"><value>Close</value></data>
+  <data name="GainWindows" xml:space="preserve"><value>Windows and peaks</value></data>
+  <data name="GainPeak" xml:space="preserve"><value>Peak, keV</value></data>
+  <data name="GainZoom" xml:space="preserve"><value>Click or scroll to zoom. Right-click to reset.</value></data>
+  <data name="GainDuration" xml:space="preserve"><value>Time, s</value></data>
+  <data name="GainDelta" xml:space="preserve"><value>Gain change, %</value></data>
+  <data name="GainSigma" xml:space="preserve"><value>100 × u(ln G)</value></data>
+  <data name="GainZero" xml:space="preserve"><value>Zero check</value></data>
+  <data name="GainBreak" xml:space="preserve"><value>Step at start</value></data>
+  <data name="GainLines" xml:space="preserve"><value>Line (keV) / gross counts / centre (keV)</value></data>
+  <data name="GainFactor" xml:space="preserve"><value>Multiplier</value></data>
+  <data name="GainProgress" xml:space="preserve"><value>{0} · {1} %</value></data>
+  <data name="GainHash" xml:space="preserve"><value>Checking the source file…</value></data>
+  <data name="GainScan" xml:space="preserve"><value>Reading rows…</value></data>
+  <data name="GainAnalyze" xml:space="preserve"><value>Estimating gain…</value></data>
+  <data name="GainPreview" xml:space="preserve"><value>Summing spectra…</value></data>
+  <data name="GainWrite" xml:space="preserve"><value>Writing a new file…</value></data>
+  <data name="GainVerify" xml:space="preserve"><value>Verifying the copy…</value></data>
+  <data name="GainStopping" xml:space="preserve"><value>Cancelling…</value></data>
+  <data name="GainSummary" xml:space="preserve"><value>Rows corrected {0} of {1} · Unchanged {2} · Continuous sections {3} · Counts kept in place outside the target range {4}</value></data>
+  <data name="GainDone" xml:space="preserve"><value>Check the spectrum and skipped windows before saving. The original will stay unchanged.</value></data>
+  <data name="GainDoneSave" xml:space="preserve"><value>New copy saved and verified.</value></data>
+  <data name="GainOpen" xml:space="preserve"><value>Open the copy via File → Open. Avoid applying the correction twice.&#10;{0}</value></data>
+  <data name="GainPartial" xml:space="preserve"><value>Check for an incomplete file at the following path&#10;{0}</value></data>
+  <data name="GainNoCorrection" xml:space="preserve"><value>No rows corrected. See Windows and peaks for the reasons. Saving is disabled.</value></data>
+  <data name="GainUnsupported" xml:space="preserve"><value>Use a local ASWF 7 or 8 file with one primary grid and 1–2 000 000 rows.</value></data>
+  <data name="GainActive" xml:space="preserve"><value>File in use. Finish recording and reopen the file.</value></data>
+  <data name="GainChanged" xml:space="preserve"><value>Source or document changed. Reopen the file and recalculate.</value></data>
+  <data name="GainIncomplete" xml:space="preserve"><value>Recording is incomplete. Open a completed file.</value></data>
+  <data name="GainTiming" xml:space="preserve"><value>Conflicting interval times. Check the source archive.</value></data>
+  <data name="GainCalibration" xml:space="preserve"><value>The energy calibration is missing or invalid.</value></data>
+  <data name="GainDuplicate" xml:space="preserve"><value>Duplicate row identifier. Check the source file.</value></data>
+  <data name="GainOverflow" xml:space="preserve"><value>Count exceeds the supported range.</value></data>
+  <data name="GainInvalidData" xml:space="preserve"><value>Cannot process these data. Check the file and calibration.</value></data>
+  <data name="GainVerification" xml:space="preserve"><value>Copy verification failed. The destination was not written.</value></data>
+  <data name="GainExists" xml:space="preserve"><value>Path already exists. Choose a new filename.</value></data>
+  <data name="GainIO" xml:space="preserve"><value>Read or write failed. Check access and free disk space.</value></data>
+  <data name="GainReference" xml:space="preserve"><value>Reference interval</value></data>
+  <data name="GainMissingData" xml:space="preserve"><value>Missing or unusable data</value></data>
+  <data name="GainShortReference" xml:space="preserve"><value>Reference interval too short</value></data>
+  <data name="GainInvalidReference" xml:space="preserve"><value>No valid reference</value></data>
+  <data name="GainNotEvaluated" xml:space="preserve"><value>Not evaluated</value></data>
+  <data name="GainInsufficientCounts" xml:space="preserve"><value>Too few counts</value></data>
+  <data name="GainOutOfRange" xml:space="preserve"><value>Outside fit or time limits</value></data>
+  <data name="GainInvalidShape" xml:space="preserve"><value>Peak shape not confirmed</value></data>
+  <data name="GainUncertain" xml:space="preserve"><value>Uncertainty unavailable</value></data>
+  <data name="GainValid" xml:space="preserve"><value>Usable</value></data>
+  <data name="GainConflict" xml:space="preserve"><value>Inconsistent shifts</value></data>
+  <data name="GainNotSignificant" xml:space="preserve"><value>Shift not significant</value></data>
+  <data name="GainApplied" xml:space="preserve"><value>Correction applied</value></data>
+  <data name="GainUnchecked" xml:space="preserve"><value>Not tested</value></data>
+  <data name="GainAgree" xml:space="preserve"><value>Shifts agree</value></data>
+  <data name="GainFound" xml:space="preserve"><value>Detected</value></data>
+  <data name="GainRequired" xml:space="preserve"><value>required</value></data>
+  <data name="GainOptional" xml:space="preserve"><value>additional</value></data>
+  <data name="GainDetails" xml:space="preserve"><value>Rows {0} · {1} s · {2} · Gain change {3} % · Uncertainty 100 × u(ln G) = {4} · Multiplier {7}&#13;&#10;Step at start — {6}. Zero check — {5}. Agreement does not rule out an offset.</value></data>
+  <data name="GainLine" xml:space="preserve"><value>{0} keV ({1}) · Gross {2} · Centre {3} keV · {4} · Reference centre {5} keV, gross {6} · 100 × u(ln G) = {7}</value></data>
 </root>

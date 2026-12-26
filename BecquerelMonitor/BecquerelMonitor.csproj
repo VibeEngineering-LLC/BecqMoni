@@ -546,6 +546,9 @@
     <Compile Include="Waterfall\WaterfallCpsChart.cs" />
     <Compile Include="Waterfall\WaterfallConfidence.cs" />
     <Compile Include="Waterfall\WaterfallCpsOverview.cs" />
+    <Compile Include="Waterfall\DriftEngine.cs" />
+    <Compile Include="Waterfall\DriftArchive.cs" />
+    <Compile Include="Waterfall\DriftDialog.cs" />
     <Compile Include="Waterfall\WaterfallDriftHistory.cs" />
     <Compile Include="Waterfall\WaterfallEvidence.cs" />
     <Compile Include="Waterfall\WaterfallReport.cs" />

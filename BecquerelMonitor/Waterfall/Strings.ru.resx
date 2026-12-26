@@ -1012,4 +1012,72 @@
   <data name="DockStability" xml:space="preserve"><value>Стабильность шкалы</value></data>
   <data name="DockSegments" xml:space="preserve"><value>Участки архива</value></data>
   <data name="DockMore" xml:space="preserve"><value>Дополнительные инструменты</value></data>
+  <data name="DriftCorrection" xml:space="preserve"><value>Коррекция дрейфа</value></data>
+  <data name="GainInput" xml:space="preserve"><value>Выберите архивный режим и откройте завершённый локальный файл ASWF 7 или 8 с энергетической калибровкой. Дождитесь окончания записи и загрузки.</value></data>
+  <data name="GainWarning" xml:space="preserve"><value>Только для изменения усиления. Сдвиг нуля не исправляется. Экспериментальный режим. Точность не гарантируется.</value></data>
+  <data name="GainReady" xml:space="preserve"><value>Эталон берётся с начала каждого непрерывного участка. Расчёт охватывает весь файл. Сохраняется только новая копия.</value></data>
+  <data name="GainAnchor" xml:space="preserve"><value>Обязательные пики</value></data>
+  <data name="GainWindow" xml:space="preserve"><value>Предел окна, мин</value></data>
+  <data name="GainReferenceTime" xml:space="preserve"><value>Эталон в начале участка, мин</value></data>
+  <data name="GainExtra" xml:space="preserve"><value>Учитывать дополнительные линии</value></data>
+  <data name="GainHold" xml:space="preserve"><value>Исключить 500–700 кэВ для контроля по 609 кэВ</value></data>
+  <data name="GainBoundary" xml:space="preserve"><value>Искать скачок по K-40</value></data>
+  <data name="GainSave" xml:space="preserve"><value>Сохранить новую копию…</value></data>
+  <data name="GainClose" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="GainWindows" xml:space="preserve"><value>Окна и пики</value></data>
+  <data name="GainPeak" xml:space="preserve"><value>Пик, кэВ</value></data>
+  <data name="GainZoom" xml:space="preserve"><value>Щелчок или колесо — масштаб. Правая кнопка — весь спектр.</value></data>
+  <data name="GainDuration" xml:space="preserve"><value>Время, с</value></data>
+  <data name="GainDelta" xml:space="preserve"><value>Изменение усиления, %</value></data>
+  <data name="GainSigma" xml:space="preserve"><value>100 × u(ln G)</value></data>
+  <data name="GainZero" xml:space="preserve"><value>Проверка нуля</value></data>
+  <data name="GainBreak" xml:space="preserve"><value>Скачок в начале</value></data>
+  <data name="GainLines" xml:space="preserve"><value>Линия (кэВ) / брутто / центр (кэВ)</value></data>
+  <data name="GainFactor" xml:space="preserve"><value>Множитель</value></data>
+  <data name="GainProgress" xml:space="preserve"><value>{0} · {1} %</value></data>
+  <data name="GainHash" xml:space="preserve"><value>Проверка исходного файла…</value></data>
+  <data name="GainScan" xml:space="preserve"><value>Чтение строк…</value></data>
+  <data name="GainAnalyze" xml:space="preserve"><value>Оценка усиления…</value></data>
+  <data name="GainPreview" xml:space="preserve"><value>Суммирование спектров…</value></data>
+  <data name="GainWrite" xml:space="preserve"><value>Запись нового файла…</value></data>
+  <data name="GainVerify" xml:space="preserve"><value>Проверка копии…</value></data>
+  <data name="GainStopping" xml:space="preserve"><value>Отмена операции…</value></data>
+  <data name="GainSummary" xml:space="preserve"><value>Исправлено строк {0} из {1} · Без изменений {2} · Непрерывных участков {3} · Вне шкалы оставлено на месте {4} имп.</value></data>
+  <data name="GainDone" xml:space="preserve"><value>До сохранения проверьте спектр и пропущенные окна. Исходный файл не изменится.</value></data>
+  <data name="GainDoneSave" xml:space="preserve"><value>Новая копия сохранена и проверена.</value></data>
+  <data name="GainOpen" xml:space="preserve"><value>Откройте копию через меню «Файл → Открыть». Избегайте повторной коррекции.&#10;{0}</value></data>
+  <data name="GainPartial" xml:space="preserve"><value>Проверьте, осталась ли незавершённая копия по этому пути&#10;{0}</value></data>
+  <data name="GainNoCorrection" xml:space="preserve"><value>Исправленных строк нет. Причины указаны на вкладке «Окна и пики». Сохранение недоступно.</value></data>
+  <data name="GainUnsupported" xml:space="preserve"><value>Нужен локальный файл ASWF 7 или 8 с одной основной сеткой и числом строк от 1 до 2 000 000.</value></data>
+  <data name="GainActive" xml:space="preserve"><value>Файл занят. Завершите запись и откройте файл заново.</value></data>
+  <data name="GainChanged" xml:space="preserve"><value>Источник или документ изменился. Откройте файл заново и повторите расчёт.</value></data>
+  <data name="GainIncomplete" xml:space="preserve"><value>Запись не завершена. Откройте завершённый файл.</value></data>
+  <data name="GainTiming" xml:space="preserve"><value>Противоречивые границы интервала. Проверьте исходный архив.</value></data>
+  <data name="GainCalibration" xml:space="preserve"><value>Энергетическая калибровка отсутствует или недействительна.</value></data>
+  <data name="GainDuplicate" xml:space="preserve"><value>Повтор идентификатора строки. Проверьте исходный файл.</value></data>
+  <data name="GainOverflow" xml:space="preserve"><value>Число импульсов превышает допустимый предел.</value></data>
+  <data name="GainInvalidData" xml:space="preserve"><value>Обработать данные не удалось. Проверьте файл и калибровку.</value></data>
+  <data name="GainVerification" xml:space="preserve"><value>Копия не прошла проверку. Целевой файл не создан.</value></data>
+  <data name="GainExists" xml:space="preserve"><value>Этот путь уже занят. Выберите новое имя файла.</value></data>
+  <data name="GainIO" xml:space="preserve"><value>Ошибка чтения или записи. Проверьте доступ и свободное место на диске.</value></data>
+  <data name="GainReference" xml:space="preserve"><value>Эталонный интервал</value></data>
+  <data name="GainMissingData" xml:space="preserve"><value>Данные отсутствуют или непригодны</value></data>
+  <data name="GainShortReference" xml:space="preserve"><value>Недостаточная длительность эталона</value></data>
+  <data name="GainInvalidReference" xml:space="preserve"><value>Нет пригодного эталона</value></data>
+  <data name="GainNotEvaluated" xml:space="preserve"><value>Оценка не проводилась</value></data>
+  <data name="GainInsufficientCounts" xml:space="preserve"><value>Мало импульсов</value></data>
+  <data name="GainOutOfRange" xml:space="preserve"><value>Вне пределов подгонки или времени</value></data>
+  <data name="GainInvalidShape" xml:space="preserve"><value>Форма пика не подтверждена</value></data>
+  <data name="GainUncertain" xml:space="preserve"><value>Неопределённость не оценена</value></data>
+  <data name="GainValid" xml:space="preserve"><value>Пригодна</value></data>
+  <data name="GainConflict" xml:space="preserve"><value>Сдвиги расходятся</value></data>
+  <data name="GainNotSignificant" xml:space="preserve"><value>Сдвиг незначим</value></data>
+  <data name="GainApplied" xml:space="preserve"><value>Коррекция применена</value></data>
+  <data name="GainUnchecked" xml:space="preserve"><value>Нет проверки</value></data>
+  <data name="GainAgree" xml:space="preserve"><value>Сдвиги согласуются</value></data>
+  <data name="GainFound" xml:space="preserve"><value>Обнаружен</value></data>
+  <data name="GainRequired" xml:space="preserve"><value>обязательная</value></data>
+  <data name="GainOptional" xml:space="preserve"><value>дополнительная</value></data>
+  <data name="GainDetails" xml:space="preserve"><value>Строки {0} · {1} с · {2} · Изменение усиления {3} % · Неопределённость 100 × u(ln G) = {4} · Множитель {7}&#13;&#10;Скачок в начале — {6}. Проверка нуля — {5}. Согласие не исключает сдвига нуля.</value></data>
+  <data name="GainLine" xml:space="preserve"><value>{0} кэВ ({1}) · Брутто {2} · Центр {3} кэВ · {4} · В эталоне центр {5} кэВ, брутто {6} · 100 × u(ln G) = {7}</value></data>
 </root>
